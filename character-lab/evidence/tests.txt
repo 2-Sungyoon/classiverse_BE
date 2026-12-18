@@ -1,0 +1,18 @@
+test_divergence (test_story.StoryTests.test_divergence) ... ok
+test_evidence (test_story.StoryTests.test_evidence) ... ok
+test_graph (test_story.StoryTests.test_graph) ... ok
+test_guardrails (test_story.StoryTests.test_guardrails) ... ok
+test_images (test_story.StoryTests.test_images) ... ok
+test_legacy (test_story.StoryTests.test_legacy) ... ok
+test_legacy_contract (test_story.StoryTests.test_legacy_contract) ... ok
+test_lifecycle (test_story.StoryTests.test_lifecycle) ... ok
+test_paths_including_switches (test_story.StoryTests.test_paths_including_switches) ... ok
+test_play_all_views (test_story.StoryTests.test_play_all_views) ... ok
+test_review (test_story.StoryTests.test_review) ... ok
+test_revision_scope (test_story.StoryTests.test_revision_scope) ... ok
+test_routing (test_story.StoryTests.test_routing) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.379s
+
+OK

@@ -1,0 +1,168 @@
+"""Single-reader local workbench. No Spring configuration or personal files served."""
+import sqlite3
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import BoundedSemaphore
+from editor import *
+
+HOST='127.0.0.1'
+PORT=int(os.getenv('CLASSIVERSE_PORT', '8765'))
+DB=ROOT/('private/test.sqlite' if os.getenv('LAB_TEST') else 'private/reader.sqlite')
+LOCK=BoundedSemaphore(1)
+FILES={'/':'index.html','/main.js':'main.js','/style.css':'style.css'}
+TITLES=['메리턴의 불빛','두 남자의 인사','런던에서 온 편지','닫힌 문','봄을 지난 산책']
+# Original vector cameos are drawn in the client. Metadata locks the speaker and era.
+ART=[dict(id=i,actor=i,key=k,first=0,moods=['중립','미소','긴장']) for i,k in enumerate(['liz','darcy','jane','bingley'])]
+
+
+def asset_ok(asset,c,i,mood):
+    return asset.get('actor')==c and asset.get('key')==ART[c]['key'] and asset.get('first',99)<=i and mood in asset.get('moods',[])
+
+
+def connect():
+    DB.parent.mkdir(exist_ok=True)
+    db=sqlite3.connect(DB)
+    db.row_factory=sqlite3.Row
+    db.executescript("""
+    CREATE TABLE IF NOT EXISTS edits(id INTEGER PRIMARY KEY, scene TEXT, body TEXT, note TEXT, status TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY, mode INT, actor INT, episode INT, q TEXT, answer TEXT, source TEXT);
+    CREATE TABLE IF NOT EXISTS books(mode INT PRIMARY KEY, path TEXT);
+    """)
+    return db
+
+
+def approved(db):
+    return {r['scene']:r['body'] for r in db.execute("SELECT * FROM edits WHERE status='승인' ORDER BY id")}
+
+
+def require(test):
+    if not test:
+        raise ValueError('잘못된 요청입니다. 현재 장면을 다시 확인해 주세요.')
+
+
+def process(db,data):
+    op=data.get('op','state')
+    alt=int(data.get('alt') is True)
+    c=data.get('c',1)
+    require(type(c)==int and 0<=c<4)
+    edits=approved(db)
+    row=db.execute('SELECT path FROM books WHERE mode=?',(alt,)).fetchone()
+    path=json.loads(row[0]) if row else []
+    if op=='reset':
+        path=[]
+        db.execute('DELETE FROM chat WHERE mode=?',(alt,))
+    if op=='pick':
+        require(data.get('path')==path and len(path)<5)
+        path.append([c,data['k']])
+        resolve(path)
+    if op in ('pick','reset'):
+        db.execute('INSERT OR REPLACE INTO books VALUES (?,?)',(alt,json.dumps(path)))
+    history=resolve(path,alt,edits if not alt else {})
+    i=data.get('i',min(4,len(path)))
+    require(type(i)==int and 0<=i<5)
+    k=0 if op=='pick' else data.get('k',0)
+    require(type(k)==int and 0<=k<len(options(i,c)))
+    b=BEATS[i]
+    e=options(i,c)[k]
+    key=f'{i}-{c}-{k}'
+    prior=WHATIF[i][c] if alt else b.lines[c]
+    past=[r for r in history if r['c']==c and r['i']<=i]
+    chat=[dict(r) for r in db.execute('SELECT q,answer,source FROM chat WHERE mode=? AND actor=? AND episode<=? ORDER BY id',(alt,c,i))]
+    if op=='chat':
+        require(i==len(path) and data['path']==path)
+        q=data['q'].strip()
+        require(0<len(q)<=240 and '<|' not in q and '|>' not in q)
+        result=chat_reply(i,c,q,past,chat,data.get('live') is True,bool(alt),prior,edits)
+        if result['text']:
+            db.execute('INSERT INTO chat(mode,actor,episode,q,answer,source) VALUES(?,?,?,?,?,?)',
+                       (alt,c,i,q,result['text'],result['source']))
+        return result
+    if op=='draft':
+        require(not alt)
+        return propose(i,c,e.question,version='v3',prior=prior,review=lambda a,d,q,s,p:korean(a,d,q,s,p,e.bridge))
+    if op=='edit':
+        require(not alt)
+        body,note,status=data['body'].strip(),data['note'].strip(),data['status']
+        require(0<len(body)<=200 and 0<len(note)<=500 and status in ('승인','보류'))
+        trial={**edits,key:body}
+        issues=verify_edits(trial)
+        flags=korean(i,c,e.question,body,prior,e.bridge)
+        for issue in issues:
+            if issue['key']==key or ('연결부 반복' in issue['flags'] and issue['key'].rsplit('-',1)[0]==key.rsplit('-',1)[0]):
+                flags+=issue['flags']
+        if flags and status=='승인':
+            return dict(error='보류만 가능 — '+', '.join(sorted(set(flags))))
+        db.execute('INSERT INTO edits(scene,body,note,status) VALUES (?,?,?,?)',(key,body,note,status))
+        return dict(saved=True)
+    if op=='export':
+        require(not alt)
+        return export(i,c,edits)
+    if op=='results':
+        rows=[r for f in ('qwen','v3') for r in json.loads((ROOT/f'evidence/{f}.json').read_text())['rows']]
+        return dict(rows=rows,model=MODEL)
+    if op=='studio':
+        return dict(cast=[asdict(x) for x in CAST],beats=[asdict(x) for x in BEATS],questions=QUESTIONS,
+                    scene=key,options=[asdict(a) for a in options(i,c)],body=edits.get(key,e.reply),
+                    warnings=verify_edits(edits),graph=graph(c),count=validate(graph(c)),
+                    art=ART[c],asset=asset_ok(ART[c],c,i,'중립'),
+                    prompts=[make_prompt(i,c,e.question,v) for v in ('v1','v2','v3')],
+                    records=[dict(r) for r in db.execute('SELECT * FROM edits WHERE scene=? ORDER BY id DESC',(key,))])
+    require(op in ('state','reset','pick'))
+    i=min(len(path),4)
+    b=BEATS[i]
+    own=[r for r in history if r['c']==c]
+    last=history[-1] if history else None
+    if last:
+        li=last['i']
+        last['join']=('가상 장면을 덮고 다음 가능성으로 넘어갑니다.' if alt else BEATS[li].consequence)
+        last['intro']=WHATIF[li][last['c']] if alt else BEATS[li].lines[last['c']]
+    return dict(path=path,history=history,episode=i,titles=TITLES,actor=c,actors=[p.name for p in CAST],
+                title=b.title,chapter=b.chapters,line=WHATIF[i][c] if alt else b.lines[c],
+                location=b.alt if alt else TITLES[i],moves=[e.question for e in options(i,c,alt)],
+                ending=('상상한 이야기는 이 책갈피에만 남습니다.' if alt else END) if len(path)==5 else '',
+                context=CONTEXT[i][c] if not alt else '',role=CAST[c].voice,seen=b.seen[c],last=last,own=own,chat=chat,art=ART[c])
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send(self,status,content,mime='application/json'):
+        buf=content if isinstance(content,bytes) else json.dumps(content,ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header('Content-Type',mime+'; charset=utf-8')
+        self.send_header('Content-Length',str(len(buf)))
+        self.send_header('Cache-Control','no-store')
+        self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'")
+        self.end_headers()
+        self.wfile.write(buf)
+
+    def do_GET(self):
+        path=self.path.split('?')[0]
+        if path not in FILES:
+            return self.send(404,{})
+        f=ROOT/'web'/FILES[path]
+        self.send(200,f.read_bytes(),{'.html':'text/html','.css':'text/css','.js':'text/javascript'}[f.suffix])
+
+    def do_POST(self):
+        if self.path!='/api' or self.headers.get('Content-Type')!='application/json' or self.headers.get('Host') not in (f'{HOST}:{PORT}',f'localhost:{PORT}') or self.headers.get('Origin',f'http://{HOST}:{PORT}') not in (f'http://{HOST}:{PORT}',f'http://localhost:{PORT}'):
+            return self.send(403,{})
+        if not LOCK.acquire(False):
+            return self.send(409,dict(error='로컬 모델 작업 중입니다.'))
+        try:
+            n=int(self.headers.get('Content-Length',0))
+            require(0<n<16384)
+            data=json.loads(self.rfile.read(n))
+            require(isinstance(data,dict))
+            db=connect()
+            try:
+                with db:
+                    reply=process(db,data)
+                self.send(200,reply)
+            finally:
+                db.close()
+        except (KeyError,ValueError,TypeError,AttributeError,IndexError):
+            self.send(400,dict(error='경로 또는 입력값을 확인해 주세요.'))
+        finally:
+            LOCK.release()
+
+
+if __name__=='__main__':
+    print(f'http://{HOST}:{PORT}',flush=True)
+    ThreadingHTTPServer((HOST,PORT),Handler).serve_forever()
