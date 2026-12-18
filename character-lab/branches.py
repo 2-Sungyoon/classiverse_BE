@@ -186,21 +186,3 @@ def export(i,c,edits=None):
     emit(base,b.lines[c],links)
     emit(base+90,b.consequence,[('마무리',None)])
     return dict(firstContentId=base,contents=output)
-
-
-def verify_edits(edits):
-    errors=[]
-    for c in range(4):
-        validate(graph(c))
-        for i,b in enumerate(BEATS):
-            lines=set()
-            for k,e in enumerate(options(i,c)):
-                key=f'{i}-{c}-{k}'
-                s=edits.get(key,e.reply)
-                flags=check(i,c,e.question,s,b.lines[c])
-                if s in lines or s in (e.bridge,b.consequence) or (i<4 and s==BEATS[i+1].lines[c]):
-                    flags.append('연결부 반복')
-                lines.add(s)
-                if flags:
-                    errors.append(dict(key=key,flags=flags))
-    return errors

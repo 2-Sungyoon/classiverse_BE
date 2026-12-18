@@ -3,6 +3,7 @@ import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import BoundedSemaphore
 from editor import *
+from agent import Turn, answer
 
 HOST='127.0.0.1'
 PORT=int(os.getenv('CLASSIVERSE_PORT', '8765'))
@@ -95,40 +96,51 @@ def process(db,data):
         require(i==len(path) and data['path']==path)
         q=data['q'].strip()
         require(0<len(q)<=240 and '<|' not in q and '|>' not in q)
-        result=chat_reply(i,c,q,past,chat,data.get('live') is True,bool(alt),prior,edits)
+        turn = Turn.from_history(i, c, q, bool(alt), prior, past, chat)
+        result = answer(turn, edits, data.get('live') is True)
         if result['text']:
             db.execute('INSERT INTO chat(mode,actor,episode,q,answer,source) VALUES(?,?,?,?,?,?)',
                        (alt,c,i,q,result['text'],result['source']))
         return result
+    if op in ('studio','draft','preview','edit','export'):
+        require(not alt)
     if op=='draft':
-        require(not alt)
-        return propose(i,c,e.question,version='v3',prior=prior,review=lambda a,d,q,s,p:korean(a,d,q,s,p,e.bridge))
-    if op=='edit':
-        require(not alt)
-        body,note,status=data['body'].strip(),data['note'].strip(),data['status']
+        def review(a, d, q, s, p):
+            report = inspect_line(a, d, k, s, edits)
+            return report['blocking'] + report['style']
+        return propose(i,c,e.question,version='v3',prior=prior,review=review)
+    if op in ('preview','edit'):
+        body = data['body'].strip()
+        require(len(body) <= 200)
+        report = inspect_line(i, c, k, body, edits)
+        if op == 'preview':
+            return report
+        note,status=data['note'].strip(),data['status']
         require(0<len(body)<=200 and 0<len(note)<=500 and status in ('승인','보류'))
-        trial={**edits,key:body}
-        issues=verify_edits(trial)
-        flags=korean(i,c,e.question,body,prior,e.bridge)
-        for issue in issues:
-            if issue['key']==key or ('연결부 반복' in issue['flags'] and issue['key'].rsplit('-',1)[0]==key.rsplit('-',1)[0]):
-                flags+=issue['flags']
-        if flags and status=='승인':
-            return dict(error='보류만 가능 — '+', '.join(sorted(set(flags))))
+        if status == '승인':
+            validate(graph(c))
+            if data.get('base', edits.get(key,e.reply)) != edits.get(key,e.reply):
+                return dict(error='승인본이 변경됐습니다. 편집실을 다시 열어 비교해 주세요.')
+            if report['blocking']:
+                return dict(error='보류만 가능 — '+', '.join(report['blocking']))
+            if report['style']:
+                if data.get('keepStyle') is not True:
+                    return dict(error='어미를 유지할지 확인하고 검토 이유를 적어 주세요.')
+                note = '[어미 유지 / ' + ', '.join(report['style']) + '] ' + note
         db.execute('INSERT INTO edits(scene,body,note,status) VALUES (?,?,?,?)',(key,body,note,status))
         return dict(saved=True)
     if op=='export':
         require(not alt)
         return export(i,c,edits)
     if op=='results':
-        rows=[r for f in ('qwen','v3') for r in json.loads((ROOT/f'evidence/{f}.json').read_text())['rows']]
-        return dict(rows=rows,model=MODEL)
+        rows=[r for f in ('qwen','v3','v4') for r in json.loads((ROOT/f'evidence/{f}.json').read_text())['rows']]
+        return dict(rows=rows,model='qwen3:4b')
     if op=='studio':
         return dict(cast=[asdict(x) for x in CAST],beats=[asdict(x) for x in BEATS],questions=QUESTIONS,
                     scene=key,options=[asdict(a) for a in options(i,c)],body=edits.get(key,e.reply),
-                    warnings=verify_edits(edits),graph=graph(c),count=validate(graph(c)),
+                    review=inspect_line(i,c,k,edits.get(key,e.reply),edits),graph=graph(c),count=validate(graph(c)),
                     art=ART[c],asset=asset_ok(ART[c],c,i,'중립'),
-                    prompts=[make_prompt(i,c,e.question,v) for v in ('v1','v2','v3')],
+                    prompts=[make_prompt(i,c,e.question,v) for v in ('v1','v2','v3','v4')],
                     records=[dict(r) for r in db.execute('SELECT * FROM edits WHERE scene=? ORDER BY id DESC',(key,))])
     require(op in ('state','reset','pick'))
     i=min(len(path),4)

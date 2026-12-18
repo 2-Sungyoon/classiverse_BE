@@ -15,7 +15,7 @@ def run(versions=('v1','v2')):
             start=time.perf_counter()
             try:
                 answer=generate(prompt,q,s)
-                flags=(korean if v=='v3' else check)(0,c,q,answer)
+                flags=(korean if v in ('v3','v4') else check)(0,c,q,answer)
             except Exception as e:
                 answer,flags='',[type(e).__name__]
             rows.append(dict(v=v,char=c+1,q=q,seed=s,raw=answer,flags=flags,
@@ -27,7 +27,15 @@ def run(versions=('v1','v2')):
 
 
 if __name__=='__main__':
-    import sys
-    target=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'private/replay.json'
-    target.parent.mkdir(exist_ok=True)
-    target.write_text(json.dumps(run(('v3',) if '--v3' in sys.argv else ('v1','v2')),ensure_ascii=False,indent=2))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('path', type=Path, nargs='?', default=ROOT/'private/replay.json')
+    choice = parser.add_mutually_exclusive_group()
+    for version in ('v3', 'v4'):
+        choice.add_argument('--'+version, dest='version', action='store_const', const=version)
+    args = parser.parse_args()
+    target = args.path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    result = run((args.version,) if args.version else ('v1','v2'))
+    with target.open('x', encoding='utf-8') as file:
+        json.dump(result,file,ensure_ascii=False,indent=2)

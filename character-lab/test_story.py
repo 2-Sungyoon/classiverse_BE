@@ -119,10 +119,11 @@ class StoryTests(unittest.TestCase):
 
     def test_evidence(self):
         rows=process(self.db,dict(op='results'))['rows']
-        self.assertEqual(len(rows),72)
-        sets=[[(r['char'],r['q'],r['seed']) for r in rows if r['v']==v] for v in ['v1','v2','v3']]
+        self.assertEqual(len(rows),96)
+        sets=[[(r['char'],r['q'],r['seed']) for r in rows if r['v']==v] for v in ['v1','v2','v3','v4']]
         self.assertEqual(sets[0],sets[1])
         self.assertEqual(sets[1],sets[2])
+        self.assertEqual(sets[2],sets[3])
 
     def setUp(self):
         folder=tempfile.TemporaryDirectory()

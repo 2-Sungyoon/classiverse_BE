@@ -50,8 +50,15 @@ function bindVoices(){document.querySelectorAll('[data-c]').forEach(b=>b.onclick
 function trail(){
  show('내 책갈피',`<p>${alt?'가상 이야기':'원작'} / 인물마다 기억이 분리됩니다.</p>${state.history.map(e=>`<hr><strong>${e.i+1}장　${cast[e.c]} / ${e.mood} / 신뢰 ${e.total}</strong><p>${esc(e.question)} → ${esc(e.reply)}</p>${esc(e.bridge)}`).join('')||'아직 선택한 장면이 없습니다.'}`)
 }
-function reader(){
- const s=state, last=s.last, here=s.episode, focus=landed?last.i:here
+function showTrace(t){
+ const checks=t.checks.length?t.checks.join(' / '):'추가 경고 없음'
+ show('응답 근거',`<div class="chapter">${esc(t.scene)}　 /　사건 진행 없음</div>
+ <div class="trace">${[['기억 범위',t.memory],['질문 분류',t.route],['생성 시도',t.calls+'회 / 최대 2회'],['검사 기록',checks],['응답 출처',t.result]].map(([label,value])=>`<div><strong>${label}</strong><span>${esc(value)}</span></div>`).join('')}</div>
+ <p class="muted">규칙 경고는 편집 참고용입니다. 대화가 승인 원고에 자동 반영되지는 않습니다.</p>`)
+}
+function reader(trace){
+ const s=state, last=s.last, here=s.episode, focus=landed&&last?last.i:here
+ if(!last)landed=false
  main.innerHTML=`<div class="line"><span class="eyebrow">PRIDE & PREJUDICE　 /　오만과 편견</span><div class="row"><button id="mode">${alt?'가상 이야기 → 원작':'원작 → 가상 이야기'}</button><button id="reset">처음부터 ↺</button></div></div>
  <div class="grid"><figure>${art(s.art,landed?(last.trust===2?'미소':'긴장'):'중립')}<div class="figtitle literary">${s.actors[c]}</div><figcaption>${landed?'선택의 여운':alt?'만약에':'인물을 바꿔 같은 사건을 읽어 보세요'}</figcaption>${landed?'':voices()}</figure>
  <section><div class="chapter">${alt?'가상 장면':'JANE AUSTEN'}　 /　0${focus+1} — 05</div><div class="bar">${s.titles.map((_,j)=>`<span class="${j<=focus?'lit':''}"></span>`).join('')}</div>
@@ -61,6 +68,7 @@ function reader(){
  <div class="choices">${s.moves.map((q,j)=>`<button data-k="${j}"><small>0${j+1}</small> ${esc(q)}</button>`).join('')}</div>
  <div class="chat"><div class="line"><label><input id="live" type="checkbox" ${live?'checked':''}> 로컬 AI 대화</label><span class="muted">${live?'Qwen 초안 / 자동 반영 없음':'집필 예문 / 경계 규칙'}</span></div>
  <div class="thread">${s.chat.map(m=>`<div class="you">${esc(m.q)}</div><div class="bubble">${esc(m.answer)}<div class="muted">${esc(m.source)}</div></div>`).join('')}</div>
+ ${trace?`<div class="line reason"><span class="muted">${trace.held?'응답 보류':esc(trace.route)}　 /　생성 시도 ${trace.calls}회</span><button id="why">응답 근거 보기 ↗</button></div>`:''}
  <form class="row"><input aria-label="대화 입력" type="text" required maxlength="240" placeholder="${cast[c]}에게 말을 건네세요"><button>보내기 ↑</button></form>
  <details><summary>이 인물의 기억과 말투</summary>${esc(s.role)}<p>${esc(s.seen)}</p>${s.own.map(e=>esc(e.question)+' / '+e.mood).join('<br>')}</details></div>`}</section></div>`
  bindVoices()
@@ -71,12 +79,14 @@ function reader(){
  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>act(async()=>{await api('pick',{k:+b.dataset.k,path:s.path});landed=true;await render()}))
  if(!$('form'))return
  $('.thread').scrollTop=$('.thread').scrollHeight
- $('#live').onchange=e=>{live=e.target.checked;reader()}
+ if($('#why'))$('#why').onclick=()=>showTrace(trace)
+ $('#live').onchange=e=>{live=e.target.checked;reader(trace)}
  $('form').onsubmit=e=>{e.preventDefault();act(async()=>{
  const q=$('form input').value;note.textContent='대사를 검토하는 중…'
  const r=await api('chat',{q,live,i:here,path:s.path})
- await render()
- if(r.attempts?.some(a=>a.flags.length))show(r.source,r.attempts.map(a=>`<p>${esc(a.flags.join(', ')||'규칙 경고 없음')}　${a.ms}ms</p>`).join(''))
+ await render(r.trace)
+ if(r.trace.held)showTrace(r.trace)
+ else $('form input')?.focus({preventScroll:true})
  })}
 }
 async function studio(){
@@ -95,7 +105,11 @@ async function studio(){
  <section><small>PATHS　 /　${s.count} 경로　 /　이 시점 기준</small><div class="flow"><span>사건 ${i+1} →</span><div>${s.options.map((a,j)=>`<button data-edge="${j}" class="${j===k?'on':''}">${esc(a.question)}</button>`).join('')}</div><span>→ 합류</span></div>
  <div class="panel">${esc(b.lines[c])}<p><strong>${esc(e.question)}</strong></p></div>
  <textarea id="line" rows="3" maxlength="200" aria-label="편집할 대사">${esc(s.body)}</textarea><p class="muted">이어지는 말　${esc(e.bridge)}<br>합류　${b.consequence}<br>다음　${s.beats[i+1]?.lines[c]||'결말'}</p>
- <div id="flags" class="warn">${s.warnings.find(w=>w.key===s.scene)?.flags.join(', ')||'구조 검사 완료'} / 사람 검토 필요</div>
+ <div class="review-box" aria-live="polite">
+ <small>CONTEXT　 /　연결과 말투 검사</small>
+ <div id="flags"></div>
+ <label id="exception" hidden><input type="checkbox" id="keep"> 이 어미를 유지하고 이유를 남깁니다.</label>
+ </div><div id="outcome" class="muted" role="status"></div>
  <textarea id="reason" rows="2" maxlength="500" placeholder="수정 이유, 앞뒤 연결과 말투 검토 소견"></textarea>
  <div class="row"><button id="generate">이 대사만 생성</button><button id="hold">보류</button><button id="approve" class="primary">수정 승인</button></div>
  <details><summary>버전별 실제 프롬프트</summary>${s.prompts.map((t,j)=>`<strong>v${j+1}</strong><pre>${esc(t)}</pre>`).join('')}</details>
@@ -105,14 +119,59 @@ async function studio(){
  $('#beat').onchange=ev=>act(()=>{i=+ev.target.value;k=0;return studio()})
  document.querySelectorAll('[data-edge]').forEach(btn=>btn.onclick=()=>act(()=>{k=+btn.dataset.edge;return studio()}))
  document.querySelectorAll('[data-m]').forEach(btn=>btn.onclick=()=>{$('.art').outerHTML=art(s.art,btn.dataset.m)})
+ const line=$('#line'), keep=$('#keep'), approve=$('#approve'), reason=$('#reason')
+ let revision=0, timer, blocked, needsConfirmation
+ function syncApproval(){
+   approve.disabled=blocked||!line.value.trim()||!reason.value.trim()||(needsConfirmation&&!keep.checked)
+   $('#hold').disabled=!line.value.trim()||!reason.value.trim()
+ }
+ function inspect(report){
+   const issues=report.blocking
+   blocked=issues.length>0
+   needsConfirmation=!blocked&&report.style.length>0
+   $('#exception').hidden=!needsConfirmation
+   const flags=$('#flags')
+   flags.className=blocked?'blocked':needsConfirmation?'warn':'clear'
+   flags.textContent=blocked?'보류만 가능　/　'+issues.join(', '):needsConfirmation?'어미 확인　/　'+report.style.join(', '):'규칙 경고 없음　/　맥락과 말투를 직접 확인하세요.'
+   syncApproval()
+ }
+ inspect(s.review)
+ keep.onchange=reason.oninput=syncApproval
+ function refresh(){
+   const current=++revision, body=line.value
+   clearTimeout(timer)
+   keep.checked=false
+   blocked=true
+   $('#exception').hidden=true
+   $('#flags').textContent='연결을 확인하는 중…'
+   syncApproval()
+   timer=setTimeout(async()=>{
+     if(!line.isConnected)return
+     try{
+       const report=await api('preview',{i,k,body})
+       if(line.isConnected&&current===revision)inspect(report)
+     }catch(e){
+       if(line.isConnected&&current===revision)$('#flags').textContent=e.message+' 대사를 다시 입력해 주세요.'
+     }
+   },230)
+ }
+ line.oninput=()=>{$('#outcome').textContent='';refresh()}
  $('#generate').onclick=()=>act(async()=>{
  note.textContent='최대 두 번, 이 대사만 생성 중…'
- const out=await api('draft',{i,k})
- if(out.text)$('#line').value=out.text
- $('#flags').textContent=out.source+' / '+out.attempts.map(x=>x.flags.join(', ')||'직접 검토 필요').join(' → ')
+ clearTimeout(timer)
+ revision++
+ line.readOnly=true
+ try{
+   const out=await api('draft',{i,k})
+   if(out.text)line.value=out.text
+   $('#outcome').textContent=out.source+' / '+out.attempts.map(x=>x.flags.join(', ')||'직접 검토 필요').join(' → ')
+ }finally{line.readOnly=false;refresh()}
  })
  for(const [sel,status] of [['#approve','승인'],['#hold','보류']])$(sel).onclick=()=>act(async()=>{
- await api('edit',{i,k,status,body:$('#line').value,note:$('#reason').value});await studio();$('#flags').textContent=status+' 기록 완료'
+ clearTimeout(timer)
+ await api('edit',{i,k,status,body:line.value,note:reason.value,base:s.body,keepStyle:keep.checked})
+ await studio()
+ $('#outcome').textContent=status+' 기록 완료　/　'+(status==='보류'?'검토 이력에서 확인하세요.':'앞으로 읽는 장면에 적용됩니다.')
  })
  $('#export').onclick=()=>act(async()=>{
  const a=document.createElement('a');a.download='chapter-'+(i+1)+'-'+(c+1)+'.json'
@@ -121,25 +180,25 @@ async function studio(){
 }
 async function results(){
  const {rows}=await api('results'),g=rows.filter(r=>r.v==='v2')
- main.innerHTML=`<small>QWEN3 4B　 /　2026.12.18</small><h1>한 질문, 세 가지 답</h1>
- <p>24조건 × 3버전. 재시도 전 대사입니다. v3는 한국어 첫 구절을 주었습니다. 경고 기준이 달라 버전별 점수로 비교할 수 없습니다.</p>
- <div class="tabs"><select aria-label="실험 조건">${g.map((r,j)=>`<option value="${j}">${cast[r.char-1]} / ${r.q} / ${r.seed}</option>`).join('')}</select><button id="blind">이름 가리기</button></div>
+ main.innerHTML=`<small>QWEN3 4B　 /　2026.12.18</small><h1>한 질문, 네 가지 답</h1>
+ <p>24조건 × 4버전의 첫 생성입니다. v3는 첫 구절을, 실험용 v4는 한 문장 제약을 주었습니다. 경고 기준은 실행 시점에 따라 다릅니다.</p>
+ <div class="tabs"><select aria-label="실험 조건">${g.map((r,j)=>`<option value="${j}">${cast[r.char-1]} / ${r.q} / ${r.seed}</option>`).join('')}</select><button id="blind">v3 이름 가리기</button></div>
  <article id="comparison"></article><hr><h3>편집한 연결 대사</h3>
  <p>12 → 14　왜 저렇게 말한 거야...?　→　우연이라고 생각했습니다.</p>
  <p>이유를 물으면　→　춤을 거절할 생각이었습니다. 그분을 품평할 필요까지는 없었는데.</p>
  <p>시선이 우연이냐고 물으면　→　우연이라 해 두지요. 두 번째까지는 저도 그렇게 여겼습니다.</p>
  <p class="muted">공개 정적 자료와 새 각색 비교입니다. 모델이 위 문장을 생성했다는 뜻은 아닙니다.</p>`
- const compare=()=>{$('#comparison').innerHTML=['v1','v2','v3'].map(v=>{
- const r=rows.filter(a=>a.v===v)[+$('select').value];return `<div class="panel"><strong>${v}　 /　${r.ms} ms</strong><p>${esc(r.raw)||'기록 가능한 대사 없음'}</p><span class="muted">${esc(r.flags.join(', ')||'당시 규칙 경고 없음 / 의미 검토 전')}</span></div>`}).join('')}
+ const compare=()=>{$('#comparison').innerHTML=['v1','v2','v3','v4'].map((v,j)=>{
+ const r=rows.filter(a=>a.v===v)[+$('select').value];return `<div class="panel"><strong>${v}　${['이름과 장면','관찰과 어조','한국어 시작어','한 문장 지시'][j]}　 /　${r.ms} ms</strong><p>${esc(r.raw)||'기록 가능한 대사 없음'}</p><span class="muted">${esc(r.flags.join(', ')||'당시 규칙 경고 없음 / 의미 검토 전')}</span></div>`}).join('')}
  $('select').onchange=compare;compare()
  $('#blind').onclick=()=>{const options=rows.filter(r=>r.v==='v3'&&r.q===g[+$('select').value].q)
  if(options.length!==4){note.textContent='네 인물 공통 질문을 선택하세요.';return}
  show('이름을 가리고 읽기',options.sort(()=>Math.random()-.5).map(a=>`<p>${esc(a.raw)}</p><details><summary>화자 확인</summary>${cast[a.char-1]}</details>`).join(''))}
 }
-async function render(){
+async function render(trace){
  $('nav .on')?.classList.remove('on');$('#'+page).classList.add('on')
- state=await api('state',{i:4})
- if(page==='read')reader()
+ state=await api('state')
+ if(page==='read')reader(trace)
  else if(page==='edit')await studio()
  else await results()
 }

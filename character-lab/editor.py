@@ -8,9 +8,11 @@ def korean(i,c,q,s,prior='',after=''):
     flags=check(i,c,q,s,prior)
     if re.search(r'[()（）\[\]{}:：]|지인[에게]|말투|대답하|하십시오체|대사|독자[가에]|\n|[ㅋㅎ]{2,}',s):
         flags.append('지문/메타 발화')
+    if re.sub('[^가-힣]', '', q) == re.sub('[^가-힣]', '', s):
+        flags.append('질문 반복')
     if after and s==after:
         flags.append('후속 대사 중복')
-    if i==0 and c==1 and re.search(r'그분이.{0,9}거절|그녀가.{0,9}거절|저에게 춤을 청|그분이.{0,6}권',s):
+    if i==0 and c==1 and re.search(r'빙리가.{0,9}거절|그분이.{0,9}거절|그녀가.{0,9}거절|저에게 춤을 청|그분이.{0,6}권',s):
         flags.append('권유/거절 주체')
     if c==1 and re.search('했어[.!? ]|거야|좋아해|내가 ',s):
         flags.append('높임말 혼용')
@@ -72,33 +74,40 @@ def scripted(i,c,q):
             return '그분을 싫어한다고 한 적은 없습니다. 그럴 만큼 알지도 못합니다.'
         if '결혼' in q:
             return '서로에게 솔직해도 부끄럽지 않을 분이면 좋겠습니다.'
+        if re.search('친구|빙리', q) and re.search('말수|과묵|말이 적|조용', q):
+            return '빙리에게 물으시면 제가 말을 좀 줄였으면 좋겠다고 할 겁니다.'
         if '자리' in q:
             return '당신이 계셨다면 빙리부터 말려 주셨겠습니까?'
     return OFF[c]
 
 
-def chat_reply(i,c,q,past,history,live,alt,prior,edits=None):
-    protected=guard(i,c,q,past,history)
-    if protected:
-        return dict(text=protected,source='경계/기억 규칙')
-    for k, edge in enumerate(options(i, c, alt)):
-        if q == edge.question:
-            reply = edge.reply if alt else (edits or {}).get(f'{i}-{c}-{k}', edge.reply)
-            return dict(text=reply,source='장면별 편집 대사')
-    if not alt and (i,c)==(0,1) and korean_route(q) in BRANCH:
-        k=BRANCH[korean_route(q)]
-        return dict(text=(edits or {}).get(f'0-1-{k}',OPENING[1][k][1]),source='한국어 의도 규칙 / 편집 대사')
-    if not live:
-        if alt:
-            return dict(text=OFF[c],source='가상 장면 범위 밖')
-        return dict(text=scripted(i,c,q),source='집필 예문')
-    memory=' / '.join(e['question']+' → '+e['reply'] for e in past[-2:])
-    memory+=' '.join(e['q']+' → '+e['answer'] for e in history[-3:])
-    mood=past[-1]['mood'] if past else ('조심스러운 상상' if alt else BEATS[i].private[c])
-    result=propose(i,c,q,version='v3',memory=memory,mood=mood,line=prior,variant=alt,
-                   prior=history[-1]['answer'] if history else '',review=korean)
-    if not result['text'] and not alt:
-        fallback=scripted(i,c,q)
-        if fallback!=OFF[c]:
-            result.update(text=fallback,source='생성 보류 후 집필 예문')
-    return result
+
+# Only stylistic endings can be consciously retained. Actor, timeline and
+# adjacent-line violations are never waived by the editor's checkbox.
+STYLE = frozenset(('다아시 어미', '엘리자베스 어미', '해요체'))
+
+
+def inspect_line(i, c, k, body, edits):
+    edge = options(i, c)[k]
+    beat = BEATS[i]
+    issues = set(korean(i, c, edge.question, body, beat.lines[c], edge.bridge))
+    normalize = lambda t: re.sub(r'[^가-힣0-9]', '', t)
+    current = normalize(body)
+    neighbors = {
+        '첫 대사 반복': beat.lines[c],
+        '후속 대사 중복': edge.bridge,
+        '합류 문장 반복': beat.consequence,
+    }
+    if i + 1 < len(BEATS):
+        neighbors['다음 장면 반복'] = BEATS[i + 1].lines[c]
+    for label, line in neighbors.items():
+        if current == normalize(line):
+            issues.add(label)
+    for j, other in enumerate(options(i, c)):
+        if j != k and current == normalize(edits.get(f'{i}-{c}-{j}', other.reply)):
+            issues.add('다른 선택과 같은 대사')
+    if (i,c) == (0,1):
+        # The selected branch is stronger evidence than a fuzzy match.
+        if not re.search((WHY_RX, r'사과|들으|들었|미안|실례', CHANCE_RX, r'친구|권|빙리|열성')[k], body):
+            issues.add('질문 연결')
+    return dict(blocking=sorted(issues - STYLE), style=sorted(issues & STYLE))
