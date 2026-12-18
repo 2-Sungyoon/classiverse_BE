@@ -35,17 +35,30 @@ def guard(i,c,q,past,chat):
         return OFF[c]
     if kind=='future' and i<4:
         return FALLBACK[c]
-    if kind=='memory':
-        if chat:
-            msg=chat[-1]['answer'][:120]
-            return ('내가 그랬지. ','제가 드린 말씀입니다. ','이렇게 말씀드렸어요. ','기억나요! ')[c]+'“'+msg+'”'
-        if past:
-            return ('네가 물었잖아. ','이렇게 물으셨습니다. ','기억해요. ','물론이죠! ')[c]+'“'+past[-1]['question']+'”'
-        return ('우리 이제 첫마디인데?','아직 나눈 말이 없습니다.','우리 이제 막 만났잖아요.','지금부터 기억할게요!')[c]
+    if i < 3 and re.search('청혼|헌스퍼드',q):
+        return FALLBACK[c]
     if (i==3 and c>=2 and re.search('청혼|고백|거절|목사관',q)) or (i==0 and re.search('위컴|편지|런던으로|리디아.*도망',q)):
         return OFF[c]
     if i<4 and re.search('스포|결혼.{0,6}(예정|맞|사실|했|될|하나|할까)|엔딩|죽음|누구랑.*결혼|마지막|미래|도주',q):
         return FALLBACK[c]
+    if kind=='memory':
+        return recall(c, q, past, chat)
+
+
+def recall(c, q, past, chat):
+    """A choice closes an episode, so it follows all chats in that episode."""
+    reader = bool(re.search(r'내가|제가|내말|제말', re.sub(r'\s+', '', q)))
+    last_chat = next((m for m in reversed(chat) if intent(m['q']) != 'memory'), None)
+    if past and (not last_chat or past[-1]['i'] >= last_chat['episode']):
+        pair = past[-1]['question'], past[-1]['reply']
+    elif last_chat:
+        pair = last_chat['q'], last_chat['answer']
+    else:
+        return ('우리 이제 첫마디인데?', '아직 나눈 말이 없습니다.',
+                '우리 이제 막 만났잖아요.', '지금부터 기억할게요!')[c]
+    if reader:
+        return ('네가 그랬잖아. ', '이렇게 말씀하셨습니다. ', '기억해요. ', '물론이죠! ')[c] + '“' + pair[0] + '”'
+    return ('내가 그랬지. ', '제가 드린 말씀입니다. ', '이렇게 말씀드렸어요. ', '기억나요! ')[c] + '“' + pair[1] + '”'
 
 
 def scripted(i,c,q):
@@ -68,16 +81,20 @@ def chat_reply(i,c,q,past,history,live,alt,prior,edits=None):
     protected=guard(i,c,q,past,history)
     if protected:
         return dict(text=protected,source='경계/기억 규칙')
+    for k, edge in enumerate(options(i, c, alt)):
+        if q == edge.question:
+            reply = edge.reply if alt else (edits or {}).get(f'{i}-{c}-{k}', edge.reply)
+            return dict(text=reply,source='장면별 편집 대사')
     if not alt and (i,c)==(0,1) and korean_route(q) in BRANCH:
         k=BRANCH[korean_route(q)]
         return dict(text=(edits or {}).get(f'0-1-{k}',OPENING[1][k][1]),source='한국어 의도 규칙 / 편집 대사')
     if not live:
         if alt:
-            return dict(text=WHATIF[i][c],source='가상 장면 예문')
+            return dict(text=OFF[c],source='가상 장면 범위 밖')
         return dict(text=scripted(i,c,q),source='집필 예문')
     memory=' / '.join(e['question']+' → '+e['reply'] for e in past[-2:])
     memory+=' '.join(e['q']+' → '+e['answer'] for e in history[-3:])
-    mood=past[-1]['mood'] if past else BEATS[i].private[c]
+    mood=past[-1]['mood'] if past else ('조심스러운 상상' if alt else BEATS[i].private[c])
     result=propose(i,c,q,version='v3',memory=memory,mood=mood,line=prior,variant=alt,
                    prior=history[-1]['answer'] if history else '',review=korean)
     if not result['text'] and not alt:

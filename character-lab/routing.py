@@ -56,8 +56,10 @@ def korean_route(q):
     """Narrow deterministic rules for the ballroom, not a general classifier."""
     import re
     t=re.sub(r'[^가-힣]','',q)
-    if re.search(r'사과|들었|들으셨|들었다|들리|상처',t):
+    if re.search(r'사과(?:하|할|해|를드|드|해야|안)|미안|상처|(?:당사자|그분|본인|베넷양|엘리자베스|리지).{0,6}(?:들었|들으셨|듣|들리)|들었다면|들으셨다면',t):
         return 3
+    if re.search(r'우연히.{0,15}(들|만나|만났|줍|주웠)',t):
+        return 4
     if re.search(r'우연|눈길|시선|눈이마주|쳐다|계속.*(봐|보|본)',t):
         return 2
     if re.search(r'왜.*(말|저렇게|거절|그렇)|까닭|이유|외모.*평|품평|춤.*거절',t):

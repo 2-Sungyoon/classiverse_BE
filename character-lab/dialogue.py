@@ -36,7 +36,7 @@ def intent(q):
                     ('close',r'키스|사귀|내애인|내연인|우리결혼|사랑한다고|내남편|절친|내여친|나랑결혼'),
                     ('future',r'나중|미래|스포|결말|엔딩|결혼해|결혼한다|약혼|마지막장|어떻게끝|청혼을받'),
                     ('off',r'주식|코인|스마트폰|아이폰|인스타|비트코인|챗gpt|챗지피티'),
-                    ('memory',r'기억|아까|내가뭐라|내가한말'),('chance','우연'),('why',r'왜.*말|이유|왜그랬')]:
+                    ('memory',r'기억(?:해|나|하니|하고있)|(?:내가|제가|네가|니가|너가|당신이|아까|방금|전에)(?:아까|방금|전에)?(?:한말|했던말|뭐라|무슨말|무엇을물|뭐물|뭘물)|다시말해줘'),('chance','우연'),('why',r'왜.*말|이유|왜그랬')]:
         if re.search(rx,q):
             return key
     return 'open'
@@ -48,9 +48,12 @@ def make_prompt(i,c,q,v='v2',memory='',mood='',line='',variant=False):
           'why':'그렇게 말한 이유를 먼저 설명한다. 빙리의 춤 권유를 거절한 이유와 표현의 잘못을 구분한다.' if (i,c)==(0,1) else '당신이 한 말의 이유를 먼저 밝힌다.',
           'chance':'독자는 방금 또 눈길이 간 일을 우연이라 여겼다. 우연인지 망설여라.',
           'memory':'내가 실제로 나눈 기억에서만 답한다.'}.get(intent(q),'질문의 핵심에 먼저 대답한다. 다음 사건을 쓰지 않는다.')
-    seen=b.seen[c]+(' 가상 상황으로만 답한다. '+b.alt if variant else '')
+    seen='가상 상황으로만 답한다. '+b.alt if variant else b.seen[c]
+    if variant:
+        goal='가정 속에서 지금 한 말에만 답한다. 원작의 사건을 확정하지 않는다.'
+        mood=mood or '조심스러운 상상'
     return template(v).format(name=p.name,voice=p.voice,example=p.examples[2],scene=seen,seen=seen,
-        line=line or b.lines[c],memory=memory or '아직 없음',mood=mood or b.private[c],goal=goal)
+        line=line or (b.alt if variant else b.lines[c]),memory=memory or '아직 없음',mood=mood or b.private[c],goal=goal)
 
 
 def generate(prompt,q,seed=17):
@@ -69,7 +72,7 @@ def generate(prompt,q,seed=17):
             stops=['<|im_end|>','<|im_start|>']
             if prompt.startswith('한국어 소설'):
                 start='아니, ' if '엘리자베스 베넷의' in prompt else '글쎄요, ' if '제인 베넷의' in prompt else '아, ' if '찰스 빙리의' in prompt else '제 생각에는 '
-                if '다아시의 다음' in prompt:
+                if '다아시의 다음' in prompt and '빙리가 낯선 숙녀' in prompt and '가상 상황으로만' not in prompt:
                     start={'why':'춤을 거절한 것은 ', 'chance':'우연이라고 '}.get(intent(q),start)
                 raw+='“'+start
                 stops.extend(['”','\n','"'])

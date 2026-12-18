@@ -26,8 +26,29 @@ def connect():
     CREATE TABLE IF NOT EXISTS edits(id INTEGER PRIMARY KEY, scene TEXT, body TEXT, note TEXT, status TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
     CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY, mode INT, actor INT, episode INT, q TEXT, answer TEXT, source TEXT);
     CREATE TABLE IF NOT EXISTS books(mode INT PRIMARY KEY, path TEXT);
+    CREATE TABLE IF NOT EXISTS readings(
+        mode INT, episode INT, event TEXT NOT NULL, PRIMARY KEY(mode, episode)
+    );
     """)
+    # Legacy saves contain indices only. Freeze their current text once,
+    # before any subsequent approval, even if the editor opens first.
+    with db:
+        for saved in db.execute("SELECT mode, path FROM books"):
+            mode, path = saved['mode'], json.loads(saved['path'])
+            if path and not readings(db, mode):
+                for event in resolve(path, mode, {} if mode else approved(db)):
+                    remember(db, mode, event)
     return db
+
+
+def readings(db, mode):
+    rows = db.execute("SELECT event FROM readings WHERE mode=? ORDER BY episode", (mode,))
+    return [json.loads(row[0]) for row in rows]
+
+
+def remember(db, mode, event):
+    db.execute("INSERT INTO readings VALUES (?,?,?)",
+               (mode, event["i"], json.dumps(event, ensure_ascii=False)))
 
 
 def approved(db):
@@ -50,23 +71,26 @@ def process(db,data):
     if op=='reset':
         path=[]
         db.execute('DELETE FROM chat WHERE mode=?',(alt,))
+        db.execute('DELETE FROM readings WHERE mode=?',(alt,))
     if op=='pick':
         require(data.get('path')==path and len(path)<5)
         path.append([c,data['k']])
-        resolve(path)
+        event = resolve(path, alt, {} if alt else edits)[-1]
+        remember(db, alt, event)
     if op in ('pick','reset'):
         db.execute('INSERT OR REPLACE INTO books VALUES (?,?)',(alt,json.dumps(path)))
-    history=resolve(path,alt,edits if not alt else {})
-    i=data.get('i',min(4,len(path)))
+    history=readings(db,alt)
+    require(path == [[event['c'],event['k']] for event in history])
+    i=min(4,len(path)) if op in ('state','pick','reset') else data.get('i',min(4,len(path)))
     require(type(i)==int and 0<=i<5)
     k=0 if op=='pick' else data.get('k',0)
-    require(type(k)==int and 0<=k<len(options(i,c)))
+    require(type(k)==int and 0<=k<len(options(i,c,alt)))
     b=BEATS[i]
-    e=options(i,c)[k]
+    e=options(i,c,alt)[k]
     key=f'{i}-{c}-{k}'
     prior=WHATIF[i][c] if alt else b.lines[c]
     past=[r for r in history if r['c']==c and r['i']<=i]
-    chat=[dict(r) for r in db.execute('SELECT q,answer,source FROM chat WHERE mode=? AND actor=? AND episode<=? ORDER BY id',(alt,c,i))]
+    chat=[dict(r) for r in db.execute('SELECT episode,q,answer,source FROM chat WHERE mode=? AND actor=? AND episode<=? ORDER BY id',(alt,c,i))]
     if op=='chat':
         require(i==len(path) and data['path']==path)
         q=data['q'].strip()
@@ -119,7 +143,7 @@ def process(db,data):
                 title=b.title,chapter=b.chapters,line=WHATIF[i][c] if alt else b.lines[c],
                 location=b.alt if alt else TITLES[i],moves=[e.question for e in options(i,c,alt)],
                 ending=('상상한 이야기는 이 책갈피에만 남습니다.' if alt else END) if len(path)==5 else '',
-                context=CONTEXT[i][c] if not alt else '',role=CAST[c].voice,seen=b.seen[c],last=last,own=own,chat=chat,art=ART[c])
+                context=CONTEXT[i][c] if not alt else '',role=CAST[c].voice,seen=b.alt if alt else b.seen[c],last=last,own=own,chat=chat,art=ART[c])
 
 
 class Handler(BaseHTTPRequestHandler):

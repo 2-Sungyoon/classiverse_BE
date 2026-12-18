@@ -57,6 +57,37 @@ WHATIF = [
  ('울타리에 문 하나만 내자고 했어.','설계도라면 얼마든지 다시 그리겠습니다.','한 시간도 떨어져 있고 싶지 않아요.','그럼 정원은 같이 쓰죠!')]
 
 
+# The alternate episodes are independent counterfactuals. Reusing the canon
+# answers here would undo the decision in the first line of each scene.
+ALTERNATE = (
+    (('그다음엔?', '그래도 마음에 걸리는 건?'), (
+        ('사과 한마디 값으로 다음 춤을 청해 볼까?', '너무 쉽게 용서하면 내가 분한 줄도 모르겠지.'),
+        ('그분의 대답을 기다려야겠습니다.', '제 사과마저 그분께 부담이 될까 염려됩니다.'),
+        ('리지에게 먼저 가 볼래요.', '두 분이 웃어도 마음은 어떨지 모르잖아요.'),
+        ('다음 춤은 제가 두 분께 양보하죠!', '제가 괜히 친구를 재촉한 걸까요?'))),
+    (('누구 옆에 앉을래?', '찻잔을 내려놓은 건 누구야?'), (
+        ('둘 사이. 고개를 돌리는 수고야 그만큼 재미가 있겠지.', '나야. 한 모금 마시면 웃음을 참기 힘들 것 같아서.'),
+        ('출입문에 가까운 자리를 택하겠습니다.', '저입니다. 잔이 받침에 닿는 소리가 뜻밖에 컸습니다.'),
+        ('빈자리가 한쪽에만 남지 않게 제가 먼저 앉을게요.', '리지가 먼저 내려놨어요. 제 잔을 채워 주려고요.'),
+        ('그럼 전 두 분이 다 보이는 맞은편이요!', '전 아직 들지도 못했어요. 설탕을 찾느라고요!'))),
+    (('편지 첫 줄은?', '그 편지를 부칠까?'), (
+        ('친애하는 형부께. 아차, 그건 맨 끝에 쓸 일인가?', '그건 언니가 정할 일이지. 우표 대신 키스는 하나 찍어 줄래.'),
+        ('친구가 고른 첫 문장을 그대로 두겠습니다.', '그렇습니다. 제 충고가 편지보다 먼저 도착해선 안 되겠지요.'),
+        ('잘 지내세요, 라고 썼다가 물음표를 붙였어요.', '네. 보내지 않으면 답을 기다릴 수도 없잖아요.'),
+        ('어제 첫눈이 왔어요! 그 다음엔 바로 보고 싶다고 쓸래요.', '우편 마차를 놓치면 제가 따라가죠!'))),
+    (('뭐부터 물어볼까?', '지금은 답을 기다리자.'), (
+        ('우리 언니 이름부터 아느냐고. 그렇게 잘 아는 듯 말했으니까.', '좋아. 나도 대답을 다 준비해 두는 버릇이 있거든.'),
+        ('제 확신 때문에 누구를 곤란하게 했는지 여쭙겠습니다.', '이번 침묵은 제 차례가 끝났다는 뜻입니다.'),
+        ('리지야, 내가 곁에 있어도 되겠니, 하고요.', '네. 손은 리지가 먼저 놓을 때까지 잡고 있을게요.'),
+        ('친구에게 제 이야기도 물어봤느냐고요!', '그럼 복도에서 기다릴게요. 세 걸음쯤 떨어져서요!'))),
+    (('두 집 사이에 뭘 심을까?', '열쇠는 누가 갖지?'), (
+        ('장미. 다만 언니가 지나갈 쪽은 가시가 없어야 해.', '언니가 열쇠를 잊으면 담을 넘을 사람은 나니까, 내게 줘.'),
+        ('두 분이 산책하실 만한 그늘부터 만들겠습니다.', '문을 잠가야 할 이유부터 찾아야겠군요.'),
+        ('같은 꽃을 양쪽에 심으면 먼저 핀 쪽이 알려 줄 수 있겠죠.', '리지에게 하나 더 만들어 줄래요. 제 것도 잘 잃어버리거든요.'),
+        ('사과나무요! 어느 집으로 떨어지든 함께 먹죠!', '두 개씩 갖죠! 아니, 문을 열어 두면 그만이네요!'))),
+)
+
+
 @dataclass(frozen=True)
 class Edge:
     question: str
@@ -68,14 +99,8 @@ class Edge:
 
 def options(i,c,alt=False):
     if alt:
-        openers=('그다음엔?', '그래도 마음에 걸리는 건?')
-        acts=[('사과 한마디 값으로 다음 춤을 청해 볼까?', '너무 쉽게 용서하면 내가 분한 줄도 모르겠지.'),
-              ('그분의 대답을 기다려야겠습니다.', '제 사과마저 그분께 부담이 될까 염려됩니다.'),
-              ('리지에게 먼저 가 볼래요.', '두 분이 웃어도 마음은 어떨지 모르잖아요.'),
-              ('다음 춤은 제가 두 분께 양보하죠!', '제가 괜히 친구를 재촉한 걸까요?')]
-        answers=acts[c] if i==0 else LATER[i-1][1][c]
-        if i:
-            openers=LATER[i-1][0]
+        openers, replies = ALTERNATE[i]
+        answers = replies[c]
         return [Edge(q,answers[k],ECHO[c][k],('기대','망설임')[k],2-k) for k,q in enumerate(openers)]
     if not i:
         return [Edge(*r) for r in OPENING[c]]
@@ -92,6 +117,8 @@ def resolve(path,alt=False,edits=None):
         if not isinstance(pair,list) or len(pair)!=2 or any(type(x)!=int or x<0 for x in pair):
             raise ValueError('잘못된 선택')
         c,k=pair
+        if c >= len(CAST) or k >= len(options(i,c,alt)):
+            raise ValueError('선택 범위')
         edge=options(i,c,alt)[k]
         text=(edits or {}).get(f'{i}-{c}-{k}',edge.reply)
         previous=[e for e in events if e['c']==c]
@@ -103,7 +130,7 @@ def resolve(path,alt=False,edits=None):
                     '전에 “'+prev+'” 하신 말씀도 기억합니다.' if c==1 else
                     '언젠가 “'+prev+'” 하셨지요.' if c==2 else '맞다, 그때 “'+prev+'” 하셨죠!')
         events.append({**asdict(edge),'i':i,'c':c,'k':k,'reply':text,'recall':recall,
-                       'confide':BEATS[i].private[c] if trust>=3 else '', 'total':trust})
+                       'confide':(edge.mood if alt else BEATS[i].private[c]) if trust>=3 else '', 'total':trust})
     return events
 
 
