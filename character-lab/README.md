@@ -1,10 +1,14 @@
 # CLASSIVERSE | 메리턴의 밤
 
-제인 오스틴의 《오만과 편견》을 네 사람에게 듣는 한 사람용 로컬 각색 실험. 2026-12-18. 팀 백엔드 249f552 위에 추가한 독립 모듈이다.
+제인 오스틴의 《오만과 편견》을 네 사람에게 듣는 한 사람용 로컬 각색 실험. 2026-12-19 문서 개정. 팀 백엔드 249f552 위에 추가한 독립 모듈이다.
 
-[6쪽 설계 보고서](docs/CLASSIVERSE.pdf)　/　[편집 가능한 HTML](docs/guide.html)　/　[기존과 새 분기 비교](docs/branching.png)　/　[실행 화면 11장](docs/screens/)
+[7쪽 설계 보고서](docs/CLASSIVERSE.pdf)　/　[편집 가능한 HTML](docs/guide.html)　/　[기존과 새 분기 비교](docs/branching.png)　/　[기존 실행 화면 11장](docs/screens/)
 
-![대화와 사건 진행, 편집 권한의 분리](docs/architecture.png)
+![편집실의 기획, 집필, 검토, 수정과 승인 과정](docs/architecture.png)
+
+[인물별 맥락](docs/persona.png)　/　[모델이 통과시킨 후보와 유지한 원고](docs/case.png)
+
+현재는 《오만과 편견》 한 작품을 다룬다. `book.py`의 인물 및 시점 자료와 `branches.py`의 분기별 대사를 불러와 프롬프트에 넣는다. 모델의 가중치를 바꾸는 학습이나 여러 책을 자동으로 읽어들이는 기능은 없다. 편집실에서는 개인 대화 이력을 사용하지 않는다.
 
 ## 어떤 문제가 있었나
 
@@ -26,7 +30,7 @@
 
 [편집 흐름](draft_workflow.py)은 같은 로컬 모델을 역할별로 호출한다. 기획 단계가 화자가 아는 사실과 질문, 앞뒤 대사를 바탕으로 목표를 정한다. 집필 단계는 그 목표로 초안을 쓴다. 검토 단계는 기획 결과를 보지 않고 장면과 후보를 대조한다. 한국어 규칙과 모델 검토 중 어느 쪽에서든 차단 사유가 나오면 이전 후보와 수정 항목을 집필 단계에 돌려준다.
 
-모델 호출은 기본 3회, 수정 시 최대 5회다. 검토를 마치지 못하면 원고를 유지한다. 통과한 후보도 **편집창에 넣기**와 **수정 승인**을 거쳐야 반영된다. 자유 대화, 선택지와 책갈피는 기존 경로를 사용한다. 아래 실험용 v1~v4와 이전 시연 자료는 역할 분리 전의 기록이다.
+모델 호출은 기본 3회, 수정 시 최대 5회다. 검토를 마치지 못하면 원고를 유지한다. 통과한 후보도 **편집창에 넣기**와 **수정 승인**을 거쳐야 반영된다. 자유 대화, 선택지와 책갈피는 기존 경로를 사용한다. 아래 실험용 v1~v4 및 화면 11장은 편집실 역할 분리 전의 기록이다. 보고서 7쪽은 역할 분리 후 첫 무도회 대사를 실행한 사례다.
 
 ## 시연
 
@@ -50,7 +54,7 @@
 - [검사 결과](evidence/tests.txt), [측정 계획](PROTOCOL.md), [기존 경로](evidence/legacy.json), [실험과 한계](REVIEW.md), [서비스와 논문](SOURCES.md).
 - 별도로 읽기 가능한 FE 공개본 ccff0d32에서 `python3 legacy.py /path/to/classiverse_FE/public/data`. FE 사본 없이 기존 결과만 열어도 된다.
 - 설치된 로컬 모델로 재실험하려면 `python3 experiment.py private/compare.json`, `python3 experiment.py private/third.json --v3`, `python3 routing.py`. 첫 두 명령은 private에 재실험 파일을 생성한다. 비교용 한 문장 지시는 `python3 experiment.py private/fourth.json --v4`로 재현한다. 기존 evidence는 덮어쓰지 않는다. 기기 부하와 모델 버전에 따라 결과가 다를 수 있다.
-- 선택 사항으로 Node, Playwright, Chromium이 설치돼 있으면 `node docs/capture.cjs`가 임시 DB에서 PNG를 다시 만들고 `node docs/render.cjs`가 HTML을 PDF와 두 장의 설계 이미지로 출력한다. 실행 시 기존 문서 이미지를 교체한다. 보고서 글꼴은 macOS 기준이다.
+- 선택 사항으로 Node, Playwright, Chromium이 설치돼 있으면 `node docs/capture.cjs`가 임시 DB에서 PNG를 다시 만들고 `node docs/render.cjs`가 HTML을 PDF와 네 장의 설계 이미지로 출력한다. 실행 시 기존 문서 이미지를 교체한다. 보고서 글꼴은 macOS 기준이다.
 - 이 모듈은 상위 폴더의 Compose, Spring, 카카오, 외부 DB, 운영 인프라를 실행하지 않는다. 기존 Compose의 자격 증명처럼 보이는 값은 사용하지 말 것. 유효성 미검증. 기존 저장소가 공개되어 있어 포크를 비공개로 취급할 수 없다. 상위 파일 변경, 원격 게시, 외부 이미지 배포 없이 로컬에서만 검토한다.
 
 ## 구현 경계
