@@ -58,7 +58,7 @@ def make_prompt(i,c,q,v='v2',memory='',mood='',line='',variant=False):
         line=line or (b.alt if variant else b.lines[c]),memory=memory or '아직 없음',mood=mood or b.private[c],goal=goal)
 
 
-def generate(prompt,q,seed=17,*,conversation=()):
+def generate(prompt,q,seed=17,*,conversation=(),schema=None):
     # Fixed loopback only. No proxy, redirects, downloads, account or remote models.
     conn=http.client.HTTPConnection('127.0.0.1',11434,timeout=55)
     try:
@@ -68,6 +68,7 @@ def generate(prompt,q,seed=17,*,conversation=()):
             raise ValueError('설치된 로컬 모델만 허용')
         # Qwen3 local template compatibility. Never return a reasoning trace.
         start=""
+        output = {"format": schema} if schema is not None else {}
         # Untrusted reader history must never be interpolated into system instructions.
         user = q
         if conversation:
@@ -77,21 +78,21 @@ def generate(prompt,q,seed=17,*,conversation=()):
             clean=user.replace('<|','').replace('|>','')
             raw=f"<|im_start|>system\n{prompt}<|im_end|>\n<|im_start|>user\n{clean} /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
             stops=['<|im_end|>','<|im_start|>']
-            if prompt.startswith('한글로만'):
+            if not schema and prompt.startswith('한글로만'):
                 raw += '“'
                 stops.extend(['”','\n','"'])
-            if prompt.startswith('한국어 소설'):
+            if not schema and prompt.startswith('한국어 소설'):
                 start='아니, ' if '엘리자베스 베넷의' in prompt else '글쎄요, ' if '제인 베넷의' in prompt else '아, ' if '찰스 빙리의' in prompt else '제 생각에는 '
                 if '다아시의 다음' in prompt and '빙리가 낯선 숙녀' in prompt and '가상 상황으로만' not in prompt:
                     start={'why':'춤을 거절한 것은 ', 'chance':'우연이라고 '}.get(intent(q),start)
                 raw+='“'+start
                 stops.extend(['”','\n','"'])
-            data=dict(model=MODEL,stream=False,raw=True,prompt=raw,
+            data=dict(model=MODEL,stream=False,raw=True,prompt=raw,**output,
                       options={**OPTIONS,'seed':seed,'stop':stops})
             out=json.loads(_call(conn,'POST','/api/generate',json.dumps(data).encode()))
             answer=out['response']
         else:
-            data=dict(model=MODEL,stream=False,think=False,options={**OPTIONS,'seed':seed},
+            data=dict(model=MODEL,stream=False,think=False,**output,options={**OPTIONS,'seed':seed},
                       messages=[dict(role='system',content=prompt),dict(role='user',content=user)])
             out=json.loads(_call(conn,'POST','/api/chat',json.dumps(data).encode()))
             answer=out['message']['content']

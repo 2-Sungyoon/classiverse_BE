@@ -111,8 +111,8 @@ async function studio(){
  <label id="exception" hidden><input type="checkbox" id="keep"> 이 어미를 유지하고 이유를 남깁니다.</label>
  </div><div id="outcome" class="muted" role="status"></div>
  <textarea id="reason" rows="2" maxlength="500" placeholder="수정 이유, 앞뒤 연결과 말투 검토 소견"></textarea>
- <div class="row"><button id="generate">이 대사만 생성</button><button id="hold">보류</button><button id="approve" class="primary">수정 승인</button></div>
- <details><summary>버전별 실제 프롬프트</summary>${s.prompts.map((t,j)=>`<strong>v${j+1}</strong><pre>${esc(t)}</pre>`).join('')}</details>
+ <div class="row"><button id="generate">대사 기획과 검토</button><button id="hold">보류</button><button id="approve" class="primary">수정 승인</button></div>
+ <details><summary>비교 실험용 프롬프트 v1~v4</summary>${s.prompts.map((t,j)=>`<strong>v${j+1}</strong><pre>${esc(t)}</pre>`).join('')}</details>
  <details><summary>검토 이력 ${s.records.length}</summary>${s.records.map(r=>`<p>${r.status} / ${r.created}<br>${esc(r.body)}<br>${esc(r.note)}</p>`).join('')}</details>
  <button id="export">두 선택지 JSON 저장 ↓</button></section></div>`
  bindVoices()
@@ -157,15 +157,26 @@ async function studio(){
  }
  line.oninput=()=>{$('#outcome').textContent='';refresh()}
  $('#generate').onclick=()=>act(async()=>{
- note.textContent='최대 두 번, 이 대사만 생성 중…'
+ if(!line.value.trim())throw Error('다듬을 대사를 먼저 입력해 주세요.')
+ note.textContent='로컬 모델이 이 대사만 기획하고 작성한 뒤 검토합니다…'
+ const panel=$('#outcome')
+ panel.textContent='인물과 장면 확인 → 기획 → 작성 → 검토 → 필요 시 한 번 수정'
  clearTimeout(timer)
  revision++
  line.readOnly=true
  try{
-   const out=await api('draft',{i,k})
-   if(out.text)line.value=out.text
-   $('#outcome').textContent=out.source+' / '+out.attempts.map(x=>x.flags.join(', ')||'직접 검토 필요').join(' → ')
- }finally{line.readOnly=false;refresh()}
+   const out=await api('draft',{i,k,body:line.value})
+   panel.innerHTML=`<div class="panel"><strong>${esc(out.source)}　/　${esc(out.model)}</strong>
+     ${out.goal?`<p>기획　${esc(out.goal)}</p>`:''}
+     ${out.attempts.map((r,n)=>`<p>${n?'수정 후 검토':'초안 검토'}　${esc(r.flags.join(', ')||'통과')}${r.style.length?' / 어미 확인 '+esc(r.style.join(', ')):''}</p>`).join('')}
+     ${out.text?`<blockquote>“${esc(out.text)}”</blockquote><button id="useDraft">편집창에 넣기</button>　승인은 별도입니다.`:'<p>원고를 그대로 유지합니다.</p>'}</div>`
+   if(out.text)$('#useDraft').onclick=()=>{
+     line.value=out.text
+     panel.textContent='후보를 편집창에 넣었습니다. 검토 후 승인해 주세요.'
+     refresh()
+   }
+ }catch(e){panel.textContent='처리를 마치지 못해 원고를 유지합니다.';throw e}
+ finally{line.readOnly=false;refresh()}
  })
  for(const [sel,status] of [['#approve','승인'],['#hold','보류']])$(sel).onclick=()=>act(async()=>{
  clearTimeout(timer)

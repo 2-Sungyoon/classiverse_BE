@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import BoundedSemaphore
 from editor import *
 from agent import Turn, answer
+from draft_workflow import draft_line
 
 HOST='127.0.0.1'
 PORT=int(os.getenv('CLASSIVERSE_PORT', '8765'))
@@ -105,10 +106,9 @@ def process(db,data):
     if op in ('studio','draft','preview','edit','export'):
         require(not alt)
     if op=='draft':
-        def review(a, d, q, s, p):
-            report = inspect_line(a, d, k, s, edits)
-            return report['blocking'] + report['style']
-        return propose(i,c,e.question,version='v3',prior=prior,review=review)
+        original = data.get('body', edits.get(key, e.reply)).strip()
+        require(0 < len(original) <= 200 and '<|' not in original and '|>' not in original)
+        return draft_line(i, c, k, edits, original)
     if op in ('preview','edit'):
         body = data['body'].strip()
         require(len(body) <= 200)
