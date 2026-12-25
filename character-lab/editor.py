@@ -1,11 +1,17 @@
 """Additional Korean checks, not retroactively applied to the v1/v2 measurement."""
+from unicodedata import normalize as unicode_normalize
 from dialogue import *
 from branches import *
 from routing import korean_route, BRANCH
 
 
 def korean(i,c,q,s,prior='',after=''):
-    flags=check(i,c,q,s,prior)
+    s = unicode_normalize('NFC', s)
+    # Direct speech inside an imitation can use a different register.
+    spoken = re.sub(r'“[^”]*”|‘[^’]*’', '', s).strip() or s
+    flags = check(i, c, q, s, prior)
+    flags = [f for f in flags if f not in ('다아시 어미','엘리자베스 어미','높임말')]
+    flags += [f for f in check(i,c,q,spoken) if f in ('다아시 어미','엘리자베스 어미','높임말')]
     if re.search(r'[()（）\[\]{}:：]|지인[에게]|말투|대답하|하십시오체|대사|독자[가에]|\n|[ㅋㅎ]{2,}',s):
         flags.append('지문/메타 발화')
     if re.sub('[^가-힣]', '', q) == re.sub('[^가-힣]', '', s):
@@ -14,7 +20,7 @@ def korean(i,c,q,s,prior='',after=''):
         flags.append('후속 대사 중복')
     if i==0 and c==1 and re.search(r'빙리가.{0,9}거절|그분이.{0,9}거절|그녀가.{0,9}거절|저에게 춤을 청|그분이.{0,6}권',s):
         flags.append('권유/거절 주체')
-    if c==1 and re.search('했어[.!? ]|거야|좋아해|내가 ',s):
+    if c==1 and re.search('했어[.!? ]|거야|좋아해|내가 ',spoken):
         flags.append('높임말 혼용')
     if re.search(r'(.{5,})\s*\1', s):
         flags.append('구절 반복')
@@ -22,8 +28,12 @@ def korean(i,c,q,s,prior='',after=''):
         flags.append('미래 관계 검토')
     if re.search(r'[^가-힣ㄱ-ㅎㅏ-ㅣ0-9\s.,?!…“”‘’\-]|죽어|죽었|년 전|자살|강간|살인|폭행|성폭력|죽이|마약|나체|자해',s):
         flags.append('문자/위험 서술')
-    if c in (2,3) and not re.search(r'(요|죠|다|까)[.!?… ]*$',s):
+    if c in (2,3) and not re.search(r'(요|죠|다|까)[.!?… ]*$',spoken):
         flags.append('해요체')
+    if i == 0 and c == 1 and re.search(r'(그분|베넷 양|엘리자베스).{0,8}(들었습|들으셨습|들었지|들으셨지|들었어|못 들었습)', s):
+        flags.append('청취 여부 단정')
+    if i == 2 and c in (0,2) and re.search('다아시.{0,12}(말렸|떼어|충고|조언|막았)',s):
+        flags.append('전언 범위')
     return sorted(set(flags))
 
 
@@ -87,11 +97,34 @@ def scripted(i,c,q):
 STYLE = frozenset(('다아시 어미', '엘리자베스 어미', '해요체'))
 
 
+ADVICE = frozenset(('질문 연결',))
+
+
+def compact(text):
+    return re.sub(r'[^가-힣0-9]', '', unicode_normalize('NFC', text))
+
+
+def continuity(c, before, body, after):
+    hints = []
+    register = ('친한 독자에게 반말','절제한 하십시오체','다정한 해요체','경쾌한 해요체')[c]
+    pattern = r'(습니다|입니다|어요|죠|네요|군요|잖아|겠어)[.?!…]*$'
+    for label, line in (('앞 대사', before), ('이어지는 말', after)):
+        if not line:
+            continue
+        end = re.search(pattern, body.strip())
+        if end and re.search(re.escape(end[1])+r'[.?!…]*$', line.strip()):
+            hints.append(f'{label}와 어미 “{end[1]}” 반복')
+        shared = sorted(set(re.findall('[가-힣]{3,}', line)) & set(re.findall('[가-힣]{3,}', body)))
+        if shared:
+            hints.append(f'{label}의 “{shared[0]}” 반복이 의도적인지 확인')
+    return dict(register=register, hints=hints)
+
+
 def inspect_line(i, c, k, body, edits):
     edge = options(i, c)[k]
     beat = BEATS[i]
     issues = set(korean(i, c, edge.question, body, beat.lines[c], edge.bridge))
-    normalize = lambda t: re.sub(r'[^가-힣0-9]', '', t)
+    normalize = compact
     current = normalize(body)
     neighbors = {
         '첫 대사 반복': beat.lines[c],
@@ -110,4 +143,6 @@ def inspect_line(i, c, k, body, edits):
         # The selected branch is stronger evidence than a fuzzy match.
         if not re.search((WHY_RX, r'사과|들으|들었|미안|실례', CHANCE_RX, r'친구|권|빙리|열성')[k], body):
             issues.add('질문 연결')
-    return dict(blocking=sorted(issues - STYLE), style=sorted(issues & STYLE))
+    advice = continuity(c, beat.lines[c], body, edge.bridge)
+    advice['hints'].extend(sorted(issues & ADVICE))
+    return dict(blocking=sorted(issues - STYLE - ADVICE), style=sorted(issues & STYLE), **advice)

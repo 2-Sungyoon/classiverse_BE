@@ -1,21 +1,17 @@
-"""Plan, write, and independently evaluate one line. Only the editor can publish it."""
+"""One frozen scene, bounded rewriting and evidence visible to the editor."""
 import http.client
 import json
 from functools import lru_cache
 
-from book import BEATS, CAST
-from branches import options
 from dialogue import MODEL, ROOT, generate
-from editor import inspect_line
+from editor import inspect_line, compact
+from scene_context import brief, PACK
 
-
-FIX = {
-    '질문 불일치': '질문의 핵심에 바로 답한다.',
-    '관찰 범위': '현재 화자가 직접 아는 사실만 말한다.',
-    '사건 주체': '원고에서 누가 어떤 행동을 했는지 유지한다.',
-    '앞뒤 연결': '앞말을 반복하지 말고 이어질 말로 자연스럽게 연결한다.',
-    '말투': '화자에게 지정한 높임말과 어미로 바꾼다.',
-}
+ISSUES = ('질문 불일치', '관찰 범위', '사건 주체', '미래 사건', '근거 충돌',
+          '말투', '호칭', '앞뒤 연결', '감정 전환', '반복')
+HOLD = {'관찰 범위', '사건 주체', '미래 사건', '근거 충돌', '시점',
+        '권유/거절 주체', '청취 여부 단정', '전언 범위', '미래 관계 검토', '문자/위험 서술'}
+BUDGET = {'plan':192, 'write':160, 'review':384}
 
 
 @lru_cache(maxsize=3)
@@ -23,51 +19,125 @@ def instruction(role):
     return (ROOT / 'prompts' / f'{role}.txt').read_text(encoding='utf-8')
 
 
-def run_role(role, field, data, *, seed=17, choices=()):
-    spec = {'type': 'string'}
-    if choices:
-        spec['enum'] = list(choices)
-    schema = {'type': 'object', 'properties': {field: spec},
-              'required': [field], 'additionalProperties': False}
-    raw = generate(instruction(role), json.dumps(data, ensure_ascii=False), seed, schema=schema)
-    obj = json.loads(raw)
-    if not isinstance(obj, dict) or set(obj) != {field} or not isinstance(obj[field], str):
-        raise ValueError('역할 응답 형식')
-    value = obj[field].strip()
-    if not value or len(value) > 200 or (choices and value not in choices):
-        raise ValueError('역할 응답 값')
-    return value
+def obj(**fields):
+    return dict(type='object', properties=fields, required=list(fields), additionalProperties=False)
 
 
-def draft_line(i, c, k, edits, original):
-    beat, actor, edge = BEATS[i], CAST[c], options(i, c)[k]
-    scene = {'화자': actor.name, '말투': actor.voice, '감정': edge.mood,
-             '아는 사실': beat.seen[c], '앞 대사': beat.lines[c],
-             '독자 질문': edge.question, '현재 원고': original, '이어질 말': edge.bridge}
-    report = dict(model=MODEL, goal='', attempts=[], text='', source='검토 보류')
+def ids(values):
+    return dict(type='array', items=dict(type='string', enum=list(values)),
+                maxItems=len(values), uniqueItems=True)
+
+
+def schemas(scene):
+    refs = ids(scene['facts'])
+    reading = dict(type='string', enum=list(scene['readings']))
+    checks = obj(**{key: {'anyOf':[{'type':'string','maxLength':70}, {'type':'null'}]}
+                    for key in scene['required']})
+    return {
+        'plan':obj(strategy=dict(type='string', maxLength=40), fact_ids=refs,
+                   reading_id=reading, needs_editor={'type':'boolean'}),
+        'write':obj(line=dict(type='string', maxLength=70), fact_ids=refs, reading_id=reading),
+        'review':obj(checks=checks, used_facts=refs, issues=ids(ISSUES),
+                     fix=dict(type='string', maxLength=100)),
+    }
+
+
+def validate(value, spec):
+    if 'anyOf' in spec:
+        if value is None:
+            return
+        spec = spec['anyOf'][0]
+    kind = spec['type']
+    if kind == 'object':
+        if not isinstance(value, dict) or value.keys() != spec['properties'].keys():
+            raise ValueError('역할별 필드 불일치')
+        for name, child in spec['properties'].items():
+            validate(value[name], child)
+    elif kind == 'array':
+        if not isinstance(value, list) or len(value) > spec['maxItems']:
+            raise ValueError('목록 길이')
+        for item in value:
+            validate(item, spec['items'])
+        if len(set(value)) != len(value):
+            raise ValueError('중복 ID')
+    elif kind == 'boolean':
+        if type(value) is not bool:
+            raise ValueError('판단 필드')
+    elif (not isinstance(value,str) or len(value) > spec.get('maxLength', 200)
+          or ('enum' in spec and value not in spec['enum'])):
+        raise ValueError('허용하지 않은 값')
+
+
+def run_role(role, schema, data, seed=17):
+    prompt = instruction(role) + '\n출력 형식 ' + json.dumps(schema, ensure_ascii=False, separators=(',',':'))
+    raw = generate(prompt, json.dumps(data, ensure_ascii=False, separators=(',',':')),
+                   seed, schema=schema, tokens=BUDGET[role])
+    result = json.loads(raw)
+    validate(result, schema)
+    return result
+
+
+def verdict(scene, candidate, review, rule):
+    flags = list(rule['blocking']) + review['issues']
+    for key, quote in review['checks'].items():
+        if quote is None:
+            flags.append('누락 — ' + scene['required'][key])
+        elif not quote.strip() or quote not in candidate:
+            raise ValueError('후보에 없는 인용')
+    if not review['used_facts']:
+        flags.append('근거 충돌')
+    if 'motive' in scene['required']:
+        quote = review['checks']['motive']
+        means = review['checks']['means']
+        if quote and (quote == means or compact(quote) in
+                      ('거절','춤','빙리','품평','거절하고','외모를평했습니다')):
+            flags.append('행동과 동기 구분')
+    return list(dict.fromkeys(flags))
+
+
+def draft_line(i, c, k, edits, original, emphasis='default'):
+    scene = brief(i,c,k,emphasis)
+    formats = schemas(scene)
+    report = dict(model=MODEL, pack=PACK, goal='', attempts=[], text='',
+                  status='hold', source='검토 보류', scene=scene['scene'], emphasis=emphasis)
     stage = '기획'
     try:
-        goal = run_role('plan', '목표', scene)
-        report['goal'] = goal
-        task = {**scene, '목표': goal}
-        for attempt in range(2):
-            stage = '수정' if attempt else '작성'
-            line = run_role('write', '대사', task, seed=17+attempt)
-            checks = inspect_line(i, c, k, line, edits)
-            flags = list(checks['blocking'])
-            if line == original:
-                flags.append('원고와 동일')
-            # The reviewer sees the actual scene and candidate, never the author's plan.
-            stage = '검토'
-            verdict = run_role('review', '판정', {**scene, '후보': line},
-                               choices=('통과', *FIX))
-            if verdict != '통과':
-                flags.append(verdict)
-            report['attempts'].append(dict(flags=flags, style=checks['style'], verdict=verdict))
-            if not flags:
-                report.update(text=line, source='편집자 확인 대기')
+        plan = run_role('plan', formats['plan'], {**scene, 'original':original})
+        report.update(plan=plan, goal=plan['strategy'])
+        if plan['needs_editor'] or not plan['fact_ids'] or not plan['strategy'].strip():
+            report['source'] = '근거 또는 기획 기준을 확인해 주세요.'
+            return report
+        task = {**scene, 'original':original, 'plan':plan}
+        for index in range(2):
+            stage = '재집필' if index else '집필'
+            written = run_role('write', formats['write'], task, 17+index)
+            line = written['line'].strip()
+            if not line or not written['fact_ids'] or written['reading_id'] != plan['reading_id'] or not set(written['fact_ids']) <= set(plan['fact_ids']):
+                raise ValueError('집필 근거 범위')
+            rule = inspect_line(i,c,k,line,edits)
+            row = dict(**written, flags=rule['blocking'], style=rule['style'],
+                       hints=rule['hints'], verdict='보류')
+            report['attempts'].append(row)
+            if HOLD.intersection(rule['blocking']):
+                report['source'] = '원작과 공개 범위를 확인해 주세요.'
                 break
-            task.update({'이전 후보': line, '수정 요청': [FIX.get(f, f) for f in flags]})
+            stage = '검토'
+            # Hide the author's interpretation, previous reviews and original answer.
+            review = run_role('review', formats['review'], {**scene, 'candidate':line})
+            row['review'] = review
+            flags = verdict(scene, line, review, rule)
+            if compact(line) == compact(original):
+                flags.append('원고와 동일')
+            row['flags'] = flags
+            if not flags:
+                row['verdict'] = '편집자 확인'
+                report.update(text=line, status='ready', source='편집자 확인 대기')
+                break
+            if index or HOLD.intersection(flags):
+                report['source'] = '보류 — ' + ', '.join(flags)
+                break
+            row['verdict'] = '다시 쓰기'
+            task.update(previous=line, problems=flags, fix=review['fix'])
     except (OSError, ValueError, KeyError, TypeError, AttributeError, http.client.HTTPException):
-        report['source'] = f'{stage} 단계에서 로컬 응답을 확인할 수 없어 보류'
+        report['source'] = stage + ' 출력의 형식이나 근거를 확인할 수 없어 보류'
     return report

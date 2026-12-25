@@ -3,6 +3,7 @@ import os
 import re
 import time
 import http.client
+from model_jobs import CURRENT
 from functools import lru_cache
 from pathlib import Path
 from book import CAST, BEATS, QUESTIONS, WHY, CHANCE, FUTURE
@@ -58,14 +59,26 @@ def make_prompt(i,c,q,v='v2',memory='',mood='',line='',variant=False):
         line=line or (b.alt if variant else b.lines[c]),memory=memory or '아직 없음',mood=mood or b.private[c],goal=goal)
 
 
-def generate(prompt,q,seed=17,*,conversation=(),schema=None):
+def generate(prompt,q,seed=17,*,conversation=(),schema=None,tokens=None):
     # Fixed loopback only. No proxy, redirects, downloads, account or remote models.
-    conn=http.client.HTTPConnection('127.0.0.1',11434,timeout=55)
+    job = CURRENT.get()
+    options = dict(OPTIONS, num_predict=tokens or OPTIONS['num_predict'])
+    conn=http.client.HTTPConnection('127.0.0.1',11434,timeout=min(55, job.remaining()) if job else 55)
     try:
         tags=json.loads(_call(conn,'GET','/api/tags',None))
         if not any(m['name']==MODEL and m.get('size',0)>100000000 and not m.get('remote_host')
                    and 'cloud' not in MODEL for m in tags['models']):
             raise ValueError('설치된 로컬 모델만 허용')
+        if job:
+            item = next(m for m in tags['models'] if m['name'] == MODEL)
+            digest = item.get('digest')
+            if not digest or (job.digest and job.digest != digest):
+                raise ValueError('로컬 모델 버전 변경')
+            job.digest = digest
+            job.calls += 1
+            conn.timeout = min(55, job.remaining())
+            if conn.sock:
+                conn.sock.settimeout(conn.timeout)
         # Qwen3 local template compatibility. Never return a reasoning trace.
         start=""
         output = {"format": schema} if schema is not None else {}
@@ -88,14 +101,16 @@ def generate(prompt,q,seed=17,*,conversation=(),schema=None):
                 raw+='“'+start
                 stops.extend(['”','\n','"'])
             data=dict(model=MODEL,stream=False,raw=True,prompt=raw,**output,
-                      options={**OPTIONS,'seed':seed,'stop':stops})
+                      options={**options,'seed':seed,'stop':stops})
             out=json.loads(_call(conn,'POST','/api/generate',json.dumps(data).encode()))
             answer=out['response']
         else:
-            data=dict(model=MODEL,stream=False,think=False,**output,options={**OPTIONS,'seed':seed},
+            data=dict(model=MODEL,stream=False,think=False,**output,options={**options,'seed':seed},
                       messages=[dict(role='system',content=prompt),dict(role='user',content=user)])
             out=json.loads(_call(conn,'POST','/api/chat',json.dumps(data).encode()))
             answer=out['message']['content']
+        if job and out.get('done') is not True:
+            raise ValueError('생성 중단')
         if '<think' in answer or '</think>' in answer or answer.startswith(('Okay,','We need','The user')):
             raise ValueError('모델 출력 형식')
         if out.get('done_reason')=='length':
