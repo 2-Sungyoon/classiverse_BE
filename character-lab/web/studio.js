@@ -14,6 +14,7 @@ function reviewHTML(out) {
   return `<strong>${esc(out.source)}</strong>
     <div>${esc(out.model)}　${out.calls!=null?esc(out.calls)+'회 호출':''}</div>
     ${plan?`<p>기획　${esc(plan.strategy)}<br>선택한 자료　${esc(plan.fact_ids.join(', '))}　/　${esc(plan.reading_id)}</p>`:''}
+    <details><summary>이 작업의 자료와 해석</summary>${Object.entries({...out.facts,...out.readings}).map(([id,t])=>`<p>${esc(id)}　${esc(t)}</p>`).join('')}</details>
     ${proof}${out.digest?`<small>모델 ${esc(out.digest.slice(0,16))}　/　자료 ${esc(out.pack)}</small>`:''}`
 }
 

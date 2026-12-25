@@ -1,5 +1,5 @@
 """A single local inference slot and two waiting slots. No DB handles in workers."""
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as WaitTimeout
+from concurrent.futures import ThreadPoolExecutor, wait
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from threading import BoundedSemaphore, Event, Lock
@@ -10,6 +10,10 @@ ROOM = BoundedSemaphore(3)
 ACTIVE = {}
 MUTEX = Lock()
 CURRENT = ContextVar('generation', default=None)
+
+
+class InFlight(RuntimeError):
+    pass
 
 
 class Unavailable(RuntimeError):
@@ -43,8 +47,10 @@ def cancel(key):
 def execute(key, seconds, fn):
     job = Job(monotonic()+seconds)
     with MUTEX:
-        if key in ACTIVE or not ROOM.acquire(False):
-            raise Unavailable('로컬 생성 대기열이 가득 찼거나 같은 요청이 진행 중입니다.')
+        if key in ACTIVE:
+            raise InFlight('같은 요청이 진행 중입니다.')
+        if not ROOM.acquire(False):
+            raise Unavailable('로컬 생성 대기열이 가득 찼습니다.')
         ACTIVE[key] = job
 
     def work():
@@ -68,17 +74,13 @@ def execute(key, seconds, fn):
         finished(None)
         raise Unavailable('생성기 종료 중')
     future.add_done_callback(finished)
-    while True:
-        try:
-            result = future.result(timeout=min(.2, job.remaining()))
-            job.remaining()
-            return result, job
-        except WaitTimeout:
-            if future.done():
-                # A socket timeout raised inside the worker is terminal too.
-                try:
-                    result = future.result()
-                except TimeoutError as exc:
-                    raise Unavailable('모델 응답 시간 초과') from exc
-                job.remaining()
-                return result, job
+    try:
+        while not future.done():
+            wait((future,), timeout=min(.2, job.remaining()))
+        job.remaining()
+        return future.result(), job
+    except Unavailable:
+        # Only a queued job can be removed. Running work owns its slot until exit.
+        job.cancelled.set()
+        future.cancel()
+        raise

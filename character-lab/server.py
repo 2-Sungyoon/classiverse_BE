@@ -13,7 +13,7 @@ from branches import options, export, graph, validate
 from dialogue import ROOT, MODEL, generate, make_prompt
 from draft_workflow import draft_line
 from editor import inspect_line, korean, ADVICE, STYLE
-from model_jobs import execute, cancel, Unavailable
+from model_jobs import execute, cancel, Unavailable, InFlight
 from scene_context import PACK, WORK, EDITION, ACTORS, brief, scene_id
 
 HOST = '127.0.0.1'
@@ -134,7 +134,8 @@ def reader_action(db,data,scope,reader,alt,c):
             return cached
         repo.expect_version(db,scope,version)
         if result['text']:
-            remember = result['source'] not in ('기억 회상','경계 규칙','범위 안내','확인 질문')
+            remember = (result['source'] not in ('기억 회상','경계 규칙','범위 안내','확인 질문')
+                        and not result['trace'].get('partial'))
             db.execute("""INSERT INTO turns(scope,actor,episode,q,answer,source,remember)
                           VALUES (?,?,?,?,?,?,?)""",(scope,c,i,q,result['text'],result['source'],remember))
             repo.advance(db,scope)
@@ -270,7 +271,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200,reply)
             finally:
                 db.close()
-        except repo.Conflict as exc:
+        except (repo.Conflict, InFlight) as exc:
             self.send(409,dict(error=str(exc),conflict=True))
         except sqlite3.Error:
             self.send(503,dict(error='저장소를 열 수 없습니다. 입력을 유지하고 다시 시도해 주세요.'))

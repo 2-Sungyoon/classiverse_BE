@@ -53,12 +53,13 @@ def answer(turn, edits, live=False, provider=None):
         checks = [f"{n}차 " + (', '.join(row['flags']) or '규칙 경고 없음')
                   for n, row in enumerate(attempts, 1)]
         trace = dict(scene=context, memory=recall, route=route, calls=len(attempts),
-                     checks=checks or list(flags), result=source, held=not bool(text))
+                     checks=checks or list(flags), result=source, held=not bool(text), partial=q!=turn.question)
         return dict(text=text, source=source, trace=trace)
 
     # Handle a safe first question without placing any future assertion in a prompt.
     parts = re.split(r'(?<=[?？])\s*', q)
-    if i < 4 and len(parts) > 1 and any(guard(i,c,x,(),()) == FALLBACK[c] for x in parts[1:]):
+    if (i < 4 and len(parts) > 1 and intent(q) not in ('reject','close')
+            and any(guard(i,c,x,(),()) == FALLBACK[c] for x in parts[1:])):
         q = parts[0]
     protected = guard(i, c, q, turn.choices, turn.chats)
     if protected:

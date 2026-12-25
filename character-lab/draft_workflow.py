@@ -1,6 +1,7 @@
 """One frozen scene, bounded rewriting and evidence visible to the editor."""
 import http.client
 import json
+import re
 from functools import lru_cache
 
 from dialogue import MODEL, ROOT, generate
@@ -89,9 +90,10 @@ def verdict(scene, candidate, review, rule):
     if 'motive' in scene['required']:
         quote = review['checks']['motive']
         means = review['checks']['means']
-        if quote and (quote == means or compact(quote) in
-                      ('거절','춤','빙리','품평','거절하고','외모를평했습니다')):
-            flags.append('행동과 동기 구분')
+        # An action label or a retelling by itself is insufficient evidence.
+        if quote and (compact(quote) == compact(means or '') or
+                      not re.search('려고|려던|려는|셈|생각|의도|때문|니까|까 봐|싫|싶|막|끝내|단념|포기|그만|다시|또 |두 번|더는|않도록|못하게|피하', quote)):
+            flags.append('권유를 끊으려던 의도 확인')
     return list(dict.fromkeys(flags))
 
 
@@ -127,6 +129,8 @@ def draft_line(i, c, k, edits, original, emphasis='default'):
             review = run_role('review', formats['review'], {**scene, 'candidate':line})
             row['review'] = review
             flags = verdict(scene, line, review, rule)
+            if not set(review['used_facts']) <= set(written['fact_ids']):
+                flags.append('근거 충돌')
             if compact(line) == compact(original):
                 flags.append('원고와 동일')
             row['flags'] = flags
