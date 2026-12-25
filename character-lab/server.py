@@ -153,6 +153,7 @@ def studio(db,i,c,k,emphasis):
             for r in db.execute("""SELECT id,base,created,original,report FROM draft_runs
                                 WHERE scene=? ORDER BY rowid DESC LIMIT 8""",(key,))]
     return dict(cast=[asdict(x) for x in CAST],beats=[asdict(x) for x in BEATS],questions=QUESTIONS,
+                neighbors=[edits.get(f'{i}-{c}-{j}',edge.reply) for j,edge in enumerate(edges)],
                 scene=key,options=[asdict(e) for e in edges],body=body,baseRev=repo.head(db,key),
                 pack=PACK,brief=brief(i,c,k,emphasis),records=records,runs=runs,
                 review=inspect_line(i,c,k,body,edits),graph=graph(c),count=validate(graph(c)),
@@ -169,6 +170,12 @@ def editorial(db,data):
         db.execute('BEGIN IMMEDIATE' if op in ('edit','preview') else 'BEGIN')
         if op == 'studio':
             return studio(db,i,c,k,emphasis)
+        if op == 'report':
+            row = db.execute("""SELECT r.report FROM draft_runs r
+                                JOIN decisions d ON d.run_id=r.id
+                                WHERE d.edit_id=? AND r.scene=?""",(data['editId'],key)).fetchone()
+            require(row is not None)
+            return json.loads(row[0])
         if op == 'export':
             return export(i,c,repo.approved(db))
         if op in ('edit','draft'):
@@ -227,7 +234,7 @@ def process(db,data):
             return read_state(db,scope,c,alt)
     if op in ('pick','chat','reset'):
         return reader_action(db,data,scope,reader,alt,c)
-    require(op in ('studio','draft','preview','edit','export') and not alt)
+    require(op in ('studio','draft','preview','edit','export','report') and not alt)
     return editorial(db,data)
 
 

@@ -99,7 +99,8 @@ def draft_line(i, c, k, edits, original, emphasis='default'):
     scene = brief(i,c,k,emphasis)
     formats = schemas(scene)
     report = dict(model=MODEL, pack=PACK, goal='', attempts=[], text='',
-                  status='hold', source='검토 보류', scene=scene['scene'], emphasis=emphasis)
+                  status='hold', source='검토 보류', scene=scene['scene'], emphasis=emphasis,
+                  required=scene['required'], facts=scene['facts'], readings=scene['readings'])
     stage = '기획'
     try:
         plan = run_role('plan', formats['plan'], {**scene, 'original':original})
