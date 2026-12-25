@@ -36,3 +36,10 @@ schemas.py의 설계와 페이지, 수정 스키마 및 state.py의 맥락, 인�
 ## 출시 전 전달물 제안
 
 기획자는 근거 장과 허용한 각색, 상대에 따른 말투와 금지선을 적는다. PD와 논의할 때는 바로 앞 대사, 이용자 질문, 생성 결과, 기대와 사유, 수정 후 다음 대사까지 한 묶음으로 본다. 개발자는 인물 ID, 시점, 버전, 당시 경로와 재현 여부를 확인한다. 이미지 담당자는 표정과 공개 시점, 권리 범위를 확인한다. 실제 회사 내부 절차가 아닌 협업 제안이다.
+
+## 편집 및 독서 흐름 보강에 참고한 자료
+
+- [Anthropic, Building effective agents](https://www.anthropic.com/research/building-effective-agents)와 [LangGraph 워크플로](https://docs.langchain.com/oss/python/langgraph/workflows-agents)에서 단계별 분기와 평가 후 재작성 패턴을 참고했다. 구현은 Python 표준 라이브러리를 사용한다.
+- [Ollama 구조화 출력](https://docs.ollama.com/capabilities/structured-outputs)과 [로컬 모델 목록](https://docs.ollama.com/api/tags)을 기준으로 역할별 반환 형식과 모델 식별값을 다룬다.
+- [TimeChara](https://aclanthology.org/2024.findings-acl.197/)와 [RoleLLM](https://aclanthology.org/2024.findings-acl.878/)에서 캐릭터가 특정 시점에 아는 범위와 발화 방식을 구분하는 관점을 참고했다.
+- [SQLite 트랜잭션](https://www.sqlite.org/lang_transaction.html)과 [Unicode 정규화](https://www.unicode.org/reports/tr15/)를 저장과 한글 비교에 참고했다.

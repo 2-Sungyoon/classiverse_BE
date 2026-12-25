@@ -42,7 +42,7 @@ blockquote{font-size:30px;letter-spacing:-.5px;margin:16px 0}
 .pair{padding:23px 0 14px;border-top:1px solid var(--rule)}
 .pair blockquote{min-height:89px;margin:12px 0}
 .pair p{font-size:22px}
-section:nth-child(6) h3{margin-top:25px!important}section:nth-child(6) .split{margin-top:22px}section:last-child .item{padding:12px 0}section:last-child .item h3{margin:5px 0;font-size:26px}section:last-child .item p{font-size:21px;margin:4px 0}section:last-child blockquote{font-size:25px;margin:9px 0}section:nth-child(5) .item{padding:12px 0}section:nth-child(5) .item p{font-size:21px}
+section:nth-child(7) h3{margin-top:25px!important}section:nth-child(6) .split{margin-top:22px}section:last-child .item{padding:12px 0}section:last-child .item h3{margin:5px 0;font-size:26px}section:last-child .item p{font-size:21px;margin:4px 0}section:last-child blockquote{font-size:25px;margin:9px 0}section:nth-child(5) .item{padding:12px 0}section:nth-child(5) .item p{font-size:21px}
 
 .contextbar{border-top:1px solid var(--rule);margin:24px 0;padding-top:16px;font-size:21px;color:#e1e4ee}
 .diagram{position:relative;display:grid;grid-template-columns:286px 53px 286px 53px 286px 53px 286px;padding-bottom:100px}
@@ -67,70 +67,117 @@ section:nth-child(6) h3{margin-top:25px!important}section:nth-child(6) .split{ma
 .case-card>div{border-top:1px solid var(--rule);padding-top:19px}
 .lastword{display:grid;grid-template-columns:150px 1fr;gap:24px;border-top:1px solid var(--rule);margin-top:24px;padding-top:18px;font-size:22px}
 @media print{section{margin:0}}
+</style><style>
+.desk{display:grid;grid-template-columns:1fr 1.33fr 1fr;gap:21px;margin-top:30px}
+.desk>div{border:1px solid var(--rule);padding:23px 24px;border-radius:13px;font-size:21px}
+.desk hr{border:0;border-top:1px solid var(--rule);margin:18px 0}
+.desk h3{font-size:25px}
+.desk blockquote{font-size:24px;margin:9px 0}
+.desk .box{padding:16px 19px}
+.box a{color:#9bdfcf;text-underline-offset:4px}
+#memory .item{padding:13px 0}
+#memory .item p{font-size:21px}
+#case .case-card blockquote{font-size:27px}
+#case .case-card p{font-size:21px}
+#runtime .facts p{font-size:21px}
+#runtime .sources>div{padding:12px 0}
+#persona .facts p{font-size:21px}
+#overview .lane{font-size:22px}
+#overview .path div,#memory .path div{padding:17px 18px}
+.desk{margin-top:20px;grid-template-columns:1fr 1.22fr 1.06fr}
+.desk>div{font-size:20px;padding:19px 20px;line-height:1.42}
+.desk .tag{font-size:16px}
+.desk p{margin:6px 0}
+.desk hr{margin:13px 0}
+#studio .lastword{margin-top:19px;padding-top:15px;font-size:20px}
+#architecture .node p{font-size:20px;line-height:1.38;margin:6px 0}
+#architecture .node .tag{font-size:16px}
+#architecture .node h3{font-size:28px}
+#overview .path p,#memory .path p{font-size:20px}
+#overview .lane{padding:14px 0;min-height:92px}
+#runtime .sources>div{font-size:20px}
+#memory .path{margin-bottom:20px}
+#memory .item p{font-size:20px}
 </style></head>
 <body>
-
 <section>
-<header><span>✦　CLASSIVERSE</span><span>CHARACTER EDITING　 /　2026.12.19</span></header>
+<header><span>✦　CLASSIVERSE</span><span>CHARACTER EDITING　 /　IMPLEMENTATION</span></header>
 <div class="split hero">
 <div><div class="tag">PRIDE &amp; PREJUDICE　 /　오만과 편견</div>
 <h1 style="margin:23px 0">메리턴의 밤</h1>
 <blockquote>“왜 저렇게 말한 거야...?”</blockquote>
-<p>춤을 거절한 이유가 궁금한 독자와 시선이 우연이었는지 묻는 독자에게 다아시는 어떻게 다르게 답해야 할까?</p>
+<p>춤을 거절한 까닭과 굳이 외모까지 평한 이유는 다르다. 다아시가 한 말을 바탕으로 질문에 맞는 대사를 고른다.</p>
 <div class="nums"><div><b>4</b><small>인물 시점</small></div><div><b>5</b><small>핵심 사건</small></div><div><b>48</b><small>원작 모드 응답</small></div></div>
-</div><div><img class="shot" src="screens/reader.png"><figcaption>실행 화면　 /　메리턴 무도회에서 다아시의 시점으로 읽기</figcaption></div>
+</div><div><img class="shot" src="screens/reader.png"><figcaption>이전 버전 화면　 /　새 기능은 코드 기준으로 설명하며 추가 실행은 하지 않았다.</figcaption></div>
 </div>
-<footer><span>개인 포크의 로컬 편집실　 /　기획, 집필, 검토와 편집자 승인</span><span>01　/　07</span></footer>
+<footer><span>개인 포크의 로컬 편집실　 /　기획, 집필, 검토와 편집자 승인</span><span>01　/　11</span></footer>
+</section>
+
+<section id="overview" class="">
+<header><span>✦　CLASSIVERSE</span><span>01　 /　SYSTEM MAP</span></header>
+<h2>같은 질문이 세 가지 경로로 이어진다</h2>
+
+<p>“왜 저렇게 말한 거야...?”라는 문장이 들어와도 편집실, 채팅창, 선택 버튼의 역할과 저장 대상은 다르다.</p>
+<div class="path">
+<div><small>01　 /　작품 자료</small><h3>오만과 편견</h3><p>4명과 5개 사건<br>원작 48개와 가상 40개 응답</p></div><i>→</i>
+<div><small>02　 /　시점</small><h3>누가 무엇을 아는가</h3><p>화자와 관계, 이전 관찰<br>현재의 욕구, 말투와 제약</p></div><i>→</i>
+<div><small>03　 /　요청</small><h3>무엇을 하려는가</h3><p>편집 기준과 현재 원고<br>또는 책갈피와 진행 상태</p></div><i>→</i>
+<div><small>04　 /　서버</small><h3>경로별로 분리</h3><p>편집 권한과 독서 기록 분리<br>생성 작업만 대기열에 등록</p></div></div>
+<div class="lane"><b>편집실</b><div>집필 기준을 정한다<small>개인 대화는 읽지 않는다</small></div><i>→</i><div>기획 → 집필 → 검토<small>고칠 수 있는 결함은 한 번 수정</small></div><i>→</i><div>사람이 승인한다<small>원고 이력과 내보내기에 반영</small></div></div>
+<div class="lane"><b>채팅창</b><div>화자의 기억을 읽는다<small>현재 공개할 수 있는 사실만</small></div><i>→</i><div>기존 답을 먼저 찾는다<small>자유 질문만 선택적으로 생성</small></div><i>→</i><div>대화에만 남긴다<small>신뢰도와 사건은 유지</small></div></div>
+<div class="lane"><b>선택 버튼</b><div>열어 둔 대사를 가져온다<small>요청 ID와 책갈피 버전 확인</small></div><i>→</i><div>감정과 회상을 계산한다<small>모델 호출 없이 연결문으로</small></div><i>→</i><div>읽은 장면을 저장한다<small>다음 사건으로 진행</small></div></div>
+<div class="lastword"><b>설계 원칙</b><span>모델은 대사와 검토 의견만 반환한다. 선택, 승인과 저장의 조건은 서버가 확인한다.</span></div>
+<footer><span>scene_context.py　 /　agent.py　 /　server.py　 /　repository.py</span><span>02　/　11</span></footer>
 </section>
 
 <section id="architecture">
-<header><span>✦　CLASSIVERSE</span><span>01　 /　EDITORIAL WORKFLOW</span></header>
+<header><span>✦　CLASSIVERSE</span><span>02　 /　EDITORIAL WORKFLOW</span></header>
 <h2>편집실에서 대사 한 줄이 바뀌는 과정</h2>
 <p>같은 로컬 모델 Qwen3 4B에 세 가지 역할을 차례로 맡긴다. 마지막 결정은 편집자가 내린다.</p>
-<div class="contextbar"><b>장면 자료</b>　 화자와 말투　 /　 분기 감정　 /　 화자가 아는 사실　 /　 앞 대사　 /　 독자 질문　 /　 현재 원고　 /　 이어질 말</div>
+<div class="contextbar"><b>장면 자료</b>　 화자의 지식　 /　 호칭과 욕구　 /　 앞 대사　 /　 질문의 필수 의미　 /　 허용 해석　 /　 이어질 말</div>
 <div class="diagram">
- <div class="node"><span class="tag">01　 PLAN</span><h3>기획</h3><p>화자가 전달할 뜻을 한 가지로 좁힌다.</p><div>출력　<b>목표</b></div></div>
+ <div class="node"><span class="tag">01　 PLAN</span><h3>기획</h3><p>고정된 질문 기준 안에서 표현 전략과 근거를 선택한다.</p><div>출력　<b>전략과 근거 ID</b></div></div>
  <i>→</i>
- <div class="node"><span class="tag">02　 WRITE</span><h3>집필</h3><p>목표와 앞뒤 발언을 보고 한두 문장을 쓴다.</p><div>출력　<b>대사 후보</b></div></div>
+ <div class="node"><span class="tag">02　 WRITE</span><h3>집필</h3><p>앞뒤를 잇는 대사를 70자 이내로 쓴다.</p><div>출력　<b>대사와 사용 근거</b></div></div>
  <i>→</i>
- <div class="node"><span class="tag">03　 REVIEW</span><h3>검토</h3><p>기획안을 가리고 장면과 후보를 대조한다. 한국어 규칙도 적용한다.</p><div>출력　<b>판정과 경고</b></div></div>
+ <div class="node"><span class="tag">03　 REVIEW</span><h3>검토</h3><p>기획안을 가리고 인용과 누락을 표시한다.</p><div>출력　<b>인용과 수정 의견</b></div></div>
  <i>→</i>
- <div class="node human"><span class="tag">04　 EDITOR</span><h3>편집자 확인</h3><p>후보를 원문과 비교한다. 채택 시 사유를 쓰고 승인한다.</p><div>결과　<b>반영 또는 유지</b></div></div>
+ <div class="node human"><span class="tag">04　 EDITOR</span><h3>편집자 확인</h3><p>원고와 후보를 대조하고 승인 사유를 적는다.</p><div>결과　<b>반영 또는 유지</b></div></div>
  <svg viewBox="0 0 1304 92" aria-label="수정 필요 시 검토에서 집필로 한 번 되돌리기"><path d="M822 1 V46 Q822 59 809 59 H495 Q482 59 482 46 V5 M474 16 L482 4 L490 16" fill="none" stroke="#9bdfcf" stroke-width="2.4"/></svg>
- <div class="loop">후보와 지적 사항 전달　/　수정 1회</div>
+ <div class="loop">수정 가능한 결함만 전달　 /　한 번 재집필</div>
 </div>
 <div class="notes">
- <div><b>처리 범위</b><p>기본 3회, 재작성 시 최대 5회 호출한다. 재검토에서도 문제가 남거나 호출이 실패하면 원고를 유지한다.</p></div>
- <div><b>반영 범위</b><p>편집창에 넣은 후보는 아직 초안이다. 승인해야 이후 원작 모드의 대사와 내보낼 JSON에 반영된다.</p></div>
+ <div><b>처리 범위</b><p>기본 3회, 수정 시 최대 5회다. 후보에 없는 인용이나 근거 충돌은 보류한다. 누락과 표현 오류는 한 번 수정한다.</p></div>
+ <div><b>반영 범위</b><p>본문, 기준 원고와 자료 버전을 대조한다. 승인이 끝나면 새로 여는 장면과 내보내는 JSON에 적용한다.</p></div>
 </div>
-<footer><span>draft_workflow.py　 /　plan.txt, write.txt, review.txt　 /　편집실에서 ‘대사 기획과 검토’를 눌렀을 때만 실행</span><span>02　/　07</span></footer>
+<footer><span>draft_workflow.py　 /　plan.txt, write.txt, review.txt　 /　편집실에서 ‘대사 기획과 검토’를 눌렀을 때만 실행</span><span>03　/　11</span></footer>
 </section>
 
 <section class="paper" id="persona">
-<header><span>✦　CLASSIVERSE</span><span>02　 /　CHARACTER CONTEXT</span></header>
+<header><span>✦　CLASSIVERSE</span><span>03　 /　CHARACTER CONTEXT</span></header>
 <h2>첫 무도회에서 다아시는 어디까지 알고 있을까?</h2>
 <p>《오만과 편견》의 네 인물과 다섯 사건을 미리 정리했다. 요청이 올 때 해당 장면에 필요한 정보만 꺼낸다.</p>
 <div class="facts">
-<div><span class="tag">CHARACTER　 /　인물</span><h3>누구의 목소리인가</h3><p>지인에게 격식을 차린다. 단정적으로 말한 뒤 슬쩍 자기 말을 고친다.</p></div>
-<div><span class="tag">KNOWLEDGE　 /　시점</span><h3>무엇을 모르는가</h3><p>자신이 춤을 거절하며 한 평을 엘리자베스가 들었는지는 모른다.</p></div>
-<div><span class="tag">BRANCH　 /　선택</span><h3>왜 지금 이 말을 하는가</h3><p>이유를 묻자 머쓱해진다. 곧이어 말을 아낄 기회가 있었다고 털어놓는다.</p></div>
+<div><span class="tag">CHARACTER　 /　인물</span><h3>누구의 목소리인가</h3><p>호칭과 욕구, 행동 원칙, 예문과 반례를 함께 쓴다. 다아시는 지인에게 격식을 차리고 자기 말을 정정한다.</p></div>
+<div><span class="tag">KNOWLEDGE　 /　시점</span><h3>무엇을 모르는가</h3><p>원작에서 엘리자베스는 평가를 듣는다. 이 각색의 다아시는 그분이 들었는지 모른다.</p></div>
+<div><span class="tag">BRANCH　 /　선택</span><h3>왜 지금 이 말을 하는가</h3><p>‘빙리의 권유를 끊으려 했다’는 허용한 해석이다. 원작에 명시된 동기로 기록하지 않는다.</p></div>
 </div>
 <div class="sources">
-<div><b>편집실</b><div>인물의 말투와 관찰 범위, 분기 감정에 앞뒤 발언과 현재 원고를 더한다. 편집 대상은 한 줄이다. 독자의 개인 채팅 기록은 입력에 넣지 않는다.</div></div>
-<div><b>독서 중 대화</b><div>같은 모드와 화자의 최근 선택 2개와 대화 3개까지 불러온다. 회상과 이미 작성한 답을 우선하고, 로컬 생성을 켠 자유 질문에만 모델을 사용한다.</div></div>
+<div><b>편집실</b><div>현재와 직전 사건의 관찰, 단계별 태도, 추측과 감정을 구분한다. 기획과 집필에는 현재 원고를, 검토에는 후보를 보낸다. 개인 채팅은 제외한다.</div></div>
+<div><b>독서 중 대화</b><div>같은 책갈피와 원작 화자의 최근 선택 2개와 대화 3개까지 불러온다. 회상과 이미 작성한 답을 우선하고, 로컬 생성을 켠 자유 질문에만 모델을 사용한다.</div></div>
 </div>
 <div class="box" style="font-size:21px"><b>현재 범위　 /　한 작품의 맥락 제공</b><p style="margin:5px 0">모델 가중치는 바뀌지 않는다. 새 작품을 넣으려면 그 작품의 인물, 사건, 관찰 범위와 분기 대사를 따로 작성해야 한다.</p></div>
-<footer><span>book.py　 /　branches.py　 /　agent.py　 /　원작의 사건과 각색한 감정 표현을 구분해 관리</span><span>03　/　07</span></footer>
+<footer><span>book.py　 /　scene_context.py　 /　agent.py　 /　원작의 사건과 각색한 감정 표현을 구분해 관리</span><span>04　/　11</span></footer>
 </section>
 
 <section class="paper" id="branching">
-<header><span>✦　CLASSIVERSE</span><span>03　 /　BRANCH WRITING</span></header>
+<header><span>✦　CLASSIVERSE</span><span>04　 /　BRANCH WRITING</span></header>
 <h2>다시 합류하기 전에 질문마다 다른 답을 준다</h2>
 <div class="box" style="margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center">
 <div><b>기존 공개 데이터　 /　12 → 14, 13 → 14</b><p>“왜 저렇게 말한 거야...?”와 “우연 아닐까?”</p></div>
 <div><blockquote style="margin:0 0 5px">“우연이라고 생각했습니다.”</blockquote><small>이유를 물어도 시선이 우연이었는지에 관한 답이 나온다.</small></div></div>
 <div class="split">
-<div class="pair"><span class="tag">A　 /　춤을 거절한 이유</span><blockquote>“춤을 거절할 생각이었습니다.<br>그분을 품평할 필요까지는 없었는데.”</blockquote>
+<div class="pair"><span class="tag">A　 /　거절 의도와 뒤늦은 망설임</span><blockquote>“춤을 거절할 생각이었습니다.<br>그분을 품평할 필요까지는 없었는데.”</blockquote>
 <p>다아시가 거절한 것은 춤이다. 상대를 평가한 말까지는 변명하지 못해 문장을 흐린다.</p>
 <div class="item" style="margin-top:20px"><b>이어지는 말</b><p>“말을 줄일 기회가 제게도 있었군요. 바로 그분 얘기를 꺼내기 전에요.”</p></div></div>
 <div class="pair"><span class="tag">B　 /　시선과 우연</span><blockquote>“우연이라 해 두지요.<br>두 번째까지는 저도 그렇게 여겼습니다.”</blockquote>
@@ -138,26 +185,26 @@ section:nth-child(6) h3{margin-top:25px!important}section:nth-child(6) .split{ma
 <div class="item" style="margin-top:20px"><b>이어지는 말</b><p>“세 번째를 세고 있던 게 문제겠군요.”</p></div></div>
 </div>
 <div style="border-top:1px solid var(--rule);padding-top:17px"><b>합류</b>　 엘리자베스가 이 일을 친구들에게 재미있는 일화로 옮긴다. 두 경로에서 기억하는 질문은 서로 다르다.</div>
-<footer><span>공개 FE ccff0d32의 정적 장면과 새 각색 비교　 /　다아시의 속마음과 연결 대사는 창작한 해석</span><span>04　/　07</span></footer>
+<footer><span>공개 FE ccff0d32의 정적 장면과 새 각색 비교　 /　branches.py의 응답과 연결문　 /　속마음은 각색</span><span>05　/　11</span></footer>
 </section>
 
 <section>
-<header><span>✦　CLASSIVERSE</span><span>04　 /　POINT OF VIEW</span></header>
+<header><span>✦　CLASSIVERSE</span><span>05　 /　POINT OF VIEW</span></header>
 <h2>같은 무도회, 서로 다른 기억</h2>
 <p>네 사람이 목격한 사실, 전해 들은 일, 추측과 속마음을 나눈 뒤 각자의 말투로 장면을 시작한다.</p>
 <div class="split" style="grid-template-columns:710px 1fr;gap:48px">
-<div><img class="shot" src="screens/elizabeth.png"><figcaption>엘리자베스는 친구에게 들려줄 농담으로 상처를 감춘다.</figcaption></div>
+<div><img class="shot" src="screens/elizabeth.png"><figcaption>이전 화면　 /　엘리자베스는 농담으로 상처를 감춘다.</figcaption></div>
 <div>
 <div class="item"><span class="tag">01　 /　화자 구분</span><h3>“방금 네가 한 말 기억해?”</h3><p>대화로 이유를 물은 뒤 우연에 관한 선택지를 눌렀다. 다아시는 더 최근의 답을 회상한다.</p></div>
 <div class="crop" style="height:155px"><img style="width:1200px;left:-565px;top:-630px" src="screens/recall.png"></div>
-<div class="item" style="margin-top:22px"><span class="tag">02　 /　원작과 가상 분리</span><p>제인에게 다아시의 대화가 보이지 않는다. 가상 모드의 사과도 원작의 기억과 분리된다.</p></div>
+<div class="item" style="margin-top:22px"><span class="tag">02　 /　원작과 가상 분리</span><p>제인에게 다아시의 대화가 보이지 않는다. 가상 모드의 사과는 다른 가정과 원작의 기억에 남지 않는다.</p></div>
 </div>
 </div>
-<footer><span>선택한 대사는 그때의 문장으로 저장한다. 이후 편집 승인을 해도 이미 읽은 책갈피는 유지된다.</span><span>05　/　07</span></footer>
+<footer><span>화면은 이전 버전 기록　 /　현재는 같은 책갈피와 화자의 기억만 쓰며 회상 답변을 다음 회상에서 제외한다.</span><span>06　/　11</span></footer>
 </section>
 
 <section class="paper">
-<header><span>✦　CLASSIVERSE</span><span>05　 /　EDITORIAL CONTROL</span></header>
+<header><span>✦　CLASSIVERSE</span><span>06　 /　EDITORIAL CONTROL</span></header>
 <h2>원작의 사실과 인물의 말투를 나눠 검토한다</h2>
 <p>앞선 발언과 질문, 고칠 대사, 연결문, 합류 사건과 다음 장면을 같은 화면에 둔다.</p>
 <div class="split" style="gap:48px">
@@ -168,24 +215,88 @@ section:nth-child(6) h3{margin-top:25px!important}section:nth-child(6) .split{ma
 <h3 style="margin-top:23px"><b style="color:var(--mint)">검토 후 승인</b>　말끝을 흐리는 이유</h3>
 <p style="font-size:22px">“없었는데.”는 다아시의 평소 어미와 다르다. 다음 문장에서 스스로 말을 고치는 흐름을 살리려면 어미 유지에 체크하고 사유를 남긴다.</p></div>
 </div>
-<footer><span>12월 18일 편집실 화면 발췌　 /　현재 편집실에서는 ‘대사 기획과 검토’로 후보를 만든 뒤 ‘편집창에 넣기’를 선택한다.</span><span>06　/　07</span></footer>
+<footer><span>이전 편집 화면 발췌　 /　현재는 별도 미리보기 기록과 맥락 확인이 있어야 승인된다.</span><span>07　/　11</span></footer>
+</section>
+
+<section id="studio" class="paper">
+<header><span>✦　CLASSIVERSE</span><span>07　 /　EDITOR'S DESK</span></header>
+<h2>편집실에서 바뀐 한 줄을 확인하는 순서</h2>
+
+<p>원고를 바꾸기 전에 질문의 대상을 정한다. 동기와 수단을 밝히는 선택과 말끝에 망설임을 남기는 선택을 구분한다.</p>
+<div class="desk">
+<div><span class="tag">01　 /　장면과 인물</span><h3>다아시　·　3장</h3><p>체면을 지키면서 한 부분만 고쳐 말한다. 지인에게 격식을 갖춘다.</p>
+<hr><b>근거 F01</b><p>잘 모르는 상대와 춤추기를 꺼린다고 말했다.</p>
+<b>근거 F02</b><p>소개를 권유받자 베넷 양의 외모를 평했다.</p>
+<hr><b>이 각색의 제한</b><p>베넷 양이 그 말을 들었는지 모른다.</p></div>
+<div><span class="tag">02　 /　앞뒤를 이어 읽기</span><h3>거절 의도와 망설임</h3>
+<p>“빙리는 제게 춤 한 곡을 권했습니다. 저는 그만, 청하지도 않은 평까지 내놓았습니다.”</p>
+<hr><b>독자　“왜 저렇게 말한 거야...?”</b>
+<div class="box" style="margin:17px 0"><small>기본 원고</small><blockquote>“춤을 거절할 생각이었습니다. 그분을 품평할 필요까지는 없었는데.”</blockquote></div>
+<p>“말을 줄일 기회가 제게도 있었군요. 바로 그분 얘기를 꺼내기 전에요.”</p></div>
+<div><span class="tag">03　 /　검토와 결정</span><h3>남기고 싶은 여운</h3>
+<p>‘없었는데.’가 뒤의 정정을 이끄는지 읽는다. 말투 예외는 사유를 적고 유지할 수 있다.</p>
+<hr><b>수정 후 확인</b><p>앞뒤 연결, 동일 대사, 높임말, 주체와 시점을 다시 살핀다. 직접 수정하면 이전 후보와의 연결을 해제한다.</p>
+<hr><b>편집 사유와 승인</b><p>기준 원고와 자료 버전이 달라지면 입력한 문장을 유지한 채 최신본과 비교한다.</p></div>
+</div>
+<div class="lastword"><b>승인 이력</b><span>과거 문장을 불러오면 새 검토가 시작된다. 다시 승인해도 이전 원고와 결정 사유가 남는다.</span></div>
+<footer><span>web/studio.js의 구성과 실제 원고를 옮긴 설명도　 /　새 실행 화면이나 모델 응답이 아님</span><span>08　/　11</span></footer>
 </section>
 
 <section id="case">
-<header><span>✦　CLASSIVERSE</span><span>06　 /　EDITORIAL DECISION</span></header>
+<header><span>✦　CLASSIVERSE</span><span>08　 /　EDITORIAL DECISION</span></header>
 <h2>“왜”라고 물었는데, 무슨 일이 있었는지만 답했다</h2>
 <p>메리턴 무도회　 /　다아시 시점　 /　독자의 질문　“왜 저렇게 말한 거야...?”</p>
 <div class="case-grid">
- <div class="case-card"><span class="tag">01　 /　기획과 집필 결과</span>
+ <div class="case-card"><span class="tag">01　 /　이전 버전의 실제 출력</span>
  <p>기획 단계는 권유와 거절, 외모 평가를 차례로 정리했다. 이어서 집필 단계가 아래 문장을 냈다.</p>
  <blockquote>“빙리가 낯선 숙녀와 춤추라고 했는데, 저는 거절하고 그 외모를 평했습니다.”</blockquote>
- <div><b>모델 판정　 /　통과</b><p>사건의 주체는 맞았다. 그러나 춤 한 곡을 거절하면서 왜 외모까지 평가했는지는 알기 어렵다.</p></div></div>
+ <div><b>이전 모델 판정　 /　통과</b><p>사건의 주체는 맞았다. 그러나 춤 한 곡을 거절하면서 왜 외모까지 평가했는지는 알기 어렵다.</p></div></div>
  <div class="case-card selected"><span class="tag">02　 /　유지한 편집 원고</span>
  <p>기존 원고에는 춤을 거절하려던 의도와 품평까지 한 데 대한 머뭇거림이 함께 있다.</p>
  <blockquote>“춤을 거절할 생각이었습니다.<br>그분을 품평할 필요까지는 없었는데.”</blockquote>
  <div><b>이어지는 말</b><p>“말을 줄일 기회가 제게도 있었군요. 바로 그분 얘기를 꺼내기 전에요.”</p></div></div>
 </div>
-<div class="lastword"><b>편집 기준</b><span>질문의 핵심인 의도가 드러나는가? 머뭇거리는 말끝이 다음 문장의 자책으로 자연스럽게 이어지는가?</span></div>
-<footer><span>편집실 적용 사례 1건　 /　로컬 Qwen3 4B　 /　첫 후보가 통과해 재작성은 실행되지 않았고 기존 원고를 유지했다.</span><span>07　/　07</span></footer>
+<div class="lastword"><b>현재 구현</b><span>동기와 수단, 또는 거절 의도와 망설임 중 한 쌍을 선택한다. 검토 모델은 각 항목에 후보 속 구절을 인용하거나 누락을 표시한다.</span></div>
+<footer><span>역할별 입력을 바꾸기 전의 Qwen3 4B 기록　 /　현재 코드로 다시 실행한 결과는 포함하지 않았다.</span><span>09　/　11</span></footer>
+</section>
+
+<section id="memory" class="">
+<header><span>✦　CLASSIVERSE</span><span>09　 /　READING HISTORY</span></header>
+<h2>독자가 읽은 문장과 편집자의 새 원고를 분리한다</h2>
+
+<p>책갈피 하나에서 다아시의 첫 장면을 연 뒤, 다른 탭의 편집자가 원고를 바꾼 상황을 가정한다.</p>
+<div class="path">
+<div><small>01　 /　첫 열람</small><h3>기본 원고 고정</h3><p>해당 화자의 도입과 선택지,<br>응답, 연결문과 합류문 보관</p></div><i>→</i>
+<div><small>02　 /　편집자</small><h3>수정본 승인</h3><p>검토 ID, 사유, 기준 버전과<br>변경한 문장을 함께 기록</p></div><i>→</i>
+<div><small>03　 /　기존 책갈피</small><h3>보던 문장으로 진행</h3><p>선택 시 고정했던 응답 사용<br>신뢰와 회상도 함께 보존</p></div><i>→</i>
+<div><small>04　 /　새 책갈피</small><h3>최신 승인본 적용</h3><p>아직 열지 않았던 인물과<br>장면은 최신 원고에서 시작</p></div>
+</div>
+<div class="split" style="margin-top:25px">
+<div><div class="item"><b>원작 모드</b><p>인물별로 최근 선택 2개와 회상 대상 대화 3개를 장면 순서로 배치한다. 같은 장면에서는 대화 뒤에 선택이 온다.</p></div>
+<div class="item"><b>가상 모드</b><p>각 가정마다 대화와 신뢰를 새로 시작한다. 다른 가정과 원작의 선택을 회상하거나 사실로 가져오지 않는다.</p></div></div>
+<div><div class="item"><b>동시에 두 탭에서 진행한 경우</b><p>선택과 대화 저장 직전에 책갈피 버전을 확인한다. 같은 요청의 재전송은 저장된 결과를 돌려주고, 뒤늦은 답은 폐기한다.</p></div>
+<div class="item"><b>이전 저장본을 여는 경우</b><p>기존 SQLite 파일을 먼저 백업한다. 옛 기록에서 사라진 도입이나 합류문은 현재 자료로 채우고 이전 기록임을 표시한다.</p></div></div>
+</div>
+<div class="lastword"><b>독서 범위</b><span>작품과 판본, 세 개의 로컬 책갈피, 모드와 화자를 기준으로 구분한다. 로그인과 기기 간 동기화는 제공하지 않는다.</span></div>
+<footer><span>repository.py　 /　shelf, journal, turns, previews, decisions, receipts</span><span>10　/　11</span></footer>
+</section>
+
+<section id="runtime" class="paper">
+<header><span>✦　CLASSIVERSE</span><span>10　 /　LOCAL RUNTIME</span></header>
+<h2>로컬 생성이 멈춰도 읽기와 직접 편집은 계속된다</h2>
+
+<p>기존에는 모델이 응답하는 동안 모든 요청이 같은 잠금을 기다렸다. 이제 모델에 보내는 작업만 순서대로 실행한다.</p>
+<div class="facts">
+<div><span class="tag">QUEUE　 /　실행 1개와 대기 2개</span><h3>대기까지 포함한 기한</h3><p>자유 대화 12초, 편집 90초다. 취소된 결과는 쓰지 않는다. 실행 중인 호출은 끝날 때까지 자리를 점유한다.</p></div>
+<div><span class="tag">OLLAMA　 /　로컬 전용</span><h3>역할별 출력 길이</h3><p>기획 192, 집필 160, 검토 384토큰을 배정한다. 로컬 모델 식별값이 작업 중 바뀌거나 출력이 잘리면 보류한다.</p></div>
+<div><span class="tag">SQLITE　 /　저장</span><h3>짧은 쓰기 구간</h3><p>생성 전에 DB 작업을 마친다. 결과를 받을 때 기준 버전이 바뀌었으면 이전 답으로 덮어쓰지 않는다.</p></div>
+</div>
+<div class="sources">
+<div><b>대화 장애</b><div>자유 생성은 최대 한 번이다. 허용된 집필 예문이 있으면 출처와 함께 제공하고 없으면 보류한다. 고정 선택지는 생성 대기열을 쓰지 않는다.</div></div>
+<div><b>편집 장애</b><div>기획 근거 부재, 잘못된 인용, 형식 오류나 근거 충돌은 보류한다. 직접 쓴 문장은 별도 미리보기와 편집자의 확인을 거쳐 승인할 수 있다.</div></div>
+<div><b>구현의 한계</b><div>같은 모델이 세 역할을 맡는다. 구조와 인용의 유효성을 검사해도 문학적 해석까지 보장할 수 없다. 새 동작의 응답 품질과 속도는 측정하지 않았다.</div></div>
+</div>
+<div class="box" style="font-size:19px"><b>설계 참고</b>　<a href="https://www.anthropic.com/research/building-effective-agents">Anthropic 워크플로</a>　 /　<a href="https://docs.ollama.com/capabilities/structured-outputs">Ollama 구조화 출력</a>　 /　<a href="https://www.sqlite.org/lang_transaction.html">SQLite 트랜잭션</a>　 /　<a href="https://aclanthology.org/2024.findings-acl.197/">TimeChara</a>　 /　<a href="https://www.gutenberg.org/files/1342/1342-h/1342-h.htm">원작</a></div>
+<footer><span>model_jobs.py　 /　dialogue.py　 /　server.py　 /　시간과 토큰은 코드의 설정값이며 실측 결과가 아님</span><span>11　/　11</span></footer>
 </section>
 </body></html>
