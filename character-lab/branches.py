@@ -121,7 +121,7 @@ def resolve(path,alt=False,edits=None):
             raise ValueError('선택 범위')
         edge=options(i,c,alt)[k]
         text=(edits or {}).get(f'{i}-{c}-{k}',edge.reply)
-        previous=[e for e in events if e['c']==c]
+        previous=[] if alt else [e for e in events if e['c']==c]
         trust=sum(e['trust'] for e in previous)+edge.trust
         recall=''
         if previous:
