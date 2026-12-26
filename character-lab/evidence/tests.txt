@@ -1,0 +1,42 @@
+test_a_future_proposal_is_not_a_current_fact (test_continuity.ContinuityTests.test_a_future_proposal_is_not_a_current_fact) ... ok
+test_different_reactions_per_mode (test_continuity.ContinuityTests.test_different_reactions_per_mode) ... ok
+test_exact_choice_as_chat_does_not_advance (test_continuity.ContinuityTests.test_exact_choice_as_chat_does_not_advance) ... ok
+test_invalid_second_page_from_alternate_mode (test_continuity.ContinuityTests.test_invalid_second_page_from_alternate_mode) ... ok
+test_misdirected_apology (test_continuity.ContinuityTests.test_misdirected_apology) ... ok
+test_reader_and_speaker_are_distinct (test_continuity.ContinuityTests.test_reader_and_speaker_are_distinct) ... ok
+test_recall_does_not_quote_itself (test_continuity.ContinuityTests.test_recall_does_not_quote_itself) ... ok
+test_revisions_are_not_retroactive (test_continuity.ContinuityTests.test_revisions_are_not_retroactive) ... ok
+test_selection_after_conversation (test_continuity.ContinuityTests.test_selection_after_conversation) ... ok
+test_why_with_time_adverb (test_continuity.ContinuityTests.test_why_with_time_adverb) ... ok
+test_all_editable_lines_have_a_preview (test_editor.AgentTests.test_all_editable_lines_have_a_preview) ... ok
+test_alternate_has_no_canon_observation (test_editor.AgentTests.test_alternate_has_no_canon_observation) ... ok
+test_echo_and_reversed_actor_are_held (test_editor.AgentTests.test_echo_and_reversed_actor_are_held) ... ok
+test_failed_live_example_has_a_scoped_fallback (test_editor.AgentTests.test_failed_live_example_has_a_scoped_fallback) ... ok
+test_latest_five_in_story_order (test_editor.AgentTests.test_latest_five_in_story_order) ... ok
+test_local_failure_uses_named_fallback (test_editor.AgentTests.test_local_failure_uses_named_fallback) ... ok
+test_no_generation_for_known_question_or_future (test_editor.AgentTests.test_no_generation_for_known_question_or_future) ... ok
+test_private_history_is_not_a_system_instruction (test_editor.AgentTests.test_private_history_is_not_a_system_instruction) ... ok
+test_rejected_text_stays_out_of_chat (test_editor.AgentTests.test_rejected_text_stays_out_of_chat) ... ok
+test_retry_can_recover (test_editor.AgentTests.test_retry_can_recover) ... ok
+test_legacy_snapshot_before_first_edit (test_editor.EditorTests.test_legacy_snapshot_before_first_edit) ... ok
+test_manual_tone_decision (test_editor.EditorTests.test_manual_tone_decision) ... ok
+test_nonwaivable_checks (test_editor.EditorTests.test_nonwaivable_checks) ... ok
+test_stale_revision_does_not_overwrite (test_editor.EditorTests.test_stale_revision_does_not_overwrite) ... ok
+test_divergence (test_story.StoryTests.test_divergence) ... ok
+test_evidence (test_story.StoryTests.test_evidence) ... ok
+test_graph (test_story.StoryTests.test_graph) ... ok
+test_guardrails (test_story.StoryTests.test_guardrails) ... ok
+test_images (test_story.StoryTests.test_images) ... ok
+test_legacy (test_story.StoryTests.test_legacy) ... ok
+test_legacy_contract (test_story.StoryTests.test_legacy_contract) ... ok
+test_lifecycle (test_story.StoryTests.test_lifecycle) ... ok
+test_paths_including_switches (test_story.StoryTests.test_paths_including_switches) ... ok
+test_play_all_views (test_story.StoryTests.test_play_all_views) ... ok
+test_review (test_story.StoryTests.test_review) ... ok
+test_revision_scope (test_story.StoryTests.test_revision_scope) ... ok
+test_routing (test_story.StoryTests.test_routing) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 1.976s
+
+OK
