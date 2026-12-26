@@ -59,10 +59,11 @@ def make_prompt(i,c,q,v='v2',memory='',mood='',line='',variant=False):
         line=line or (b.alt if variant else b.lines[c]),memory=memory or '아직 없음',mood=mood or b.private[c],goal=goal)
 
 
-def generate(prompt,q,seed=17,*,conversation=(),schema=None,tokens=None):
+def generate(prompt,q,seed=17,*,conversation=(),schema=None,tokens=None,context_size=None):
     # Fixed loopback only. No proxy, redirects, downloads, account or remote models.
     job = CURRENT.get()
-    options = dict(OPTIONS, num_predict=tokens or OPTIONS['num_predict'])
+    options = dict(OPTIONS, num_predict=tokens or OPTIONS['num_predict'],
+                   num_ctx=context_size or OPTIONS['num_ctx'])
     conn=http.client.HTTPConnection('127.0.0.1',11434,timeout=min(55, job.remaining()) if job else 55)
     try:
         if job:
