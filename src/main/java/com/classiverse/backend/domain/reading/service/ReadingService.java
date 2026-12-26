@@ -124,11 +124,7 @@ public class ReadingService {
         int episodeNum = currentStory.getEpisodeNum();
 
         if (episodeNum >= 1 && episodeNum <= 3) {
-            boolean read1 = isEpisodeRead(bookId, 1, user.getUserId());
-            boolean read2 = isEpisodeRead(bookId, 2, user.getUserId());
-            boolean read3 = isEpisodeRead(bookId, 3, user.getUserId());
-
-            if (read1 && read2 && read3) {
+            if (readingProgressRepository.countOpeningEpisodes(user.getUserId(), bookId) == 3) {
                 unlockStoryByEpisodeNum(bookId, 4, user);
             }
         }
@@ -136,12 +132,6 @@ public class ReadingService {
         if (episodeNum == 4) {
             unlockStoryByEpisodeNum(bookId, 5, user);
         }
-    }
-
-    private boolean isEpisodeRead(Long bookId, int episodeNum, Long userId) {
-        return storyRepository.findByBook_BookIdAndEpisodeNum(bookId, episodeNum)
-                .map(s -> readingProgressRepository.existsByUser_UserIdAndStory_StoryId(userId, s.getStoryId()))
-                .orElse(false);
     }
 
     private void unlockStoryByEpisodeNum(Long bookId, int episodeNum, User user) {

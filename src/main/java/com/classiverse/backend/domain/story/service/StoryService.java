@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.classiverse.backend.domain.story.repository.StoryContentRepository.FirstContent;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -75,20 +76,16 @@ public class StoryService {
             }
         }
 
-        // 2. 캐릭터 소개 리스트 조회 및 DTO 변환 (여기가 핵심!)
-        List<CharacterIntroDto> intros = storyIntroRepository.findAllByStory_StoryIdOrderByCharacter_CharIdAsc(storyId)
-                .stream()
-                .map(intro -> {
-                    // ★ 각 캐릭터(intro)에 맞는 첫 번째 콘텐츠 ID를 찾습니다.
-                    Long firstContentId = storyContentRepository
-                            .findFirstByStory_StoryIdAndCharacter_CharIdOrderBySeqAsc(storyId, intro.getCharacter().getCharId())
-                            .map(StoryContent::getContentId)
-                            .orElse(null); // 콘텐츠가 없으면 null
-
-                    // ID를 포함하여 DTO 생성
-                    return new CharacterIntroDto(intro, firstContentId);
-                })
-                .collect(Collectors.toList());
+        // 인물 수와 관계없이 소개와 첫 페이지 ID를 각각 한 번만 읽는다.
+        var entries = storyIntroRepository.findAllByStory_StoryIdOrderByCharacter_CharIdAsc(storyId);
+        if (entries.isEmpty()) {
+            return new StoryIntroResponseDto(story.getTitle(), List.of());
+        }
+        var firstIds = storyContentRepository.findFirstContentIds(storyId).stream()
+                .collect(Collectors.toMap(FirstContent::getCharacterId, FirstContent::getFirstId));
+        List<CharacterIntroDto> intros = entries.stream()
+                .map(intro -> new CharacterIntroDto(intro, firstIds.get(intro.getCharacter().getCharId())))
+                .toList();
 
         // 3. 반환
         return new StoryIntroResponseDto(story.getTitle(), intros);

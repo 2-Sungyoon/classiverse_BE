@@ -4,6 +4,8 @@ import com.classiverse.backend.domain.reading.entity.ReadingProgress;
 import com.classiverse.backend.domain.reading.entity.ReadingProgressId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 @Repository
 public interface ReadingProgressRepository extends JpaRepository<ReadingProgress, ReadingProgressId> {
@@ -14,6 +16,10 @@ public interface ReadingProgressRepository extends JpaRepository<ReadingProgress
     // 이미 읽은 기록이 있는지 확인 (중복 저장 방지용)
     boolean existsByUser_UserIdAndStory_StoryIdAndCharacter_CharId(Long userId, Long storyId, Long charId);
 
-    // 특정 유저가 특정 스토리를 (어떤 캐릭터로든) 읽은 적이 있는지 확인
-    boolean existsByUser_UserIdAndStory_StoryId(Long userId, Long storyId);
+    @Query("""
+            select count(distinct r.story.episodeNum) from ReadingProgress r
+            where r.user.userId = :userId and r.story.book.bookId = :bookId
+              and r.story.episodeNum between 1 and 3
+            """)
+    long countOpeningEpisodes(@Param("userId") Long userId, @Param("bookId") Long bookId);
 }
