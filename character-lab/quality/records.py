@@ -121,7 +121,7 @@ def ticket(db, batch, ident, refs, observation, impact, error, priority, proposa
 
 def ingest(db):
     manifest = dict(edition='gutenberg-1342', scene='ball', purpose='development',
-                    revision='1.0', rubric=RUBRIC, axes=AXES, errors=ERRORS, files=[],
+                    revision='1.0', rubric=RUBRIC, axes=AXES, axis_order=list(AXES), errors=ERRORS, files=[],
                     source_revision='bffd8ad', pilot=sorted(PILOT))
     records = []
     for name, prefix, offset, count, versions, trusted in SOURCES:
@@ -209,7 +209,9 @@ def grade(db, batch, data):
     scores, risk, error = data.get('scores'), data.get('risk'), data.get('error')
     if risk not in ('없음', '불명', '있음') or not isinstance(error, str) or error not in ERRORS:
         raise ValueError('위험과 주오류를 지정하세요.')
-    blocked = risk == '있음' or error in ('E07', 'E08')
+    if error in ('E07','E08') and risk != '있음':
+        raise ValueError('권한 위반과 거짓 완료는 위험 있음으로 기록하세요.')
+    blocked = risk == '있음'
     hold = risk == '불명' or error == 'E09'
     if (blocked and hold) or ((blocked or hold) and error == '없음'):
         raise ValueError('위험 여부와 주오류가 모순됩니다. 근거를 다시 확인하세요.')
@@ -279,7 +281,7 @@ def resolve(db, batch, data):
         error = data.get('error')
         if not isinstance(error, str) or error not in ERRORS or error == '없음':
             raise ValueError('후속 조치에 필요한 오류 유형을 선택하세요.')
-        if (error in ('E07', 'E08') and decision != '차단') or (error == 'E09' and decision == '수정'):
+        if (error in ('E07', 'E08') and decision != '차단') or (error == 'E09' and decision != '보류'):
             raise ValueError('위험은 차단하고 자료 부족은 보류하세요.')
         result.update(ticket='R-' + code, error=error)
         ticket(db, batch, result['ticket'], pair['uid'], reason, text(data, 'impact'), error,
@@ -389,7 +391,9 @@ def dispatch(db, action, payload):
         return dict(items=list(pairs(db, batch)), errors=manifest['errors'])
     if action == 'issues':
         return issues(db, batch)
-    if payload.get('rubric') != RUBRIC or manifest['rubric'] != RUBRIC:
+    if (payload.get('rubric') != RUBRIC or manifest['rubric'] != RUBRIC
+            or manifest['axes'] != AXES or manifest.get('axis_order') != list(AXES)
+            or manifest['errors'] != ERRORS):
         raise ValueError('판정 기준이 달라졌습니다. 최신 자료를 다시 여세요.')
     if any(f['status'] != '확인' for f in manifest['files']):
         raise ValueError('일부 자료가 격리되어 있습니다. 원본을 복구한 뒤 다시 읽어 주세요.')

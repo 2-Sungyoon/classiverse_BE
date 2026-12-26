@@ -14,7 +14,7 @@ def compact(raw):
 def text(value, limit):
     if not isinstance(value, str) or not compact(value) or len(value) > limit:
         raise ValueError('필수 항목과 입력 길이를 확인해 주세요.')
-    if CONTACT.search(value) or any(unicodedata.category(c) in ('Cc', 'Cf', 'Cs') for c in value):
+    if CONTACT.search(value) or any(c not in '\n\r' and unicodedata.category(c) in ('Cc', 'Cf', 'Cs') for c in value):
         raise ValueError('연락처, 개인 식별번호 또는 숨은 제어 문자는 저장할 수 없습니다.')
     return value
 

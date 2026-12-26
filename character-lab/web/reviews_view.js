@@ -138,7 +138,7 @@ export async function mount(root, call) {
           ${options(queue.axes[axis].map((t,n)=>[n,n+'　'+t]))}</select></label>`).join('')}</div>
         <p class="row"><label>위험 <select name="risk" required><option value="">선택</option>${choices(['없음','불명','있음'])}</select></label>
         <label>주오류 <select name="error" required><option value="">선택</option>${options(Object.entries(errors).map(([id,name])=>[id,id+'　'+name]))}</select></label></p>
-        <p class="muted">모두 2점이고 위험과 오류가 없으면 수용합니다. 위험이 있거나 E07, E08은 차단합니다.
+        <p class="muted">모두 2점이고 위험과 오류가 없으면 수용합니다. E07과 E08은 위험 있음을 선택합니다. 위험이 있으면 차단합니다.
         위험 불명 또는 E09는 보류하며 이때만 미판정을 허용합니다. 그 밖의 결함은 수정입니다.</p>
         ${note('quote','원문 인용','응답에서 판단에 사용한 구절을 복사하세요.')}
         ${note('reason','판단 이유','근거가 부족하면 무엇이 더 필요한지 적어 주세요.')}
