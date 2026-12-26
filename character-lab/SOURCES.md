@@ -1,4 +1,14 @@
-# 기획, 기술 참고 자료 | 2026-12-18
+# 기획과 기술 참고 자료
+
+## 선택형 독서와 콘텐츠 제작
+
+- [작품과 판본](books/README.md)은 두 작품의 각색 범위와 원문 출처, 인용 절차를 설명합니다. [팀 자산 목록](web/art/README.md)은 독서 화면에 반영한 영상과 이미지, 글꼴의 출처입니다.
+- [Neo4j의 그래프 개념](https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/)과 [SQLite의 사용 조건](https://www.sqlite.org/whentouse.html)을 참고했습니다. 이 모듈의 제한과 선택 근거는 [저장과 검색의 선택](README.md#저장과-검색의-선택)에 정리했습니다.
+- [Ollama 구조화 출력](https://docs.ollama.com/capabilities/structured-outputs)을 참고해 기획, 집필, 검토에서 사용하는 출력 형식을 나누었습니다.
+
+## 이전 기획과 검토 기록 | 2026-12-18
+
+아래 내용은 초기 편집 도구의 설계 기록입니다. 현재 원고와 판본, 화면 자산의 범위는 위 문서를 따릅니다.
 
 기능은 공식 안내를 기준으로 비교했다. 비용은 이 로컬 도구에 적용하는 상대적 개발 부담이다. 직접 비교 실험이나 타사 내부 구현 추정치가 아니다.
 
@@ -14,7 +24,7 @@
 
 ## 원작과 권리
 
-[제인 오스틴 원문](https://www.gutenberg.org/files/1342/1342-h/1342-h.htm) HTML SHA256 89d7fe7e4a048b7d3549aa95eb84275d9f55fd4ccc4bb847c443c35eec45fcf8. [작품 정보](https://www.gutenberg.org/ebooks/1342)상 미국 퍼블릭 도메인, 1817년 사망한 작가의 원작은 [한국 저작권법 제39조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1029475235)의 일반 기간도 지났다. 원문 사건에서 한국어로 새로 썼다. 현대 번역문, 판본 삽화, 팀 영상과 캐릭터, 타사 코드나 원문 파일을 배포하지 않는다. 단편 인용은 기존 재현 증거다. 팀과 Firstory 공개 저장소에서 별도 재배포 라이선스를 확인하지 못했다.
+[제인 오스틴 원문](https://www.gutenberg.org/files/1342/1342-h/1342-h.htm) HTML SHA256 89d7fe7e4a048b7d3549aa95eb84275d9f55fd4ccc4bb847c443c35eec45fcf8. [작품 정보](https://www.gutenberg.org/ebooks/1342)상 미국 퍼블릭 도메인, 1817년 사망한 작가의 원작은 [한국 저작권법 제39조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1029475235)의 일반 기간도 지났다. 원문 사건에서 한국어로 새로 썼다. 당시 모듈에 현대 번역문, 판본 삽화, 팀 영상과 캐릭터, 타사 코드나 원문 파일은 포함하지 않았다. 단편 인용은 기존 재현 증거다. 팀과 Firstory 공개 저장소에서 별도 재배포 라이선스를 확인하지 못했다.
 
 ## 독자와 편집자의 판단
 
