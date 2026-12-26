@@ -3,6 +3,7 @@ package com.classiverse.backend.domain.user.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -47,6 +48,35 @@ class RefreshSessionTest {
         user = users.save(new User("테스트" + id, YnType.Y, YnType.N, id, null));
         initial = jwt.generateRefreshToken(user);
         sessions.save(new UserRefreshToken(user, initial, jwt.getExpiry(initial)));
+    }
+
+    @Test
+    void preflightAcceptsOnlyConfiguredOriginsAndHeaders() throws Exception {
+        mvc.perform(options("/api/auth/refresh").header("Origin", "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "Content-Type, Authorization"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+        mvc.perform(options("/api/auth/refresh").header("Origin", "https://example.invalid")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
+        mvc.perform(options("/api/auth/refresh").header("Origin", "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "X-Unlisted"))
+                .andExpect(status().isForbidden())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
+    }
+
+    @Test
+    void invalidAuthenticationInputDoesNotEchoTheSubmittedValue() throws Exception {
+        mvc.perform(request("refresh", "x".repeat(4097))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("요청 값을 확인해 주세요."))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
+        mvc.perform(post("/api/auth/kakao/callback").contentType("application/json")
+                        .content("{\"authorizationCode\":\"  \"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -120,8 +150,12 @@ class RefreshSessionTest {
 
     @Test
     void developmentLoginHasNoHttpRoute() throws Exception {
-        mvc.perform(get("/api/auth/dev/login")).andExpect(status().isNotFound());
-        mvc.perform(post("/api/auth/dev/login")).andExpect(status().isNotFound());
+        var path = "/api/auth/dev/login";
+        mvc.perform(get(path)).andExpect(status().isForbidden());
+        mvc.perform(post(path)).andExpect(status().isForbidden());
+        var token = "Bearer " + jwt.generateAccessToken(user);
+        mvc.perform(get(path).header("Authorization", token)).andExpect(status().isNotFound());
+        mvc.perform(post(path).header("Authorization", token)).andExpect(status().isNotFound());
     }
 
     private MockHttpServletRequestBuilder request(String path, String token) throws Exception {

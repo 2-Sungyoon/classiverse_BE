@@ -1,5 +1,8 @@
 package com.classiverse.backend.domain.user.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,6 +20,8 @@ public class UserAuthDto {
     @Getter
     @NoArgsConstructor
     public static class RefreshTokenRequest {
+        @NotBlank
+        @Size(max = 4096)
         private String refreshToken;
     }
 }

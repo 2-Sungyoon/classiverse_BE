@@ -30,7 +30,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
 
         // 인증 없이 열어둘 경로들 (로그인/리프레시/Swagger 등)
-        return path.startsWith("/api/auth/")
+        return path.equals("/api/auth/kakao/callback")
+                || path.equals("/api/auth/refresh")
+                || path.equals("/api/auth/logout")
                 || path.startsWith("/swagger")
                 || path.startsWith("/v3/api-docs")
                 || path.startsWith("/actuator");

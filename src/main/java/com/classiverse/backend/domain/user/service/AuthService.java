@@ -1,5 +1,7 @@
 package com.classiverse.backend.domain.user.service;
 
+import com.classiverse.backend.domain.user.exception.InvalidRefreshTokenException;
+
 import com.classiverse.backend.config.KakaoOAuthProperties;
 import com.classiverse.backend.domain.common.YnType;
 import com.classiverse.backend.domain.user.dto.UserAuthDto;
@@ -87,13 +89,13 @@ public class AuthService {
     public UserAuthDto.AuthResponse refreshToken(String refreshToken) {
         Long userId = jwtProvider.requireRefreshUserId(refreshToken);
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("유효하지 않은 리프레시 토큰입니다."));
+                .orElseThrow(InvalidRefreshTokenException::new);
 
         String next = jwtProvider.generateRefreshToken(user);
         int changed = userRefreshTokenRepository.rotateIfCurrent(
                 userId, refreshToken, next, jwtProvider.getExpiry(next), LocalDateTime.now());
         if (changed != 1) {
-            throw new IllegalArgumentException("유효하지 않은 리프레시 토큰입니다.");
+            throw new InvalidRefreshTokenException();
         }
 
         return new UserAuthDto.AuthResponse(jwtProvider.generateAccessToken(user), next, user.getNickname());
@@ -184,7 +186,7 @@ public class AuthService {
             });
         } catch (Exception e) {
             // 카테고리 데이터가 없는 경우 등 예외 처리 (로그만 남김)
-            System.err.println("⚠️ 기본 카테고리 해제 실패: " + e.getMessage());
+            System.err.println("기본 카테고리 해제 실패: " + e.getClass().getSimpleName());
         }
     }
 

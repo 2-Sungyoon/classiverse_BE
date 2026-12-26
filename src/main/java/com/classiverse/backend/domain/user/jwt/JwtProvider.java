@@ -1,5 +1,7 @@
 package com.classiverse.backend.domain.user.jwt;
 
+import com.classiverse.backend.domain.user.exception.InvalidRefreshTokenException;
+
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;
@@ -76,7 +78,7 @@ public class JwtProvider {
 
     public Long requireRefreshUserId(String token) {
         return verifiedSubject(token, "REFRESH")
-                .orElseThrow(() -> new IllegalArgumentException("유효하지 않은 리프레시 토큰입니다."));
+                .orElseThrow(InvalidRefreshTokenException::new);
     }
 
     public Optional<Long> accessUserId(String token) {
