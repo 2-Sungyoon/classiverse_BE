@@ -54,6 +54,16 @@ class ProductionTests(unittest.TestCase):
         self.graph = catalog.base_graph(book, chapter['id'], actor)
         self.routes = inspect_graph(self.graph, catalog.facts(book, chapter['id'], actor))['paths']
 
+    def test_navigation_does_not_copy_library_or_share_editor_mutations(self):
+        with patch('production.catalog.list_books', side_effect=AssertionError('전체 서재 복사')):
+            self.reader.follow(self.graph, self.routes[0])
+        original = catalog.lookup(self.reader.scope['work'])
+        edited = catalog.lookup(self.reader.scope['work'], editable=True)
+        edited['actors'][0]['name'] = '교정 중'
+        self.assertNotEqual(original['actors'][0]['name'], edited['actors'][0]['name'])
+        with self.assertRaises(ValueError):
+            self.call('story', 'read', work='missing')
+
     def test_replay_never_uses_other_reader_or_actor(self):
         history, path, _ = self.reader.follow(self.graph, self.routes[0])
         for scope in [dict(reader='second'), dict(actor=self.peer)]:
