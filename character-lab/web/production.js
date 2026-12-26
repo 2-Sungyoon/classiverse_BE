@@ -322,6 +322,10 @@ function profile() {
     <p><b>행동 원칙</b>　${esc(actor.guard)}</p>
     ${actor.address ? `<p><b>호칭</b>　${esc(actor.address)}</p>` : ''}
     ${draft.facts[0]?.limit ? `<p class="warn"><b>관찰 범위</b>　${esc(draft.facts[0].limit)}</p>` : ''}
+    ${draft.previous ? `<details open><summary>직전 회차의 같은 인물　/　${esc(draft.previous.chapter)}</summary>
+      <p class="muted">${draft.previous.revision ? '승인 '+draft.previous.revision+'판' : '기본 원고'}의 모든 경로가 공유하는 마지막 대사입니다.</p>
+      <blockquote>${esc(draft.previous.ending)}</blockquote>
+      <ul>${draft.previous.events.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
     ${(actor.examples||[]).map(t=>`<blockquote>${esc(t)}</blockquote>`).join('')}</div>`
 }
 detail.oninput = event => {

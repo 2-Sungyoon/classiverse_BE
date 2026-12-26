@@ -84,26 +84,36 @@ def version(row):
     return row['rev'] if row else 0
 
 
-def prior_context(book, chapter, actor):
+def prior_context(db, book, chapter, actor):
     idx = book['chapters'].index(chapter)
     prev = book['chapters'][idx-1] if idx else None
     if not prev or actor not in prev['actors']:
-        return ''
-    return ' '.join(f['text'] for f in catalog.facts(book,prev['id'],actor))
+        return None
+    # The last line is shared by every valid path. An individual branch or
+    # another reader's choices must never become a premise of the next chapter.
+    cid = prev['id']
+    released = current(db,scope_for(book,cid,actor),True)
+    graph = json.loads(released['body']) if released else catalog.base_graph(book,cid,actor)
+    endings = [node['text'] for node in graph['nodes'] if not node['choices']]
+    if len(endings) != 1:
+        raise ValueError('직전 회차의 마지막 장면을 확인해 주세요.')
+    return dict(chapter=prev['title'], revision=version(released), ending=endings[0],
+                events=[f['text'] for f in catalog.facts(book,cid,actor)])
 
 
 def snapshot(db, book, chapter, actor, key):
     c, a = chapter['id'], actor['id']
     facts = catalog.facts(book,c,a) + ingest.approved(db,book,c,a)
     # Changing the editorial basis invalidates a review even across restarts.
+    previous = prior_context(db,book,chapter,a)
     material = [facts,actor,chapter,catalog.relations(book,c,a),catalog.limit(book,c,a),
-                catalog.base_graph(book,c,a), prior_context(book,chapter,a), 'chapter-editor-1']
-    return facts, sha256(dump(material).encode()).hexdigest()
+                catalog.base_graph(book,c,a), previous, 'chapter-editor-2']
+    return facts, sha256(dump(material).encode()).hexdigest(), previous
 
 
 def opened(db, selection):
     book, chapter, actor, key = selection
-    facts, stamp = snapshot(db, *selection)
+    facts, stamp, previous = snapshot(db, *selection)
     row = current(db,key)
     review = token = None
     if row and row['evidence'] == stamp:
@@ -113,7 +123,7 @@ def opened(db, selection):
     history = db.execute("""SELECT rev,action,reason,created FROM manuscripts
                             WHERE scope=? ORDER BY rev DESC""", (key,))
     graph = json.loads(row['body']) if row else catalog.base_graph(book,chapter['id'],actor['id'])
-    return dict(graph=graph, facts=facts, rev=version(row), published=version(current(db,key,True)),
+    return dict(graph=graph, facts=facts, previous=previous, rev=version(row), published=version(current(db,key,True)),
                 review=review, token=token or '', history=[dict(r) for r in history])
 
 
@@ -134,7 +144,7 @@ def manuscript(db, data, selection):
     prior = current(db,key)
     if type(rev) is not int or rev != version(prior):
         raise Conflict('다른 창에서 수정한 판이 있습니다. 최신 원고를 열어 주세요.')
-    facts, stamp = snapshot(db,*selection)
+    facts, stamp, previous = snapshot(db,*selection)
     reason = note(data, required=action in ('approve','restore','hold'))
     token = review = None
     if action == 'restore':
@@ -161,12 +171,11 @@ def manuscript(db, data, selection):
         review = dict(rules,status='hold' if blocked else 'ready',method='rules')
     elif action in AI:
         instruction = note(data,'instruction')
-        previous = prior_context(book,chapter,a)
         selected = next((n for n in graph['nodes'] if n['id']==data.get('node')), None)
         query = instruction or (selected['text'] if selected else chapter['summary'])
         hits = ingest.retrieve(db,book,c,a,query)
         ctx = dict(book=book['title'], chapter=chapter, actor=actor, facts=facts, evidence=hits,
-                   instruction=instruction, previous=previous, following='',
+                   instruction=instruction, previous=previous,
                    limit=catalog.limit(book,c,a), relations=catalog.relations(book,c,a))
         output, job = execute(data['requestId'], 600,
                               lambda: workflow.run(action, graph, ctx, data.get('node','')))
