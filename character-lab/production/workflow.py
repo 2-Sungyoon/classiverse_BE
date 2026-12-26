@@ -207,7 +207,7 @@ def _review_path(nodes, path, number, forks, context, material):
     schema = obj(checks=checks, overflow={'type': 'boolean'},
                  problems=dict(type='array', maxItems=4, items=problem))
     refs = {k: material[k] for k in dict.fromkeys(f for key in path for f in nodes[key]['facts'])}
-    payload = dict(**_setting(context), references=refs, following_title=context.get('following', ''),
+    payload = dict(**_setting(context), references=refs,
                    columns=['장면', '화자 대사', '감정', '근거', '독자 선택'],
                    path=turns, reply_and_join=selected, unchosen=contrasts,
                    editorial_focus=context.get('instruction', ''))

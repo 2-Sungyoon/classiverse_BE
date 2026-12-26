@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>콘텐츠 제작실 | CLASSIVERSE</title>
+  <link rel="stylesheet" href="/production.css">
+  <script type="module" src="/production.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">✧ CLASSIVERSE</a>
+    <nav aria-label="서비스 메뉴">
+      <a href="/">작품 읽기</a>
+      <a href="/chat">캐릭터 대화</a>
+      <a href="/production" aria-current="page">콘텐츠 제작실</a>
+      <a href="/lab">기존 편집실</a>
+      <a href="/quality">품질 관리</a>
+    </nav>
+  </header>
+  <main>
+    <div class="toolbar">
+      <h1>콘텐츠 제작실</h1>
+      <div id="scope" class="row"></div>
+      <div id="version"></div>
+    </div>
+    <div id="message" role="status" aria-live="polite">작품 목록을 불러오고 있습니다.</div>
+    <div id="screens" hidden>
+      <div class="bar">
+        <div class="row" role="group" aria-label="작업 공간">
+          <button data-page="story" aria-pressed="true">분기 편집</button>
+          <button data-page="source" aria-pressed="false">원작과 근거</button>
+          <button data-page="history" aria-pressed="false">승인 이력</button>
+        </div>
+        <div id="actions" class="row"></div>
+      </div>
+      <section id="story" aria-label="챕터 편집">
+        <div class="panel map">
+          <div class="heading">
+            <h2>이야기 흐름</h2>
+            <div class="row">
+              <select aria-label="강조할 경로" id="route"></select>
+              <button id="compact" aria-pressed="false">축소</button>
+              <button id="locate">선택 위치</button>
+            </div>
+          </div>
+          <div class="legend">
+            <span id="summary"></span>
+            <span class="split">분기</span>
+            <span class="join">공통 사건</span>
+            <span class="fault">확인 필요</span>
+          </div>
+          <div class="viewport" id="viewport" role="region" aria-label="장면 연결도" tabindex="0">
+            <div id="canvas">
+              <svg id="wires" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div id="graph"></div>
+            </div>
+          </div>
+        </div>
+        <aside class="panel inspector">
+          <div class="row sections" role="group" aria-label="편집 도구">
+            <button data-tool="edit" aria-pressed="true">장면 수정</button>
+            <button data-tool="checks" aria-pressed="false">경로 검토</button>
+            <button data-tool="publish" aria-pressed="false">승인과 보류</button>
+          </div>
+          <div id="detail"></div>
+        </aside>
+      </section>
+      <section id="source" aria-label="원작 자료" hidden></section>
+      <section id="history" aria-label="판본별 이력" hidden></section>
+    </div>
+    <footer>편집자 화면에는 결말이 포함됩니다. 원고와 출처를 확인한 뒤 승인해 주세요.</footer>
+  </main>
+  <dialog id="modal">
+    <form method="dialog"><button aria-label="닫기" class="close">닫기</button></form>
+    <article></article>
+  </dialog>
+</body>
+</html>
