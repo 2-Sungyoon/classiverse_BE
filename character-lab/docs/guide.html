@@ -52,6 +52,14 @@ figure{margin:0}.tree{height:320px;position:relative}.tree svg{position:absolute
 #cover main{margin-top:99px}
 #cover .cast{margin-top:61px;width:630px}
 #cover .cast img{height:214px;width:131px;mix-blend-mode:lighten}
+#decisions main{margin-top:28px}
+#decisions table{width:100%;border-collapse:collapse;table-layout:fixed;line-height:1.42;font-size:21px}
+#decisions th,#decisions td{padding:16px 20px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#decisions thead th{padding:12px 20px;font-weight:660;font-size:18px;color:var(--soft);border-top:1px solid var(--line)}
+#decisions tbody th{font-size:22px;font-weight:680}
+#decisions td:nth-child(2){color:var(--soft)}
+#decisions tr>:last-child{background:#f1e7f2}
+#decisions thead th:last-child,#decisions td b{color:var(--brand)}
 </style></head><body>
 <section id="cover" class="dark">
 <header><b>✦　 CLASSIVERSE</b><span>PRODUCT & ENGINEERING   /   P6 – P14</span></header>
@@ -149,9 +157,30 @@ figure{margin:0}.tree{height:320px;position:relative}.tree svg{position:absolute
 
 <section id="decisions">
 <header><b>✦　 CLASSIVERSE</b><span>13   /   기술 선택</span></header>
-<h2>관계는 그래프로 표현하고, 저장은 SQLite로 시작합니다</h2><p class="lead">현재 자주 묻는 질문은 “이 회차에서 이 인물이 알 수 있는 사건은 무엇인가요?”입니다.</p>
-<main><div class="row"><b>작품 파일과 SQLite</b><p>판본별 파일에 인물과 관계, 사건과 공개 회차를 둡니다. 원고와 검토 판정, 독서 이력은 SQLite에 저장합니다. 설정과 백업이 단순한 대신 쓰기 작업은 한 번에 하나씩 처리합니다.</p></div><div class="row"><b>Neo4j 도입을 미룬 이유</b><p>회차 안의 유한한 분기는 메모리에서 순회할 수 있습니다. 별도 그래프 서버를 병행하면 설치와 백업, 원본과의 동기화 작업이 늘어납니다.</p></div><div class="row"><b>도입을 다시 볼 조건</b><p>여러 권을 가로지르는 전언의 출처, 수차례 바뀐 관계를 반복해서 추적할 때 실제 질의 지연과 운영 부담을 비교합니다. 동시 쓰기 문제는 따로 진단합니다.</p></div><div class="row"><b>검색 방식의 선택</b><p>한영 별칭과 단어 검색은 결과가 나온 이유를 추적하기 쉽습니다. 표현이 달라져 놓치는 근거가 반복되면 벡터 검색을 비교하되 공개 범위 필터는 유지합니다.</p></div></main>
-<footer><span>설계 근거　/　SQLite 공식 안내 When To Use SQLite　/　Neo4j 공식 안내 Graph database concepts</span><span>14　/　20</span></footer>
+<h2>어떤 문장을 남기고, 어디까지 다시 읽을까요?</h2>
+<p class="lead">독자가 읽은 문장을 그대로 남기고, 한 줄을 고쳤을 때 이야기의 흐름이 달라지는지 확인하는 데 중점을 뒀습니다.</p>
+<main>
+<table>
+<colgroup><col style="width:15%"><col style="width:34%"><col style="width:51%"></colgroup>
+<thead><tr><th scope="col">판단할 항목</th><th scope="col">다른 방법의 장점</th><th scope="col">현재 선택과 그 이유</th></tr></thead>
+<tbody>
+<tr><th scope="row">완독 기록</th>
+<td>판 번호와 선택한 장면 ID만 저장하면 책갈피마다 같은 문장을 중복 저장할 필요가 없습니다.</td>
+<td><b>읽은 대사와 고른 선택 문구를 함께 저장합니다.</b> 저장 공간은 더 들지만 기본 원고 파일이 바뀌어도 당시 독자가 본 문장을 대화에 인용할 수 있습니다.</td></tr>
+<tr><th scope="row">자동 수정 후<br>맥락 검토</th>
+<td>수정한 대사와 앞뒤 장면만 검토하면 모델 호출을 줄일 수 있습니다.</td>
+<td><b>해당 회차의 모든 경로를 다시 읽습니다.</b> 한 갈래에서 바꾼 말이 뒤의 공통 사건과 어긋날 수 있습니다. 기본 원고의 네 경로를 재검토하려면 모델을 네 번 더 호출합니다.</td></tr>
+<tr><th scope="row">관계와 이력</th>
+<td>Neo4j에서는 여러 인물에 걸쳐 이야기가 누구에게 전해졌는지 관계를 따라 추적하기 쉽습니다.</td>
+<td><b>작품 파일과 SQLite를 사용합니다.</b> 한 회차의 경로는 메모리에서 순회할 수 있어 별도 서버를 운영할 필요가 없습니다. 동시 쓰기에는 제약이 있습니다.</td></tr>
+<tr><th scope="row">원작 검색</th>
+<td>벡터 검색은 원문과 질문의 표현이 달라도 의미가 가까운 대목을 찾는 데 유리합니다.</td>
+<td><b>단어와 한영 별칭으로 검색합니다.</b> 편집자가 어떤 단어로 원문을 찾았는지 확인하기 쉽습니다. 별칭에 없는 표현은 놓칠 수 있습니다.</td></tr>
+</tbody>
+</table>
+<p style="margin:22px 0 0 20px;font-size:19px;color:var(--soft)"><strong>다시 검토할 조건　</strong>여러 권에 걸쳐 전언을 자주 추적하게 되면 Neo4j를, 표현 차이로 원작 근거를 반복해서 놓치면 벡터 검색을 검토합니다.</p>
+</main>
+<footer><span>production/reader.py　/　production/workflow.py　/　production/ingest.py　/　README.md의 저장과 검색의 선택</span><span>14　/　20</span></footer>
 </section>
 
 <section id="quality" class="dark">
