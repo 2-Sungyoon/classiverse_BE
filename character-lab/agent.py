@@ -5,7 +5,7 @@ import json
 import re
 
 from book import BEATS, CAST
-from branches import options
+from branches import Edge, options
 from dialogue import OFF, FALLBACK, BOUNDARY, REFUSE, generate, intent, MODEL
 from editor import guard, korean, scripted, compact, STYLE, ADVICE
 from scene_context import viewpoint
@@ -41,7 +41,7 @@ class Turn:
         return [dict(장면=n+1, 독자=q, 응답=a) for n, _, q, a in sorted(entries, key=lambda x:x[:2])]
 
 
-def answer(turn, edits, live=False, provider=None):
+def answer(turn, edits, live=False, provider=None, *, opened=None):
     i, c, q = turn.episode, turn.actor, turn.question
     mode = '가상' if turn.alternate else '원작'
     context = f'{mode} {i+1}화 / {CAST[c].name}'
@@ -70,7 +70,11 @@ def answer(turn, edits, live=False, provider=None):
 
     conversation = turn.conversation()
     prior = conversation[-1]['응답'] if conversation else turn.opening
-    edges = options(i, c, turn.alternate)
+    # Match the same frozen questions and bridges as the buttons, even for rev 0.
+    if opened is not None:
+        edges = [Edge(e['question'], e['reply'], e['bridge'], e['mood'], e['trust']) for e in opened]
+    else:
+        edges = options(i, c, turn.alternate)
     k = next((n for n, edge in enumerate(edges) if compact(edge.question) == compact(q)), None)
     route = '선택지 문장 일치'
     if not turn.alternate and (i, c) == (0, 1):
@@ -90,14 +94,14 @@ def answer(turn, edits, live=False, provider=None):
             flags.add('직전 반복')
         return sorted(flags)
 
-    if k is not None:
+    if k is not None and k < len(edges):
         key = f'{i}-{c}-{k}'
         revised = not turn.alternate and key in edits
         line = edits[key] if revised else edges[k].reply
         flags = issues(line, edges[k].bridge)
         if not flags:
             return finish(line, '승인한 대사' if revised else '장면별 편집 대사', route)
-        if revised and not issues(edges[k].reply, edges[k].bridge):
+        if revised and opened is None and not issues(edges[k].reply, edges[k].bridge):
             return finish(edges[k].reply, '기본 대사', route, flags=flags)
         return finish('', '다른 표현으로 물어봐 주세요.', route, flags=flags)
 

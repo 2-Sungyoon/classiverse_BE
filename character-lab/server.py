@@ -126,7 +126,7 @@ def reader_action(db,data,scope,reader,alt,c):
         result,_ = execute(data['requestId'],12,complete)
         return result
 
-    result = answer(turn,pinned,data.get('live') is True,provider=provider)
+    result = answer(turn,pinned,data.get('live') is True,provider=provider,opened=snapshot['edges'])
     with db:
         db.execute('BEGIN IMMEDIATE')
         cached = repo.duplicate(db,scope,data)
