@@ -9,6 +9,7 @@ import com.classiverse.backend.domain.reading.dto.ReadingCompleteDto;
 import com.classiverse.backend.domain.reading.entity.ReadingProgress;
 import com.classiverse.backend.domain.reading.repository.ReadingProgressRepository;
 import com.classiverse.backend.domain.story.entity.Story;
+import com.classiverse.backend.domain.story.service.StoryAccessPolicy;
 import com.classiverse.backend.domain.story.entity.StoryIntro;
 import com.classiverse.backend.domain.story.repository.StoryIntroRepository;
 import com.classiverse.backend.domain.story.repository.StoryRepository;
@@ -41,6 +42,7 @@ public class ReadingService {
     private final UserRepository userRepository;
     private final StoryIntroRepository storyIntroRepository;
     private final UserStoryUnlockRepository userStoryUnlockRepository;
+    private final StoryAccessPolicy access;
 
     // [추가] 다음 성운(카테고리) 해금을 위한 저장소
     private final CategoryRepository categoryRepository;
@@ -53,8 +55,12 @@ public class ReadingService {
                 .orElseThrow(() -> new IllegalArgumentException("유저 없음"));
         Story story = storyRepository.findById(storyId)
                 .orElseThrow(() -> new IllegalArgumentException("스토리 없음"));
+        access.requireOpen(story, userId);
         StoryCharacter character = characterRepository.findById(charId)
+                .filter(actor -> actor.getBook().getBookId().equals(story.getBook().getBookId()))
                 .orElseThrow(() -> new IllegalArgumentException("캐릭터 없음"));
+        StoryIntro storyIntro = storyIntroRepository.findByStory_StoryIdAndCharacter_CharId(storyId, charId)
+                .orElseThrow(() -> new IllegalArgumentException("스토리 소개(Intro) 데이터가 없습니다."));
 
         // 2. 독서 기록 저장 (기존 로직 유지)
         if (!readingProgressRepository.existsByUser_UserIdAndStory_StoryIdAndCharacter_CharId(userId, storyId, charId)) {
@@ -77,14 +83,10 @@ public class ReadingService {
             unlockNextCategory(user, story.getBook().getCategory());
         }
 
-        // 4. StoryIntro 조회하여 Final Text 가져오기
-        StoryIntro storyIntro = storyIntroRepository.findByStory_StoryIdAndCharacter_CharId(storyId, charId)
-                .orElseThrow(() -> new IllegalArgumentException("스토리 소개(Intro) 데이터가 없습니다."));
-
-        // 5. 스토리 해금 로직 실행 (기존 로직 유지)
+        // 4. 다음 회차 해금 여부 판단
         checkAndUnlockNextStory(story, user);
 
-        // 6. 결과 반환
+        // 5. 결과 반환
         return new ReadingCompleteDto(
                 story.getTitle(),
                 character.getName(),
@@ -137,9 +139,9 @@ public class ReadingService {
     private void unlockStoryByEpisodeNum(Long bookId, int episodeNum, User user) {
         storyRepository.findByBook_BookIdAndEpisodeNum(bookId, episodeNum).ifPresent(targetStory -> {
             UserStoryUnlockId id = new UserStoryUnlockId(user.getUserId(), targetStory.getStoryId());
-            if (!userStoryUnlockRepository.existsById(id)) {
-                userStoryUnlockRepository.save(new UserStoryUnlock(user, targetStory, YnType.Y));
-            }
+            userStoryUnlockRepository.findById(id).ifPresentOrElse(
+                    UserStoryUnlock::unlock,
+                    () -> userStoryUnlockRepository.save(new UserStoryUnlock(user, targetStory, YnType.Y)));
         });
     }
 }
