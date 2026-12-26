@@ -13,7 +13,8 @@ async function render() {
       Math.floor(p.querySelector('footer').getBoundingClientRect().top-
         p.querySelector('footer').previousElementSibling.getBoundingClientRect().bottom)))
     console.log('Clearance before each footer',gaps)
-    for (const name of ['overview','architecture','persona','branching','studio','case','memory']) {
+    for (const name of ['overview','architecture','persona','branching','studio','case','memory',
+                         'quality','evidence','lineage','reviews','korean','calendar','operations']) {
       await page.locator('#'+name).screenshot({path:join(__dirname,name+'.png')})
     }
     await page.pdf({path:join(__dirname,'CLASSIVERSE.pdf'),printBackground:true,preferCSSPageSize:true,tagged:true,outline:true})

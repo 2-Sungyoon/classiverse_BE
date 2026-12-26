@@ -2,6 +2,16 @@
 
 기능은 공식 안내를 기준으로 비교했다. 비용은 이 로컬 도구에 적용하는 상대적 개발 부담이다. 직접 비교 실험이나 타사 내부 구현 추정치가 아니다.
 
+## 품질 관리 자료
+
+2026년 12월 26일 확인. 외부 자료에서 참고한 방법과 이 저장소에서 정한 규칙을 구분한다. 점수와 역할, 검토량과 보존 기간은 이 로컬 모듈의 설정이다.
+
+- [AI Hub 데이터 품질관리 가이드 v4.0 발간 안내](https://www.aihub.or.kr/aihubnews/qlityguidance/view.do?currMenu=131&nttSn=10523&pageIndex=1&searchCondition=&searchKeyword=&topMenu=103)와 [Hugging Face 데이터 카드](https://huggingface.co/docs/hub/datasets-cards). 원자료, 용도와 한계를 분리해 기록했다.
+- [ACL 중복 데이터 연구](https://aclanthology.org/2022.acl-long.577/). 같은 질문의 변형을 묶고, 다른 질문에 붙은 동일 응답은 원인을 추적할 수 있도록 남겼다.
+- [검토자 간 불일치 조정](https://aclanthology.org/2021.humeval-1.15/). 독립 원판정에 이어 별도 조정자와 결정 사유를 기록한다.
+- [τ-bench](https://arxiv.org/abs/2406.12045)와 [Anthropic 에이전트 평가 안내](https://www.anthropic.com/research/demystifying-evals-for-ai-agents). 가상 도구의 처리 단계와 실제 저장 상태, 응답을 분리했다. 외부 벤치마크는 실행하지 않았다.
+- [GOV.UK 관찰 조사](https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing)와 [OpenTelemetry 민감정보 관리](https://opentelemetry.io/docs/security/handling-sensitive-data/). 참여자의 행동과 해석을 구별하고 운영 기록에서 대화 원문을 제외했다.
+
 ## 원작과 권리
 
 [제인 오스틴 원문](https://www.gutenberg.org/files/1342/1342-h/1342-h.htm) HTML SHA256 89d7fe7e4a048b7d3549aa95eb84275d9f55fd4ccc4bb847c443c35eec45fcf8. [작품 정보](https://www.gutenberg.org/ebooks/1342)상 미국 퍼블릭 도메인, 1817년 사망한 작가의 원작은 [한국 저작권법 제39조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1029475235)의 일반 기간도 지났다. 원문 사건에서 한국어로 새로 썼다. 현대 번역문, 판본 삽화, 팀 영상과 캐릭터, 타사 코드나 원문 파일을 배포하지 않는다. 단편 인용은 기존 재현 증거다. 팀과 Firstory 공개 저장소에서 별도 재배포 라이선스를 확인하지 못했다.
