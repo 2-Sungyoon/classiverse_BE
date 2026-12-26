@@ -7,7 +7,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .common import compact, operator, text
-from .records import EVIDENCE, SOURCES
+from .records import SOURCES, source
 
 FIELDS = ('speaker', 'focus', 'context', 'question', 'meaning', 'response', 'avoid', 'source')
 LIMITS = (32, 48, 300, 240, 240, 240, 240, 200)
@@ -38,6 +38,10 @@ def bootstrap(db):
     db.execute("""CREATE TABLE IF NOT EXISTS ko_batches (
         digest TEXT PRIMARY KEY, manifest TEXT NOT NULL, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
     for item in json.loads(Path(__file__).with_name('korean_cases.json').read_text(encoding='utf-8')):
+        previous = db.execute('SELECT fingerprint FROM ko_versions WHERE uid=? AND rev=1',
+                              (item['id'],)).fetchone()
+        if previous and previous[0] != digest(item):
+            raise ValueError('공개된 작성 예시가 바뀌었습니다. 기존 ID를 보존하고 새 판으로 추가하세요.')
         db.execute('INSERT OR IGNORE INTO ko_pairs(family,purpose) VALUES (?,?)', (item['group'],'개발'))
         db.execute("""INSERT OR IGNORE INTO ko_versions(uid,rev,family,doc,writer,note,fingerprint)
                       VALUES (?,1,?,?,'seed','작성 예시 최초 등록',?)""",
@@ -65,15 +69,10 @@ def group_keys(item):
 def public_keys():
     # Historical prompts and answers are already exposed, independent of reviewer decisions.
     keys = set()
-    for filename, *_, expected in SOURCES:
-        path = EVIDENCE/filename
-        try:
-            data = path.read_bytes()
-        except OSError as exc:
-            raise ValueError('개발 자료가 없습니다. 원자료를 복원한 뒤 다시 시도하세요.') from exc
-        if sha256(data).hexdigest() != expected:
-            raise ValueError('개발용 파일이 변경되어 중복 대조가 불가능합니다. 원기록을 확인하세요.')
-        records = json.loads(data)['rows']
+    for filename, _, _, count, _, expected in SOURCES:
+        info, records = source(filename, expected, count)
+        if info['status'] != '확인':
+            raise ValueError('개발용 자료와 중복을 대조할 수 없습니다. 원기록을 확인하세요.')
         for r in records:
             for key in ('q','raw'):
                 if r.get(key):
