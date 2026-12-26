@@ -40,11 +40,24 @@ class ReaderHttpTests(unittest.TestCase):
                 response = conn.getresponse()
                 self.assertEqual(response.status, expected)
                 self.assertEqual(response.getheader('Cache-Control'), 'no-store')
+                self.assertEqual(response.getheader('X-Content-Type-Options'), 'nosniff')
+                self.assertEqual(response.getheader('Referrer-Policy'), 'no-referrer')
                 return json.loads(response.read())
             finally:
                 conn.close()
 
         intro = post('persona', 'history')
+        # The total upload limit is checked against the header before reading the body.
+        conn = HTTPConnection(server.HOST, port, timeout=5)
+        try:
+            conn.request('POST', '/api', headers={'Content-Type': 'application/json',
+                         'Origin': origin, 'Content-Length': str(8 * 1024 * 1024 + 1)})
+            self.assertEqual(conn.getresponse().status, 413)
+        finally:
+            conn.close()
+        error = post('persona', 'ask', expected=413, q='시연용' * 65536)
+        self.assertNotIn('시연용', error['error'])
+        self.assertEqual(post('persona', 'history'), intro)
         post('persona', 'route', expected=400, **bookmark(intro))
         state = post('story', 'read')
         lines = [state['text']]

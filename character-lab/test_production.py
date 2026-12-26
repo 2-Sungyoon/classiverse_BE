@@ -54,6 +54,55 @@ class ProductionTests(unittest.TestCase):
         self.graph = catalog.base_graph(book, chapter['id'], actor)
         self.routes = inspect_graph(self.graph, catalog.facts(book, chapter['id'], actor))['paths']
 
+    def walk(self, actor, branch):
+        book = catalog.lookup('pride-and-prejudice')
+        for chapter in book['chapters']:
+            name = chapter['id']
+            replay = Replay(self.reader.db, book, name, actor)
+            graph = catalog.base_graph(book, name, actor)
+            paths = inspect_graph(graph, catalog.facts(book, name, actor))['paths']
+            history, path, _ = replay.follow(graph, paths[branch if name == 'walk' else 0])
+        return replay, history, path
+
+    def test_only_chosen_proposal_is_disclosed(self):
+        question = '첫 청혼도 그랬나요?'
+        replay, history, path = self.walk('darcy', 0)
+        self.assertIn(question, path['choices'])
+        self.assertFalse(any('청혼' in line for line in path['lines']))
+        raw = dump(dict(kind='선택', quote=question, answer='첫 청혼 때의 제 태도가 떠오르네요.'))
+        with patch('production.chat.generate', return_value=raw) as model:
+            result = replay.call('persona', 'ask', q=question, **bookmark(history))
+            model.assert_called_once()
+        self.assertEqual(result['turns'][-1]['evidence']['text'], question)
+        # The route changed, even though the character and manuscript revision did not.
+        replay, history, path = self.walk('darcy', 1)
+        self.assertNotIn(question, path['choices'])
+        with patch('production.chat.generate') as model:
+            blocked = replay.call('persona', 'ask', q=question, **bookmark(history))
+            model.assert_not_called()
+        self.assertEqual(blocked['turns'][-1]['source'], '읽은 범위 안내')
+
+    def test_past_engagement_needs_evidence_and_future_stays_closed(self):
+        replay, history, path = self.walk('jane', 0)
+        quote = next(line for line in path['lines'] if '제가 빙리 씨와 약혼한' in line)
+        raw = dump(dict(kind='대사', quote=quote, answer='약혼 소식에 동생이 정말 기뻐했어요.'))
+        with patch('production.chat.generate', return_value=raw):
+            result = replay.call('persona', 'ask', q='약혼했을 때 어땠나요?', **bookmark(history))
+        self.assertEqual(result['turns'][-1]['evidence']['text'], quote)
+        for kind, text, answer in [('인물', '', '그때 약혼했어요.'),
+                                   ('선택', path['choices'][0], '약혼한 게 맞아요.'),
+                                   ('대사', quote, '나중에 약혼할 거예요.')]:
+            invalid = replay.ask(result, kind, text, answer)
+            self.assertTrue(invalid['notice'])
+            self.assertEqual(invalid['turns'], result['turns'])
+        with patch('production.chat.generate') as model:
+            for question in ('다음 화의 약혼 이야기는?', '앞으로 약혼할까요?', '어떻게 끝나나요?'):
+                result = replay.call('persona', 'ask', q=question, **bookmark(result))
+                self.assertEqual(result['turns'][-1]['source'], '읽은 범위 안내')
+            intro = self.call('persona', 'history')
+            self.call('persona', 'ask', q='약혼은 어땠나요?', **bookmark(intro))
+            model.assert_not_called()
+
     def test_navigation_does_not_copy_library_or_share_editor_mutations(self):
         with patch('production.catalog.list_books', side_effect=AssertionError('전체 서재 복사')):
             self.reader.follow(self.graph, self.routes[0])
