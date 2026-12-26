@@ -7,6 +7,8 @@ from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import repository as repo
+from quality import api as quality_api
+from quality.operations import mark, observe
 from agent import Turn, answer
 from book import BEATS, CAST, CONTEXT, END, QUESTIONS
 from branches import options, export, graph, validate
@@ -20,6 +22,9 @@ HOST = '127.0.0.1'
 PORT = int(os.getenv('CLASSIVERSE_PORT', '8765'))
 DB = ROOT/('private/test.sqlite' if os.getenv('LAB_TEST') else 'private/reader.sqlite')
 FILES = {'/':'index.html','/studio.js':'studio.js','/main.js':'main.js','/style.css':'style.css'}
+QUALITY_DB = DB.with_name('quality-test.sqlite' if os.getenv('LAB_TEST') else 'quality.sqlite')
+FILES.update({'/quality':'quality.html', **{'/'+f:f for f in (
+    'quality.css','quality.js','quality_ui.js','korean_view.js','calendar_view.js','reviews_view.js')}})
 TITLES = ['메리턴의 불빛','두 남자의 인사','런던에서 온 편지','닫힌 문','봄을 지난 산책']
 ART = [dict(id=i,actor=i,key=k,work=WORK,first=0,moods=['중립','미소','긴장'])
        for i,k in enumerate(ACTORS)]
@@ -100,6 +105,7 @@ def reader_action(db,data,scope,reader,alt,c):
         db.execute('BEGIN IMMEDIATE')
         cached = repo.duplicate(db,scope,data)
         if cached is not None:
+            mark(outcome='기존 결과 반환')
             return cached
         repo.expect_version(db,scope,data.get('version'))
         if op == 'reset':
@@ -110,8 +116,10 @@ def reader_action(db,data,scope,reader,alt,c):
         require(i == len(history) and data['path'] == [[r['c'],r['k']] for r in history])
         snapshot = opened.get(str(c))
         require(snapshot and snapshot['episode']==i)
+        mark(pack=snapshot['pack'],phase='장면 선택' if op == 'pick' else '대화 분류')
         if op == 'pick':
             pick(db,scope,i,c,k,alt,snapshot,history)
+            mark(outcome='장면 진행')
             return repo.receipt(db,scope,data,read_state(db,scope,c,alt,landed=True))
         q = data['q'].strip()
         require(0 < len(q) <= 240 and '<|' not in q and '|>' not in q)
@@ -131,8 +139,11 @@ def reader_action(db,data,scope,reader,alt,c):
         db.execute('BEGIN IMMEDIATE')
         cached = repo.duplicate(db,scope,data)
         if cached is not None:
+            mark(outcome='기존 결과 반환')
             return cached
         repo.expect_version(db,scope,version)
+        mark(outcome=result['source'] if result['text'] and not result['source'].endswith(' 초안')
+             else '생성 대사' if result['text'] else '응답 보류')
         if result['text']:
             remember = (result['source'] not in ('기억 회상','경계 규칙','범위 안내','확인 질문')
                         and not result['trace'].get('partial'))
@@ -182,6 +193,7 @@ def editorial(db,data):
         if op in ('edit','draft'):
             cached = repo.duplicate(db,scope,data)
             if cached is not None:
+                mark(outcome='기존 결과 반환')
                 return cached
         repo.check_base(db,key,data)
         brief(i,c,k,emphasis)
@@ -195,6 +207,7 @@ def editorial(db,data):
         if op == 'edit':
             validate(graph(c))
             result = repo.decide(db,key,scene_id(i,c,k),data,body,report)
+            mark(phase='저장 결과 대조',outcome=result['status'])
             return repo.receipt(db,scope,data,result)
 
     # Never keep a SQLite transaction open during inference.
@@ -208,9 +221,11 @@ def editorial(db,data):
         db.execute('BEGIN IMMEDIATE')
         cached = repo.duplicate(db,scope,data)
         if cached is not None:
+            mark(outcome='기존 결과 반환')
             return cached
         repo.check_base(db,key,data)
         out['runId'] = repo.save_run(db,key,body,data['baseRev'],out)
+        mark(outcome='후보 전달' if out['status']=='ready' else '원고 보류')
         return repo.receipt(db,scope,data,out)
 
 
@@ -265,12 +280,17 @@ class Handler(BaseHTTPRequestHandler):
             require(0<n<16384)
             data=json.loads(self.rfile.read(n))
             require(isinstance(data,dict))
+            if data.get('op') == 'quality':
+                return self.send(200,quality_api.process(QUALITY_DB,data))
             db=connect()
             try:
-                reply=process(db,data)
+                with observe(QUALITY_DB,data.get('op'),PACK):
+                    reply=process(db,data)
                 self.send(200,reply)
             finally:
                 db.close()
+        except quality_api.InvalidRequest as exc:
+            self.send(400,dict(error=str(exc)))
         except (repo.Conflict, InFlight) as exc:
             self.send(409,dict(error=str(exc),conflict=True))
         except sqlite3.Error:

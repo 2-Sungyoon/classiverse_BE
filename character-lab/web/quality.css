@@ -1,0 +1,44 @@
+.quality{--mint:#a5e2cc}
+.quality header a{text-decoration:none;padding:7px 10px;font-size:14px}
+.quality nav a{color:var(--soft);border-bottom:2px solid transparent}
+.quality nav a[aria-current]{color:var(--gold);border-color:var(--gold)}
+.quality main{max-width:1330px}
+.quality .q-title{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:24px}
+.quality .q-quote{font:22px/1.7 "AppleMyungjo",serif;color:var(--mint);padding:16px 0}
+.quality .q-badge{color:var(--mint)}
+.quality label{display:block;margin-bottom:10px;color:var(--soft)}
+.quality label>input:not([type=checkbox]):not([type=radio]),.quality label>select{display:block;margin-top:6px}
+.quality input:not([type=checkbox]):not([type=radio]),.quality select,.quality textarea{background:#0a102562;color:#fff7e6;cursor:text;max-width:100%;min-width:0}
+.quality select{cursor:pointer}
+.quality option{background:#1b213b}
+.quality button{max-width:100%;white-space:normal}
+.quality section,.quality article,.quality label,.quality .row>*,.quality .line>*{min-width:0;max-width:100%}
+.quality form input[type=text]{width:100%}
+.quality textarea{width:100%;display:block;resize:vertical;margin:5px 0 12px}
+.quality input[type=checkbox]{accent-color:var(--mint)}
+.quality .q-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:18px 0}
+.quality .panel{border:1px solid var(--line);background:#141b31ac;padding:20px 24px;border-radius:14px;margin:12px 0}
+.quality .q-pair .panel{margin:0}
+.quality .q-pair .panel:nth-child(even){border-top:2px solid var(--mint)}
+.quality .q-pair .panel:first-child{border-top:2px solid var(--gold)}
+.quality details{margin:14px 0}
+.quality .warn,.quality output:not(:empty),.quality [role=alert]{color:#ffd198}
+.quality output:not(:empty){display:block;margin:10px 0}
+.quality .q-scroll{overflow-x:auto}
+.quality table{width:100%;text-align:left;border-collapse:collapse}
+.quality th,.quality td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.quality .q-scroll td,.quality .q-scroll th{white-space:nowrap}
+.quality th{color:var(--mint);font-weight:500}
+.quality footer{border-top:1px solid var(--line);padding:18px 0;margin:42px 0}
+.quality .q-stat{font:38px Georgia,serif;color:var(--mint)}
+.quality .q-steps{padding-left:22px}
+.quality .q-steps li{margin:7px 0}
+@media(max-width:800px){
+ .quality .q-pair{grid-template-columns:minmax(0,1fr);gap:14px}
+ .quality .panel{padding:15px}
+ .quality nav{justify-content:flex-start}
+ .quality header a{font-size:13px;padding:5px}
+ .quality .row label{min-width:0}
+ .quality button{padding:8px 10px}
+ .quality .q-title{margin:0 0 13px}
+}

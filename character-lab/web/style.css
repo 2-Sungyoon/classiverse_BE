@@ -1,3 +1,5 @@
+header .quality-link{font-size:14px;text-decoration:none;padding:7px 12px;border:1px solid var(--line);border-radius:10px}
+header .quality-link:hover,header .quality-link:focus-visible{background:#ffcc9312;border-color:var(--gold)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0c1021;color:#f6efdf;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;--gold:#efcb95;--line:#f4daba35;--soft:#c5c7dd}
 #sky{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 28% 48%,#774d7085,transparent 37%),radial-gradient(ellipse at 10% 18%,#314072,transparent 55%),linear-gradient(126deg,#161931,#0d1123 78%);overflow:hidden}
 #sky i{position:absolute;width:2px;height:2px;border-radius:50%;background:white;box-shadow:0 0 8px white}

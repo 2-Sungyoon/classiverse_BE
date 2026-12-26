@@ -256,4 +256,12 @@ def decide(db,key,stable_id,data,body,report):
                        (key,body,note,data['status'])).lastrowid
     db.execute('INSERT INTO decisions VALUES (?,?,?,?,?,?,?,?)',
                (saved,row['id'],row['base'],PACK,row['emphasis'],row['run_id'],row['report'],stable_id))
-    return dict(saved=True,revision=saved)
+    # Read back the persisted outcome before confirming approval or hold to the editor.
+    current = head(db,key)
+    expected = saved if data['status'] == '승인' else row['base']
+    recorded = db.execute("""SELECT e.body,e.status,d.prior FROM edits e
+                          JOIN decisions d ON e.id=d.edit_id WHERE e.id=? AND e.scene=?""",
+                          (saved,key)).fetchone()
+    if current != expected or not recorded or tuple(recorded) != (body,data['status'],row['base']):
+        raise Conflict('저장한 원고와 요청이 달라 이번 변경을 취소합니다.')
+    return dict(saved=True,revision=saved,prior=row['base'],current=current,status=data['status'])

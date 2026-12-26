@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from threading import BoundedSemaphore, Event, Lock
 from time import monotonic
 
+from quality.operations import mark
+
 POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix='ollama')
 ROOM = BoundedSemaphore(3)
 ACTIVE = {}
@@ -26,6 +28,9 @@ class Job:
     cancelled: Event = field(default_factory=Event)
     digest: str = ''
     calls: int = 0
+    started: float | None = None
+    finished: float | None = None
+    phase: str = '대기'
 
     def remaining(self):
         if self.cancelled.is_set():
@@ -45,7 +50,9 @@ def cancel(key):
 
 
 def execute(key, seconds, fn):
-    job = Job(monotonic()+seconds)
+    enqueued = monotonic()
+    job = Job(enqueued+seconds)
+    mark(phase='요청 접수')
     with MUTEX:
         if key in ACTIVE:
             raise InFlight('같은 요청이 진행 중입니다.')
@@ -56,11 +63,13 @@ def execute(key, seconds, fn):
     def work():
         token = CURRENT.set(job)
         try:
+            job.started = monotonic()
             job.remaining()
             result = fn()
             job.remaining()
             return result
         finally:
+            job.finished = monotonic()
             CURRENT.reset(token)
 
     def finished(_):
@@ -79,8 +88,13 @@ def execute(key, seconds, fn):
             wait((future,), timeout=min(.2, job.remaining()))
         job.remaining()
         return future.result(), job
-    except Unavailable:
+    except Unavailable as exc:
         # Only a queued job can be removed. Running work owns its slot until exit.
         job.cancelled.set()
         future.cancel()
+        job.phase = str(exc)
         raise
+    finally:
+        end = job.finished or monotonic()
+        mark(queue=round(1000*((job.started or end)-enqueued)), calls=job.calls,
+             generation=round(1000*(end-job.started)) if job.started else None, phase=job.phase)

@@ -65,6 +65,8 @@ def generate(prompt,q,seed=17,*,conversation=(),schema=None,tokens=None):
     options = dict(OPTIONS, num_predict=tokens or OPTIONS['num_predict'])
     conn=http.client.HTTPConnection('127.0.0.1',11434,timeout=min(55, job.remaining()) if job else 55)
     try:
+        if job:
+            job.phase = '모델 확인'
         tags=json.loads(_call(conn,'GET','/api/tags',None))
         if not any(m['name']==MODEL and m.get('size',0)>100000000 and not m.get('remote_host')
                    and 'cloud' not in MODEL for m in tags['models']):
@@ -75,6 +77,7 @@ def generate(prompt,q,seed=17,*,conversation=(),schema=None,tokens=None):
             if not digest or (job.digest and job.digest != digest):
                 raise ValueError('로컬 모델 버전 변경')
             job.digest = digest
+            job.phase = '모델 요청'
             job.calls += 1
             conn.timeout = min(55, job.remaining())
             if conn.sock:
@@ -109,12 +112,18 @@ def generate(prompt,q,seed=17,*,conversation=(),schema=None,tokens=None):
                       messages=[dict(role='system',content=prompt),dict(role='user',content=user)])
             out=json.loads(_call(conn,'POST','/api/chat',json.dumps(data).encode()))
             answer=out['message']['content']
+        if job:
+            job.phase = '출력 형식'
         if job and out.get('done') is not True:
             raise ValueError('생성 중단')
         if '<think' in answer or '</think>' in answer or answer.startswith(('Okay,','We need','The user')):
             raise ValueError('모델 출력 형식')
         if out.get('done_reason')=='length':
+            if job:
+                job.phase = '출력 잘림'
             raise ValueError('출력 잘림')
+        if job:
+            job.phase = '본문 수신' if answer.strip() else '빈 출력'
         return (start+answer.strip()).strip() if answer.strip() else ''
     finally:
         conn.close()
