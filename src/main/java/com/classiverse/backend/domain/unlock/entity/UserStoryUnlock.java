@@ -36,9 +36,15 @@ public class UserStoryUnlock extends BaseTimeEntity {
     public UserStoryUnlock(User user, Story story, YnType unlocked) {
         this.user = user;
         this.story = story;
-        this.unlocked = unlocked;
         if (unlocked == YnType.Y) {
-            this.unlockedAt = LocalDateTime.now();
+            unlock();
+        }
+    }
+
+    public void unlock() {
+        if (unlocked != YnType.Y) {
+            unlocked = YnType.Y;
+            unlockedAt = LocalDateTime.now();
         }
     }
 }

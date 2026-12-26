@@ -64,7 +64,7 @@ def scope_for(book, chapter, actor):
 
 
 def identify(data):
-    book = select(catalog.list_books(), data['work'])
+    book = catalog.lookup(data['work'], editable=data['op'] == 'production')
     if data.get('edition', book['edition']) != book['edition']:
         raise Conflict('작품 판본이 변경되었습니다. 다시 열어 주세요.')
     chapter = select(book['chapters'], data['chapter'])

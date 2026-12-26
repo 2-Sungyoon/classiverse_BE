@@ -57,9 +57,10 @@ public class StoryController {
     public ResponseEntity<StoryContentResponseDto> getStoryContent(
             @PathVariable Long storyId,
             @PathVariable Long characterId,
-            @PathVariable Long contentId) {
+            @PathVariable Long contentId,
+            @AuthenticationPrincipal CustomUserPrincipal principal) {
 
-        StoryContentResponseDto response = storyService.getStoryContent(storyId, characterId, contentId);
+        StoryContentResponseDto response = storyService.getStoryContent(storyId, characterId, contentId, principal.getUserId());
         return ResponseEntity.ok(response);
     }
 }

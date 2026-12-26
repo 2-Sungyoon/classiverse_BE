@@ -1,5 +1,7 @@
 package com.classiverse.backend.domain.user.service;
 
+import com.classiverse.backend.domain.user.exception.InvalidRefreshTokenException;
+
 import com.classiverse.backend.config.KakaoOAuthProperties;
 import com.classiverse.backend.domain.common.YnType;
 import com.classiverse.backend.domain.user.dto.UserAuthDto;
@@ -12,7 +14,6 @@ import com.classiverse.backend.domain.user.repository.UserRepository;
 import com.classiverse.backend.domain.category.repository.CategoryRepository;
 import com.classiverse.backend.domain.unlock.repository.UserCategoryUnlockRepository;
 import com.classiverse.backend.domain.unlock.entity.UserCategoryUnlock;
-import com.classiverse.backend.domain.category.entity.Category;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -47,15 +48,6 @@ public class AuthService {
     );
 
     private final Random random = new Random();
-
-    // 카카오 로그인 시작 시 authorize URL 생성
-    public String buildKakaoAuthorizeUrl(String state) {
-        return kakaoProps.getAuthorizeUri()
-                + "?response_type=code"
-                + "&client_id=" + kakaoProps.getClientId()
-                + "&redirect_uri=" + kakaoProps.getRedirectUri()
-                + "&state=" + state;
-    }
 
     // 카카오 콜백: code 로 토큰 요청 → 유저 정보 조회 → 우리 서비스 로그인/회원가입 처리
     @Transactional // 트랜잭션 보장
@@ -95,107 +87,25 @@ public class AuthService {
     // 리프레시 토큰으로 액세스 토큰 재발급
     @Transactional
     public UserAuthDto.AuthResponse refreshToken(String refreshToken) {
-        // 1) 형식/서명/만료 검증
-        if (!jwtProvider.isTokenValid(refreshToken)) {
-            throw new IllegalArgumentException("유효하지 않은 리프레시 토큰입니다.");
-        }
-
-        // 2) 토큰 타입 확인
-        String type = jwtProvider.getTokenType(refreshToken);
-        if (!"REFRESH".equals(type)) {
-            throw new IllegalArgumentException("리프레시 토큰이 아닙니다.");
-        }
-
-        // 3) 토큰에서 userId 추출
-        Long userId = jwtProvider.getUserId(refreshToken);
+        Long userId = jwtProvider.requireRefreshUserId(refreshToken);
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalStateException("존재하지 않는 사용자입니다."));
+                .orElseThrow(InvalidRefreshTokenException::new);
 
-        // 4) DB 에 저장된 리프레시 토큰인지 확인
-        UserRefreshToken saved = userRefreshTokenRepository.findByRefreshToken(refreshToken)
-                .orElseThrow(() -> new IllegalArgumentException("저장되지 않은 리프레시 토큰입니다."));
-
-        if (!saved.getUser().getUserId().equals(user.getUserId())) {
-            throw new IllegalArgumentException("리프레시 토큰의 사용자 정보가 일치하지 않습니다.");
+        String next = jwtProvider.generateRefreshToken(user);
+        int changed = userRefreshTokenRepository.rotateIfCurrent(
+                userId, refreshToken, next, jwtProvider.getExpiry(next), LocalDateTime.now());
+        if (changed != 1) {
+            throw new InvalidRefreshTokenException();
         }
 
-        // 5) DB 상 만료 시간도 체크
-        if (saved.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("만료된 리프레시 토큰입니다.");
-        }
-
-        // 6) 새 access / refresh 토큰 발급 (리프레시 토큰 회전)
-        String newAccessToken = jwtProvider.generateAccessToken(user);
-        String newRefreshToken = jwtProvider.generateRefreshToken(user);
-        LocalDateTime newExpiresAt = jwtProvider.getExpiry(newRefreshToken);
-
-        saved.updateToken(newRefreshToken, newExpiresAt);
-        userRefreshTokenRepository.save(saved);
-
-        return new UserAuthDto.AuthResponse(newAccessToken, newRefreshToken, user.getNickname());
+        return new UserAuthDto.AuthResponse(jwtProvider.generateAccessToken(user), next, user.getNickname());
     }
 
-    // 로그아웃
     @Transactional
     public void logout(String refreshToken) {
-        if (refreshToken == null || refreshToken.isBlank()) {
-            throw new IllegalArgumentException("리프레시 토큰이 비어 있습니다.");
-        }
-
-        if (!jwtProvider.isTokenValid(refreshToken)) {
-            throw new IllegalArgumentException("유효하지 않은 리프레시 토큰입니다.");
-        }
-
-        String type = jwtProvider.getTokenType(refreshToken);
-        if (!"REFRESH".equals(type)) {
-            throw new IllegalArgumentException("리프레시 토큰이 아닙니다.");
-        }
-
-        Long userId = jwtProvider.getUserId(refreshToken);
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalStateException("존재하지 않는 사용자입니다."));
-
-        userRefreshTokenRepository.deleteByUser(user);
-    }
-
-    // ★ [추가] 개발용 임시 로그인 (백도어)
-    @Transactional
-    public UserAuthDto.AuthResponse devLogin() {
-        Long devUserId = 123456789L;
-
-        // 1. 테스트 유저 조회 (없으면 생성)
-        User user = userRepository.findByKakaoUserId(devUserId)
-                .orElseGet(() -> {
-                    int randomIndex = random.nextInt(RANDOM_PROFILE_IMAGES.size());
-                    String selectedImage = RANDOM_PROFILE_IMAGES.get(randomIndex);
-
-                    User newUser = new User(
-                            "멋사",
-                            YnType.Y,
-                            YnType.N,
-                            devUserId,
-                            selectedImage
-                    );
-                    User savedUser = userRepository.save(newUser);
-
-                    // [개발용 로그인도 1번 카테고리 해제 필요 시 추가 가능]
-                    // devLogin은 테스트용이므로 필수는 아니지만, 동일 환경을 위해 추가 추천
-                    createDefaultCategoryUnlock(savedUser);
-
-                    return savedUser;
-                });
-
-        String accessToken = jwtProvider.generateAccessToken(user);
-        String refreshToken = jwtProvider.generateRefreshToken(user);
-        LocalDateTime refreshExpiresAt = jwtProvider.getExpiry(refreshToken);
-
-        userRefreshTokenRepository.findByUser(user)
-                .ifPresentOrElse(
-                        entity -> entity.updateToken(refreshToken, refreshExpiresAt),
-                        () -> userRefreshTokenRepository.save(new UserRefreshToken(user, refreshToken, refreshExpiresAt))
-                );
-
-        return new UserAuthDto.AuthResponse(accessToken, refreshToken, user.getNickname());
+        Long userId = jwtProvider.requireRefreshUserId(refreshToken);
+        // 교체된 토큰의 로그아웃 요청은 새 세션을 지우지 않고 기존처럼 204로 끝낸다.
+        userRefreshTokenRepository.deleteIfCurrent(userId, refreshToken);
     }
 
     private KakaoTokenResponse requestKakaoToken(String code) {
@@ -276,7 +186,7 @@ public class AuthService {
             });
         } catch (Exception e) {
             // 카테고리 데이터가 없는 경우 등 예외 처리 (로그만 남김)
-            System.err.println("⚠️ 기본 카테고리 해제 실패: " + e.getMessage());
+            System.err.println("기본 카테고리 해제 실패: " + e.getClass().getSimpleName());
         }
     }
 
