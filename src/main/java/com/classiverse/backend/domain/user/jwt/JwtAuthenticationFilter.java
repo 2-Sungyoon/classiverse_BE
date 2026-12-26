@@ -52,19 +52,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = header.substring(BEARER_PREFIX.length());
 
-        // 토큰 유효성 + ACCESS 타입 여부 확인
-        if (!jwtProvider.isTokenValid(token)) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
-        if (!"ACCESS".equals(jwtProvider.getTokenType(token))) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
-        Long userId = jwtProvider.getUserId(token);
-        User user = userRepository.findById(userId).orElse(null);
+        User user = jwtProvider.accessUserId(token).flatMap(userRepository::findById).orElse(null);
         if (user == null) {
             filterChain.doFilter(request, response);
             return;

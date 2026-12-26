@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -59,38 +60,27 @@ public class JwtProvider {
                 .sign(algorithm);
     }
 
-    // 기존 발급분에는 jti가 없으므로 검증 시 필수로 요구하지 않는다.
-    public Long requireRefreshUserId(String token) {
-        if (token != null && !token.isBlank()) {
-            try {
-                DecodedJWT jwt = verifier.verify(token);
-                if ("REFRESH".equals(jwt.getClaim("type").asString()) && jwt.getExpiresAt() != null) {
-                    return Long.valueOf(jwt.getSubject());
-                }
-            } catch (JWTVerificationException | NumberFormatException ignored) {
-                // 인증 실패 응답에 토큰이나 상세 검증 오류를 포함하지 않는다.
-            }
-        }
-        throw new IllegalArgumentException("유효하지 않은 리프레시 토큰입니다.");
-    }
-
-    public boolean isTokenValid(String token) {
+    // 토큰 한 개는 한 번만 검증한다. 이전 발급분과 호환되도록 jti는 필수로 요구하지 않는다.
+    private Optional<Long> verifiedSubject(String token, String type) {
+        if (token == null || token.isBlank()) return Optional.empty();
         try {
-            verifier.verify(token);
-            return true;
-        } catch (Exception e) {
-            return false;
+            DecodedJWT jwt = verifier.verify(token);
+            if (type.equals(jwt.getClaim("type").asString()) && jwt.getExpiresAt() != null) {
+                return Optional.of(Long.valueOf(jwt.getSubject()));
+            }
+        } catch (JWTVerificationException | NumberFormatException ignored) {
+            // 검증 실패 응답에는 토큰이나 상세 오류를 포함하지 않는다.
         }
+        return Optional.empty();
     }
 
-    public Long getUserId(String token) {
-        DecodedJWT jwt = verifier.verify(token);
-        return Long.valueOf(jwt.getSubject());
+    public Long requireRefreshUserId(String token) {
+        return verifiedSubject(token, "REFRESH")
+                .orElseThrow(() -> new IllegalArgumentException("유효하지 않은 리프레시 토큰입니다."));
     }
 
-    public String getTokenType(String token) {
-        DecodedJWT jwt = verifier.verify(token);
-        return jwt.getClaim("type").asString();
+    public Optional<Long> accessUserId(String token) {
+        return verifiedSubject(token, "ACCESS");
     }
 
     public LocalDateTime getExpiry(String token) {

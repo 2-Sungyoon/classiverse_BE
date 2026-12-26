@@ -65,4 +65,14 @@ class JwtProviderTest {
                     .hasMessage("유효하지 않은 리프레시 토큰입니다.");
         }
     }
+
+    @Test
+    void onlyVerifiedAccessTokensCanLoadTheUser() {
+        assertThat(provider.accessUserId(provider.generateAccessToken(user))).contains(17L);
+        assertThat(provider.accessUserId(provider.generateRefreshToken(user))).isEmpty();
+        assertThat(provider.accessUserId("invalid")).isEmpty();
+        String noExpiry = JWT.create().withSubject("17").withClaim("type", "ACCESS")
+                .sign(Algorithm.HMAC256(secret));
+        assertThat(provider.accessUserId(noExpiry)).isEmpty();
+    }
 }
