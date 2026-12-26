@@ -8,7 +8,9 @@
 
 ## 이번 브랜치에서 달라진 점
 
-개인 포크의 [제작 브랜치 PR #2](https://github.com/2-Sungyoon/classiverse_BE/pull/2)는 선택형 독서와 원고 제작, 인물별 대화를 담고 있습니다. `test/story-continuity`는 그 브랜치의 `272a782`에서 시작했습니다. 이 시점에 `main`의 내용이 모두 포함돼 있습니다. 아래 표는 제작 브랜치에서 더 바뀐 부분입니다.
+개인 포크의 [제작 브랜치 PR #2](https://github.com/2-Sungyoon/classiverse_BE/pull/2)는 선택형 독서와 원고 제작, 인물별 대화를 담고 있습니다. [PR #3](https://github.com/2-Sungyoon/classiverse_BE/pull/3)의 `test/story-continuity`는 그 브랜치에서 분기하고 제작 문서 `9452882`까지 반영했습니다. 첫 화면과 보고서는 제작판을, 아래 설명과 검사는 추가 변경을 다룹니다.
+
+[독서 예시](#독자가-고른-말은-어떻게-기억할까) · [회차 해금](#4화를-열려면-무엇이-필요할까) · [공통 보안 점검](#공통-보안-점검) · [직접 확인](#1-화면에서-읽은-경로-확인하기) · [자동 검사](#2-모델과-운영-계정-없이-검증하기)
 
 | 사용 중 겪는 상황 | 이전 동작 | 이 브랜치 |
 | --- | --- | --- |
@@ -18,6 +20,66 @@
 | 긴 회차의 초반을 물어봄 | 입력이 길면 앞쪽부터 제외 | 질문과 겹치는 글자가 많은 장면을 우선 남기고 결말 장면과 남은 장면 순서를 보존 |
 | 같은 토큰으로 갱신 요청이 겹침 | 현재 토큰을 확인하고 이후에 별도 저장 | 사용자와 토큰, 유효 기간이 모두 맞는 행만 한 번 교체. 이전 토큰의 로그아웃이 새 세션을 지우지 않음 |
 | 회차 소개를 열거나 독서를 마침 | 인물별 첫 장면과 회차별 완독 여부를 각각 조회 | 인물별 첫 장면을 묶어서 조회하고 한 작품의 서로 다른 완독 회차를 한 번에 집계 |
+| 이미 읽은 청혼이나 약혼을 물어봄 | 선택지에만 있는 말이 빠지거나 ‘약혼’이라는 단어만으로 미래 질문으로 분류 | 실제로 누른 선택과 읽은 문장을 함께 확인. 앞으로 일어날 일을 묻는 표현은 계속 보류 |
+| 목록에서 잠긴 4화를 직접 요청함 | 목록, 소개, 본문, 완독에서 해금 판단이 달랐음 | 로그인한 독자에게 해당 회차가 열려 있어야 소개와 본문을 읽고 완독을 기록할 수 있음 |
+
+### 독자가 고른 말은 어떻게 기억할까
+
+《오만과 편견》 5화에서 다아시에게 **“첫 청혼도 그랬나요?”** 라고 물었다고 가정해 봅시다. 다아시의 대사에는 ‘청혼’이 없어도 독자가 직접 누른 말은 대화의 근거가 됩니다. 같은 장면에서 **“이번에는 달랐나요?”** 를 눌렀다면 첫 문장은 근거에 포함되지 않습니다.
+
+```mermaid
+flowchart TD
+    A["책갈피에서 작품, 판본, 회차, 인물 선택"] --> B["마지막 완독 당시의 대사와 선택 읽기"]
+    B --> C{"이미 공개된 이야기인가?"}
+    C -->|"미래 또는 미선택"| D["모델을 부르지 않고 범위 안내"]
+    C -->|"읽은 내용"| E["모델에 허용된 문장만 전달"]
+    E --> F{"인용이 입력에 있고 원래 경로의 한 곳에만 있나?"}
+    F -->|"불명확"| G["질문과 답변을 저장하지 않고 안내"]
+    F -->|"확인"| H["서버가 장면 또는 선택 번호를 계산"]
+    H --> I{"응답을 기다리는 동안 책갈피가 바뀌었나?"}
+    I -->|"아니요"| J["답변 아래에서 원문 확인"]
+    I -->|"예"| K["최신 대화를 다시 열도록 안내"]
+```
+
+이 그림은 **원문을 인용하는 답변**의 흐름입니다. 인사나 대화 회상에는 장면 번호를 붙이지 않습니다. 모델이 위치를 직접 말하게 하면 긴 회차에서 생략된 장면 때문에 번호가 달라질 수 있습니다. [서버](character-lab/production/grounding.py)가 보관한 경로에서 위치를 다시 찾는 방식은 같은 말이 여러 번 나오면 답을 보류하는 대신, 독자가 실제로 읽은 문장을 그대로 확인할 수 있습니다.
+
+### 4화를 열려면 무엇이 필요할까
+
+아래는 **Spring API**의 규칙입니다. 위 그림의 Python 독서 화면과 Spring은 저장소 및 로그인 방식이 다릅니다. 두 구현이 같은 계정이나 읽기 진도를 공유하지 않습니다.
+
+```mermaid
+flowchart LR
+    A["로그인한 독자"] --> B["같은 책의 1~3화"]
+    B --> C{"서로 다른 세 회차 완독?"}
+    C -->|"예"| D["해당 독자에게 4화 열기"]
+    C -->|"아니요"| E["4화 잠금 유지"]
+    D -->|"4화 완독"| F["해당 독자에게 5화 열기"]
+```
+
+1화를 다른 인물로 세 번 읽어도 1개 회차입니다. [StoryAccessPolicy](src/main/java/com/classiverse/backend/domain/story/service/StoryAccessPolicy.java)가 목록의 잠금 표시, 소개, 본문, 완독에 같은 규칙을 적용합니다. 4화부터는 로그인한 사용자와 해당 회차에 연결된 해금 값이 **Y**여야 합니다. 행이 없거나 **N**인 경우 읽기와 완독을 거절합니다. 해금할 때는 기존 N을 Y로 바꾸고, 이미 Y인 경우 처음 열린 시각을 보존합니다.
+
+| 직접 해볼 상황 | 기대 결과 |
+| --- | --- |
+| A와 B 중 B만 4화가 열림 | A에게는 목록에서 잠금 표시. A의 소개, 본문, 완독 요청은 403. B의 본문 요청은 200 |
+| 1~3화 완독 뒤 1화를 다시 읽음 | 기존 4화 해금 시각 유지. 5화는 4화 완독 뒤에 열림 |
+| 잠금 상태에서 완독 요청 | 독서 기록을 추가하기 전에 거절. 403은 로그인했지만 해당 작업을 허용하지 않는다는 뜻 |
+
+[StoryQueryTest](src/test/java/com/classiverse/backend/domain/story/StoryQueryTest.java)는 가상의 책과 두 계정을 만들어 위 조건을 확인합니다. 이 규칙은 회차 접근권을 확인합니다. 독자가 실제로 모든 문장을 화면에서 읽었는지까지 확인하지는 않습니다.
+
+### 공통 보안 점검
+
+| 확인할 질문 | 어디에서 어떻게 확인하나 | 직접 볼 결과 |
+| --- | --- | --- |
+| 누가 요청했나 | [인증 필터](src/main/java/com/classiverse/backend/domain/user/jwt/JwtAuthenticationFilter.java)가 서명과 토큰 종류를 확인한 뒤 계정을 조회 | 로그인용 액세스 토큰과 갱신용 토큰을 바꾸어 쓸 수 없음 |
+| 그 사용자가 이 작업을 해도 되나 | [완독 처리](src/main/java/com/classiverse/backend/domain/reading/service/ReadingService.java)가 회차, 작품, 인물 소개를 확인한 뒤 기록 | 타인의 해금 기록으로 진도가 변경되지 않음 |
+| 어떤 화면이 요청할 수 있나 | [Spring CORS 설정](src/main/java/com/classiverse/backend/config/SecurityConfig.java)은 허용한 웹 주소만 브라우저에 알림. [로컬 서버](character-lab/server.py)는 Host와 Origin 검사 | 허용하지 않은 화면의 사전 요청은 403. 출처 검사는 계정 인증과 별도 |
+| 입력이 너무 크거나 잘못되면 | 카카오 인증 코드 2,048자, 갱신 토큰 4,096자. 로컬 독서와 대화는 192 KiB, 원고 반입은 최대 8 MiB, 질문 200자 | 잘못된 인증 입력은 400. 큰 독서 요청은 413. 응답에 제출 값을 되돌리지 않음 |
+| 무엇이 남나 | [예외 응답](src/main/java/com/classiverse/backend/domain/common/GlobalExceptionHandler.java)에서 임의의 예외 원문 제외. 시작 시 DB 주소 출력 제거. 로컬 요청 주소 로그 생략 | 민감한 응답에 캐시 저장 금지. 로컬 서재에는 독서 기록과 대화가 남음 |
+| 배포에는 무엇이 필요한가 | [Dockerfile](Dockerfile)은 일반 사용자 10001로 실행. 빌드 입력은 실행 JAR로 제한. [Gradle 래퍼](gradle/wrapper/gradle-wrapper.properties)는 배포 ZIP 검증값 고정 | JAR에 실제 비밀 설정이 포함되지 않았는지, 실행 시 외부에서 전달하는지 확인 |
+
+기본 브라우저 출처는 `http://localhost:5173`과 `https://classiverse-fe.vercel.app`입니다. 운영에서는 `CORS_ALLOWED_ORIGINS`에 실제 프론트 주소만 쉼표로 나열하세요. Spring의 인증 입력 제한은 개별 필드 기준이므로 배포 환경의 전체 요청 크기와 HTTPS 설정은 별도 확인이 필요합니다.
+
+로컬 책갈피는 한 기기에서 기록을 분리하는 기능입니다. Python 서버는 Origin이 생략된 도구 요청도 허용하며, 같은 기기에서 책갈피를 바꿀 수 있습니다. 서로 신뢰하지 않는 사용자에게 공개하지 마세요. 전체 8 MiB는 읽기 전, 독서 요청 192 KiB는 JSON에서 기능을 구분한 뒤 검사합니다.
 
 ### 1. 화면에서 읽은 경로 확인하기
 
@@ -53,16 +115,16 @@ node --check web/reader.js
 
 | 무엇을 확인했나 | 이번 로컬 결과 |
 | --- | --- |
-| [Python 회귀 검사](character-lab/test_production.py)와 [로컬 HTTP 요청](character-lab/test_reader_http.py) | 전체 50개 통과. 새 판 승인 중의 독서, 대화 삭제와 응답의 경합, 낡은 책갈피, 다른 출처의 요청 포함 |
+| [Python 회귀 검사](character-lab/test_production.py)와 [로컬 HTTP 요청](character-lab/test_reader_http.py) | 전체 52개 통과. 다아시의 선택지와 제인의 약혼 대사, 미래 질문 보류, 새 판 승인, 대화 삭제 경합, 낡은 책갈피, 다른 출처와 크기 제한 포함 |
 | [기본 원고 전 경로 재생](character-lab/production/evaluate.py) | 26편, 364개 장면, 104개 경로. 각 경로에서 마지막 장면과 첫 선택의 위치가 맞았고, 고르지 않은 선택 인용은 104건 모두 보류 |
-| [Spring 세션](src/test/java/com/classiverse/backend/domain/user/service/RefreshSessionTest.java)과 [스토리 조회](src/test/java/com/classiverse/backend/domain/story/StoryQueryTest.java) | 전체 12개 통과. 같은 토큰으로 동시에 8회 갱신 시 한 번만 성공. 이전 토큰으로 로그아웃해도 새 토큰으로 다시 갱신 가능 |
+| [Spring 세션](src/test/java/com/classiverse/backend/domain/user/service/RefreshSessionTest.java)과 [스토리 조회](src/test/java/com/classiverse/backend/domain/story/StoryQueryTest.java) | 전체 17개 통과. 같은 토큰으로 동시에 8회 갱신 시 한 번만 성공. 해금 상태별 요청과 거절 후 진도, 허용 출처와 인증 입력 검사 포함 |
 
 경로 검사는 임시 SQLite 파일과 정해진 모델 응답으로 실제 독서 처리와 인용 판정을 실행합니다. 104건은 모델의 정답률이나 실제 이용자 수를 뜻하지 않습니다. 실행 중인 개인 서재는 변경하지 않습니다.
 
 ### 3. 백엔드에서 줄인 반복 작업
 
 - [작품 선택](character-lab/production/catalog.py)은 독서 중 캐시된 한 작품을 참조합니다. 104개 경로를 같은 순서로 재생할 때 전체 서재를 복사하는 `list_books()` 호출이 **1,871회에서 1회**로 줄었습니다. 편집용 정보는 해당 작품만 복사해 독서 중인 내용과 분리합니다.
-- [회차 소개](src/main/java/com/classiverse/backend/domain/story/service/StoryService.java)는 캐릭터를 소개와 함께 읽고 첫 콘텐츠 ID를 한 번에 가져옵니다. 잠금이 없는 1화에 인물 여섯 명을 둔 H2 테스트에서 준비한 SQL이 **14회에서 3회**로 줄었습니다. 페이지가 없는 인물은 그대로 남고 첫 페이지 ID는 비어 있습니다. 4화 이후에는 잠금 여부를 따로 확인합니다.
+- [회차 소개](src/main/java/com/classiverse/backend/domain/story/service/StoryService.java)는 캐릭터를 소개와 함께 읽고 첫 콘텐츠 ID를 한 번에 가져옵니다. 잠금이 없는 1화에 인물 여섯 명을 둔 H2 테스트에서 준비한 SQL이 **14회에서 3회**로 줄었습니다. 인물마다 한 번씩 찾는 방법보다 묶음 조회문은 길지만 인물 수에 비례해서 DB 요청이 늘지 않습니다. 페이지가 없는 인물은 그대로 남고 첫 페이지 ID는 비어 있습니다. 4화 이후에는 잠금 여부를 따로 확인합니다.
 - [완독 판정](src/main/java/com/classiverse/backend/domain/reading/repository/ReadingProgressRepository.java)은 1~3화의 작품별 조회와 완독 확인을 최대 여섯 번 수행하던 부분을 한 번의 집계로 바꿨습니다. 한 회차를 여러 인물로 읽어도 한 번만 셉니다.
 - [요청 인증](src/main/java/com/classiverse/backend/domain/user/jwt/JwtAuthenticationFilter.java)은 액세스 토큰의 서명, 종류, 사용자 번호를 한 번의 검증으로 확인합니다. 인증 결과를 다른 요청과 공유하지 않습니다.
 
