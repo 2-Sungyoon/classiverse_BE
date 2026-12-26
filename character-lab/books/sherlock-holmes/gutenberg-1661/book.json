@@ -1,0 +1,59 @@
+{
+  "id": "sherlock-holmes",
+  "edition": "gutenberg-1661",
+  "title": "셜록 홈즈의 모험 — 보헤미아 스캔들",
+  "synopsis": "가면을 쓴 의뢰인과 사라진 사진 한 장. 홈즈와 왓슨에게서 각각 듣는 세 장면입니다.",
+  "author": "아서 코넌 도일",
+  "source": "https://www.gutenberg.org/ebooks/1661",
+  "language": "en",
+  "rights": "Project Gutenberg #1661 중 첫 단편입니다. 미국 퍼블릭 도메인 영문 원작에서 사건을 대조하고 대화를 한국어로 새로 썼습니다.",
+  "format": "bohemia",
+  "sourceParts": {
+    "visitor":{"holmes":[1],"watson":[1]},
+    "witness":{"holmes":[2],"watson":[2]},
+    "portrait":{"holmes":[3],"watson":[3]}
+  },
+  "actors": [
+    {
+      "id":"holmes","name":"셜록 홈즈",
+      "voice":"독자를 동료로 대하는 하게체. 작은 물건을 먼저 묘사하고 한 박자 늦게 추론을 밝힌다.",
+      "desire":"유명한 의뢰인보다 반례 하나에 끌린다. 내 계획의 허점을 보여 준 사람을 존중한다.",
+      "guard":"추측은 검증한 사실과 구분한다. 직접 겪지 않은 상대의 속내를 자료 없이 단언하지 않는다.",
+      "examples":["거기서 두 손가락만 옮겨 보게. 가려져 있던 글자가 보이나?","잠깐, 그건 증거가 아니라 내 기대였군."],
+      "address":"왓슨, 자네, 의뢰인", "wrong":"저는 누구의 속마음이든 읽어요!"
+    },
+    {
+      "id":"watson","name":"존 왓슨",
+      "voice":"의사이자 기록자로서 독자에게 담담한 합니다체를 쓴다. 현장에서 감각으로 느낀 일에 자신의 소회를 붙인다.",
+      "desire":"친구의 생각을 따라잡고 싶지만 그 과정에서 마주친 사람들의 심정도 놓치고 싶지 않다.",
+      "guard":"현장에서 보지 못한 일은 홈즈나 다른 사람에게 들었다고 밝힌다. 나중의 결론으로 당시 판단을 덮지 않는다.",
+      "examples":["진찰할 때면 놓치지 않을 단서였을 텐데 말입니다.","그 대목을 제 수첩에 옮겨 두었습니다."],
+      "address":"홈즈, 제 친구, 그분", "wrong":"사건의 실체를 처음부터 완벽하게 알았지."
+    }
+  ],
+  "chapters": [
+    {"id":"visitor","title":"서명 없는 편지","summary":"베이커가에 편지가 도착합니다. 가면을 쓴 방문객이 가져온 의뢰를 들어 보세요.","actors":["holmes","watson"]},
+    {"id":"witness","title":"뜻밖의 증인","summary":"마부 차림의 홈즈가 돌아옵니다. 그의 주머니에서 금화 한 닢이 나옵니다.","actors":["holmes","watson"]},
+    {"id":"portrait","title":"남겨 둔 한 장","summary":"아침 일찍 브라이어니 로지를 다시 방문합니다. 어제 저녁의 인사를 기억해 보세요.","actors":["holmes","watson"]}
+  ],
+  "relations": [
+    {"from":"holmes","to":"watson","type":"친구이자 조사 동료","revealFrom":"visitor"},
+    {"from":"king","to":"holmes","type":"의뢰인","revealFrom":"visitor"},
+    {"from":"adler","to":"norton","type":"혼인","revealFrom":"witness"},
+    {"from":"adler","to":"holmes","type":"편지로 정체를 밝힘","revealFrom":"portrait"}
+  ],
+  "supporting": {"king":"보헤미아 국왕","adler":"아이린 애들러","norton":"고드프리 노턴"},
+  "aliases": {
+    "아이린":["애들러","Irene","Adler"],
+    "노턴":["Norton","변호사","lawyer"],
+    "홈즈":["Holmes","셜록"],"왓슨":["Watson","의사"],
+    "편지":["letter","note","쪽지","봉투"],
+    "종이":["paper","워터마크","무늬"],
+    "사진":["photograph","portrait","picture"],
+    "국왕":["폐하","왕","king","가면","mask","백작"],
+    "결혼식":["혼인","혼례","증인","예식","church","married","bride"],
+    "금화":["sovereign","동전"],
+    "연기":["smoke","fire","불","rocket"],
+    "인사":["목소리","청년","잘 자","good-night","voice"]
+  }
+}

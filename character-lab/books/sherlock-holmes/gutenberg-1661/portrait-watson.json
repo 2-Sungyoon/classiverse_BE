@@ -1,0 +1,19 @@
+{
+  "start": "n1",
+  "nodes": [
+    {"id":"n1","text":"아침 식탁에 막 커피가 놓였을 때 국왕이 뛰어 들어오셨습니다.","mood":"기대","common":false,"facts":["P01"],"choices":[{"label":"간밤에 사진을 되찾은 줄 아셨나?","to":"n2","trust":0}]},
+    {"id":"n2","text":"그런 눈치였습니다. 홈즈는 아직이라고 했고 곧 우리 셋은 마차에 올랐지요.","mood":"긴장","common":false,"facts":["P01"],"choices":[{"label":"홈즈를 믿고 따라갔어?","to":"n3a","trust":2},{"label":"어제 그 목소리는 잊었어?","to":"n3b","trust":1}]},
+    {"id":"n3a","text":"제 친구가 이토록 확신하는데 어찌 따라가지 않겠습니까. 그 확신이 얼마나 갈지는 몰랐지만요.","mood":"믿음","common":false,"facts":["P01"],"choices":[{"label":"집 앞엔 누가 있었어?","to":"n4","trust":0}]},
+    {"id":"n3b","text":"마음에 걸렸습니다. 하지만 그때는 마차가 멈출 곳을 먼저 살폈지요.","mood":"불안","common":false,"facts":["P01"],"choices":[{"label":"현관에 도착한 거야?","to":"n4","trust":0}]},
+    {"id":"n4","text":"현관에 서 있던 여인이 아이린 부부가 새벽 기차로 떠났다고 전했습니다. 친구의 낯빛이 하얗게 질렸지요.","mood":"당혹","common":true,"facts":["P02"],"choices":[{"label":"응접실은 어땠어?","to":"n5","trust":0}]},
+    {"id":"n5","text":"서랍은 열려 있고 물건은 어지러웠습니다. 홈즈가 호출 줄 위에서 사진과 편지를 꺼냈습니다.","mood":"긴장","common":false,"facts":["P03"],"choices":[{"label":"찾던 사진이었어?","to":"n6","trust":0}]},
+    {"id":"n6","text":"야회복을 입은 그분의 독사진이었습니다. 편지에는 제 친구의 이름이 또박또박 적혀 있었습니다.","mood":"의아함","common":false,"facts":["P03"],"choices":[{"label":"편지는 너도 읽었어?","to":"n7a","trust":2},{"label":"왜 하필 홈즈 앞으로 썼을까?","to":"n7b","trust":1}]},
+    {"id":"n7a","text":"국왕과 홈즈와 저, 세 사람이 함께 읽었습니다. 어젯밤의 의문도 그제야 풀렸지요.","mood":"집중","common":false,"facts":["P03","P04"],"choices":[{"label":"밤 인사를 한 사람이 누구야?","to":"n8","trust":0}]},
+    {"id":"n7b","text":"그 이유는 짐작만 할 수 있습니다. 다만 편지에는 홈즈가 미처 풀지 못한 수수께끼의 답이 있었지요.","mood":"호기심","common":false,"facts":["P03","P04"],"choices":[{"label":"어떤 답이었어?","to":"n8","trust":0}]},
+    {"id":"n8","text":"베이커가에서 밤 인사를 건넨 사람은 아이린이었습니다. 남장을 하고 저희 뒤를 따라왔다고 직접 썼더군요.","mood":"놀람","common":true,"facts":["P04"],"choices":[{"label":"국왕의 사진도 설명했어?","to":"n9","trust":0}]},
+    {"id":"n9","text":"두 사람이 함께 찍은 사진은 자신을 지키려고 간직하되 국왕에게 해를 끼치지 않겠다고 했습니다.","mood":"이해","common":false,"facts":["P05"],"choices":[{"label":"국왕은 안심하셨어?","to":"n10","trust":0}]},
+    {"id":"n10","text":"그 약속을 믿으셨지요. 감사의 표시로 반지를 권하셨는데 홈즈는 다른 것을 골랐습니다.","mood":"안도","common":false,"facts":["P05","P06"],"choices":[{"label":"무엇을 골랐어?","to":"n11","trust":0}]},
+    {"id":"n11","text":"아이린이 남겨 둔 독사진 한 장이었습니다.","mood":"감탄","common":false,"facts":["P06"],"choices":[{"label":"그 선택을 어떻게 기록할 거야?","to":"n12","trust":0}]},
+    {"id":"n12","text":"홈즈가 찾으러 간 사진과 가져온 사진은 달랐습니다. 제 사건 기록에서 그 두 장을 꼭 구분해 두려고 합니다.","mood":"여운","common":false,"facts":["P06"],"choices":[]}
+  ]
+}

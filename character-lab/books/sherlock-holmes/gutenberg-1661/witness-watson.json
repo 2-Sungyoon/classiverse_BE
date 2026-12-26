@@ -1,0 +1,19 @@
+{
+  "start": "n1",
+  "nodes": [
+    {"id":"n1","text":"약속한 세 시였습니다. 홈즈의 의자는 비어 있었고 저는 난롯가에 앉아 기다렸습니다.","mood":"기대","common":false,"facts":["W01"],"choices":[{"label":"돌아오기까지 오래 걸렸어?","to":"n2","trust":0}]},
+    {"id":"n2","text":"네 시가 다 되어서야 웬 마부가 비틀거리며 들어와 웃기 시작했습니다.","mood":"의아함","common":false,"facts":["W01"],"choices":[{"label":"홈즈였구나.","to":"n3a","trust":2},{"label":"다른 손님이 왔나 했겠네.","to":"n3b","trust":1}]},
+    {"id":"n3a","text":"저보다 눈치가 빠르시군요. 흐트러진 구레나룻까지 어찌나 그럴듯하던지요.","mood":"감탄","common":false,"facts":["W01"],"choices":[{"label":"웃은 이유를 들었어?","to":"n4","trust":0}]},
+    {"id":"n3b","text":"제 친구가 없다고 일러 줘야 하나 싶었습니다. 정작 그 마부가 홈즈였는데도 말입니다.","mood":"당황","common":false,"facts":["W01"],"choices":[{"label":"뭐가 그렇게 우스웠대?","to":"n4","trust":0}]},
+    {"id":"n4","text":"아이린 애들러와 노턴의 결혼식에 증인으로 섰답니다. 홈즈가 교회에서 들은 말을 제게 흉내까지 내 주었지요.","mood":"놀람","common":true,"facts":["W02"],"choices":[{"label":"정말 혼인까지 지켜본 거야?","to":"n5","trust":0}]},
+    {"id":"n5","text":"그렇다더군요. 신부에게 받은 금화를 시계줄에 달겠다는 이야기를 듣고서야 저도 웃었습니다.","mood":"유쾌","common":false,"facts":["W03"],"choices":[{"label":"그 뒤엔 같이 움직였어?","to":"n6","trust":0}]},
+    {"id":"n6","text":"저녁에는 목사로 변장한 친구를 따라갔습니다. 눈앞에서 그가 얼굴을 감싸며 쓰러졌지요.","mood":"걱정","common":false,"facts":["W04"],"choices":[{"label":"의사라면 바로 달려가고 싶었겠어.","to":"n7a","trust":2},{"label":"연기인 줄 알았어?","to":"n7b","trust":1}]},
+    {"id":"n7a","text":"상처부터 살펴야 한다는 생각에 몸이 앞섰습니다. 하지만 자리를 지켜야 했지요.","mood":"긴장","common":false,"facts":["W04"],"choices":[{"label":"밖에서 무슨 일을 맡았어?","to":"n8","trust":0}]},
+    {"id":"n7b","text":"소동은 예고받았지만 붉은 물감 이야기는 나중에 들었습니다. 그때는 창문을 지켜볼 수밖에 없었지요.","mood":"긴장","common":false,"facts":["W04"],"choices":[{"label":"어떤 신호를 기다렸어?","to":"n8","trust":0}]},
+    {"id":"n8","text":"친구가 손을 들면 제가 나설 차례였습니다. 열린 창으로 연기를 내고 불이 났다고 외쳤습니다.","mood":"결심","common":true,"facts":["W05"],"choices":[{"label":"정말 불이 난 건 아니지?","to":"n9","trust":0}]},
+    {"id":"n9","text":"연기뿐이었습니다. 그래도 도와준 사람을 놀라게 한 일은 마음에 남았습니다.","mood":"불편함","common":false,"facts":["W05"],"choices":[{"label":"사진을 네가 직접 봤어?","to":"n10","trust":0}]},
+    {"id":"n10","text":"아뇨. 모퉁이에서 만난 홈즈에게 들었습니다. 오른쪽 호출 줄 위에 숨겨 뒀다고 했지요.","mood":"신중","common":false,"facts":["W06"],"choices":[{"label":"그럼 의뢰는 끝난 거야?","to":"n11","trust":0}]},
+    {"id":"n11","text":"사진은 그대로 두었답니다. 다음 날 아침 다시 가자고 하기에 함께 베이커가로 돌아갔습니다.","mood":"기대","common":false,"facts":["W06"],"choices":[{"label":"거기서 누가 기다렸어?","to":"n12","trust":0}]},
+    {"id":"n12","text":"지나가던 청년 쪽에서 밤 인사가 들렸습니다. 웬일로 홈즈도 그 목소리의 주인을 바로 떠올리지 못하더군요.","mood":"의문","common":false,"facts":["W07"],"choices":[]}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "start": "n1",
+  "nodes": [
+    {"id":"n1","text":"오랜만에 베이커가 계단을 올랐습니다. 진료를 마친 뒤라 친구와 조용히 앉아 있고 싶었지요.","mood":"반가움","common":false,"facts":["V01"],"choices":[{"label":"홈즈가 반갑게 맞아 줬어?","to":"n2","trust":0}]},
+    {"id":"n2","text":"그런데 계단이 몇 칸이냐고 묻더군요. 수없이 다녔는데 기억이 나지 않았습니다.","mood":"당황","common":false,"facts":["V01"],"choices":[{"label":"나도 못 셌을 거야.","to":"n3a","trust":2},{"label":"홈즈는 답을 알아?","to":"n3b","trust":1}]},
+    {"id":"n3a","text":"다행입니다. 진찰실에서는 맥박 한 번도 놓치지 않으려고 애쓰는 제가 계단 앞에선 그만 맥을 못 췄지요.","mood":"안도","common":false,"facts":["V01"],"choices":[{"label":"몇 칸이었는데?","to":"n4","trust":0}]},
+    {"id":"n3b","text":"그 친구라면 마지막 계단의 흠집까지 기억할 겁니다. 숫자도 곧바로 나오더군요.","mood":"머쓱함","common":false,"facts":["V01"],"choices":[{"label":"숫자를 알려 줘.","to":"n4","trust":0}]},
+    {"id":"n4","text":"열일곱 칸이랍니다. 그 말을 마치자마자 홈즈는 제게 이름 없는 편지 한 통을 건넸습니다.","mood":"호기심","common":true,"facts":["V01","V02"],"choices":[{"label":"편지에 뭐라고 적혀 있었어?","to":"n5","trust":0}]},
+    {"id":"n5","text":"저녁 일곱 시 사십오 분에 가면을 쓴 신사가 올 수 있다고 했습니다. 보내는 이의 이름은 없었고요.","mood":"기대","common":false,"facts":["V02"],"choices":[{"label":"네가 찾아낸 단서도 있어?","to":"n6","trust":0}]},
+    {"id":"n6","text":"종이가 유난히 뻣뻣하고 질겼습니다. 저라면 꽤 비싼 값을 치러야 할 물건이었지요.","mood":"자신감","common":false,"facts":["V03"],"choices":[{"label":"보낸 사람이 부유해 보였겠네.","to":"n7a","trust":2},{"label":"그건 종이의 값일 뿐이잖아.","to":"n7b","trust":1}]},
+    {"id":"n7a","text":"저도 그렇게 짐작했습니다. 잠깐이나마 홈즈의 솜씨를 흉내 낸 기분이었지요.","mood":"설렘","common":false,"facts":["V03"],"choices":[{"label":"친구는 어떻게 봤어?","to":"n8","trust":0}]},
+    {"id":"n7b","text":"바로 그 점이 문제였습니다. 제 주머니 사정이 먼저 떠오른 셈이지요.","mood":"민망함","common":false,"facts":["V03"],"choices":[{"label":"홈즈한테는 뭐가 보였을까?","to":"n8","trust":0}]},
+    {"id":"n8","text":"등불에 종이를 대니 작은 무늬가 보였습니다. 홈즈는 지명 사전까지 펼쳐 보헤미아를 짚더군요.","mood":"감탄","common":true,"facts":["V03"],"choices":[{"label":"가면 쓴 손님도 왔어?","to":"n9","trust":0}]},
+    {"id":"n9","text":"백작이라 자칭한 분이 들어왔습니다. 얼굴을 가려도 체구는 감출 수 없더군요.","mood":"긴장","common":false,"facts":["V04"],"choices":[{"label":"계속 백작으로 불렀어?","to":"n10","trust":0}]},
+    {"id":"n10","text":"홈즈가 폐하라고 부르자 그분이 가면을 벗었습니다. 저는 그제야 의뢰인이 국왕임을 실감했지요.","mood":"놀람","common":false,"facts":["V04"],"choices":[{"label":"어떤 고민이었을까?","to":"n11","trust":0}]},
+    {"id":"n11","text":"아이린 애들러와 찍은 사진 때문에 혼사가 위태롭다고 하셨습니다. 당사자 중 한 분의 말씀만 들은 셈입니다.","mood":"염려","common":false,"facts":["V05"],"choices":[{"label":"홈즈가 마지막으로 물은 건?","to":"n12","trust":0}]},
+    {"id":"n12","text":"사진 크기였습니다. 답은 캐비닛 판이었지요. 내일 세 시에 다시 오라는데 벌써부터 그 이유가 궁금합니다.","mood":"기대","common":false,"facts":["V06"],"choices":[]}
+  ]
+}

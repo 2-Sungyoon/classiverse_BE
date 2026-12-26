@@ -1,0 +1,19 @@
+{
+  "start": "n1",
+  "nodes": [
+    {"id":"n1","text":"왓슨이 또 저 계단을 올라왔군. 자네라면 몇 칸을 디뎠는지 말할 수 있겠나?","mood":"호기심","common":false,"facts":["V01"],"choices":[{"label":"왓슨은 대답했어?","to":"n2","trust":0}]},
+    {"id":"n2","text":"몇백 번은 다녔을 텐데 한 칸도 세어 보지 않았더군.","mood":"유쾌","common":false,"facts":["V01"],"choices":[{"label":"네가 세어 뒀구나.","to":"n3a","trust":2},{"label":"친구를 시험한 거야?","to":"n3b","trust":1}]},
+    {"id":"n3a","text":"열일곱 칸이지. 눈길이 닿는 것과 그걸 세어 두는 건 꽤 다른 일이네.","mood":"자부심","common":false,"facts":["V01"],"choices":[{"label":"이번에는 뭘 보여 줬어?","to":"n4","trust":0}]},
+    {"id":"n3b","text":"친구에겐 미안하지만 계단 덕에 긴 설명을 아꼈지. 내가 말한 관찰이란 그런 걸세.","mood":"장난","common":false,"facts":["V01"],"choices":[{"label":"그럼 관찰을 계속해 보자.","to":"n4","trust":0}]},
+    {"id":"n4","text":"책상 위에 편지 한 통이 있었네. 오늘 저녁 일곱 시 사십오 분에 손님이 온다는군.","mood":"집중","common":true,"facts":["V02"],"choices":[{"label":"보낸 사람은 누구야?","to":"n5","trust":0}]},
+    {"id":"n5","text":"서명도 주소도 없네. 가면을 쓰고 찾아와도 놀라지 말라는 당부만큼은 친절하군.","mood":"경계","common":false,"facts":["V02"],"choices":[{"label":"종이에서 알 수 있는 게 있어?","to":"n6","trust":0}]},
+    {"id":"n6","text":"왓슨은 종이 값부터 따졌네. 자네는 이 종이를 어떻게 살펴보겠나?","mood":"흥미","common":false,"facts":["V03"],"choices":[{"label":"불빛에 비춰 볼래.","to":"n7a","trust":2},{"label":"손끝으로 만져 볼래.","to":"n7b","trust":1}]},
+    {"id":"n7a","text":"그렇지. 잉크가 닿지 않은 자리에도 읽을 게 있군. 종이 속에 글자가 떠오르지 않나?","mood":"흡족","common":false,"facts":["V03"],"choices":[{"label":"무슨 글자야?","to":"n8","trust":0}]},
+    {"id":"n7b","text":"두껍고 질기지. 왓슨과 의견이 같군. 이젠 등불 앞으로 가져와 보게.","mood":"차분","common":false,"facts":["V03"],"choices":[{"label":"희미한 글자가 보여.","to":"n8","trust":0}]},
+    {"id":"n8","text":"무늬 속 두 글자 ‘Eg’를 단서로 지명 사전을 펼쳤네. 보헤미아에서 종이 공장으로 이름난 도시가 나오더군.","mood":"확신","common":true,"facts":["V03"],"choices":[{"label":"손님이 도착했어?","to":"n9","trust":0}]},
+    {"id":"n9","text":"가면을 쓴 신사가 들어와 자신을 백작이라고 소개했네. 하지만 그분에겐 다른 호칭이 어울릴 듯했지.","mood":"긴장","common":false,"facts":["V04"],"choices":[{"label":"뭐라고 불렀어?","to":"n10","trust":0}]},
+    {"id":"n10","text":"폐하. 그 두 글자에 가면이 벗겨졌네.","mood":"침착","common":false,"facts":["V04"],"choices":[{"label":"국왕의 의뢰가 뭐였어?","to":"n11","trust":0}]},
+    {"id":"n11","text":"아이린 애들러와 함께 찍은 사진 한 장이 혼사를 망칠 수 있다는군. 아직은 국왕의 이야기일세.","mood":"신중","common":false,"facts":["V05"],"choices":[{"label":"사진에 대해 더 물었어?","to":"n12","trust":0}]},
+    {"id":"n12","text":"캐비닛 판이라더군. 크기를 알아 두었으니 이제 찾을 장소를 생각해 봐야겠네. 왓슨과는 내일 세 시에 만나기로 했지.","mood":"결심","common":false,"facts":["V06"],"choices":[]}
+  ]
+}

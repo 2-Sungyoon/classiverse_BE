@@ -1,0 +1,19 @@
+{
+  "start": "n1",
+  "nodes": [
+    {"id":"n1","text":"아침 식사를 하던 중 의뢰인이 달려왔네. 사진을 찾았느냐며 내 양어깨를 붙들더군.","mood":"차분","common":false,"facts":["P01"],"choices":[{"label":"뭐라고 대답했어?","to":"n2","trust":0}]},
+    {"id":"n2","text":"아직이라고 했지. 어제 보았던 자리에 오늘도 있을지는 열어 봐야 할 일이네.","mood":"신중","common":false,"facts":["P01"],"choices":[{"label":"직접 확인하러 갔어?","to":"n3a","trust":2},{"label":"불길한 예감이 들었어?","to":"n3b","trust":1}]},
+    {"id":"n3a","text":"국왕의 마차가 대기 중이었네. 왓슨과 나도 곧바로 올라탔지.","mood":"기대","common":false,"facts":["P01"],"choices":[{"label":"도착하니 어땠어?","to":"n4","trust":0}]},
+    {"id":"n3b","text":"내게는 아직 기대가 있었네. 그래서 국왕과 왓슨을 데리고 브라이어니 로지로 갔지.","mood":"침착","common":false,"facts":["P01"],"choices":[{"label":"문 앞에서 무슨 일이 있었어?","to":"n4","trust":0}]},
+    {"id":"n4","text":"현관의 여인이 내 이름을 알고 있더군. 주인 내외가 이미 다섯 시 십오 분 기차를 탔다는 말도 했네.","mood":"놀람","common":true,"facts":["P02"],"choices":[{"label":"사진이 있던 곳은 확인했어?","to":"n5","trust":0}]},
+    {"id":"n5","text":"가림판을 열었지. 편지와 사진이 한 장씩 들어 있었네.","mood":"긴장","common":false,"facts":["P03"],"choices":[{"label":"그럼 찾았구나?","to":"n6","trust":0}]},
+    {"id":"n6","text":"야회복을 입은 아이린 혼자만 찍힌 사진이었네. 편지 겉봉에는 내 이름이 적혀 있었지.","mood":"당혹","common":false,"facts":["P03"],"choices":[{"label":"어젯밤 목소리와 관계가 있을까?","to":"n7a","trust":2},{"label":"네가 올 걸 알고 있었네.","to":"n7b","trust":1}]},
+    {"id":"n7a","text":"바로 그 목소리일세. 편지의 첫 대목부터 어제 놓친 단서가 속속 드러났지.","mood":"깨달음","common":false,"facts":["P04"],"choices":[{"label":"어떻게 된 일이야?","to":"n8","trust":0}]},
+    {"id":"n7b","text":"내가 어디부터 뒤질지도 알았던 모양이네. 그러니 그 자리에 편지를 둔 게 아니겠나.","mood":"경탄","common":false,"facts":["P03","P04"],"choices":[{"label":"편지에는 뭐라고 했어?","to":"n8","trust":0}]},
+    {"id":"n8","text":"화재 소동 뒤에 나를 의심했다더군. 남장을 하고 우리를 따라와서 밤 인사까지 건넸다네.","mood":"감탄","common":true,"facts":["P04"],"choices":[{"label":"국왕과 찍은 사진은?","to":"n9","trust":0}]},
+    {"id":"n9","text":"자신을 지킬 방편으로 간직하되 국왕의 앞길을 막지는 않겠다고 썼네.","mood":"신중","common":false,"facts":["P05"],"choices":[{"label":"국왕은 그 말을 믿었어?","to":"n10","trust":0}]},
+    {"id":"n10","text":"믿었네. 내게 감사하다며 반지까지 벗어 내밀었지.","mood":"안도","common":false,"facts":["P05","P06"],"choices":[{"label":"그 반지를 받았어?","to":"n11","trust":0}]},
+    {"id":"n11","text":"그보다 내게 훨씬 값진 물건이 하나 있다고 했지.","mood":"존경","common":false,"facts":["P06"],"choices":[{"label":"설마 그 독사진이야?","to":"n12","trust":0}]},
+    {"id":"n12","text":"그렇네. 아이린의 사진을 청해 받아 왔지. 다음에 내가 너무 일찍 승리를 장담하면 자네가 그 사진을 가리켜 주게.","mood":"여운","common":false,"facts":["P06"],"choices":[]}
+  ]
+}
