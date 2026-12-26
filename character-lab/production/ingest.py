@@ -70,6 +70,33 @@ def _roman(i):
     return result
 
 
+def _bohemia(text):
+    # Compare heading keys only. Never rewrite punctuation in material later quoted.
+    lines = text.split('\n')
+    titles = {}
+    for index, line in enumerate(lines):
+        if len(line) <= 120:
+            key = re.sub('[^A-Z]', '', line.upper())
+            if key in ('ASCANDALINBOHEMIA', 'IASCANDALINBOHEMIA'):
+                titles = {'start': index + 1}  # The last title follows the contents.
+            elif key in ('THEREDHEADEDLEAGUE', 'IITHEREDHEADEDLEAGUE'):
+                titles.setdefault('next', index)
+    complete = bool(re.search(r'(?i)project\s+gutenberg', text[:2000]))
+    start = titles.get('start', 0)
+    stop = titles.get('next', len(lines))
+    if complete and (not start or stop == len(lines)):
+        raise ValueError('첫 단편과 다음 단편의 경계를 확인할 수 없습니다. I~III절만 따로 등록해 주세요.')
+    if stop <= start:
+        raise ValueError('목차와 첫 단편의 순서를 확인해 주세요.')
+    # Some editions use two separate lines for “II.” and the following title.
+    if stop < len(lines):
+        while stop > start and not lines[stop-1].strip():
+            stop -= 1
+        if stop > start and re.fullmatch(r'II\s*\.?', lines[stop-1].strip()):
+            stop -= 1
+    return '\n'.join(lines[start:stop]).strip()
+
+
 def _parts(book, raw):
     """Recognise the two catalogued plain-text layouts, including the #1342 frontispiece."""
     text = raw.lstrip('\ufeff').replace('\r\n', '\n').replace('\r', '\n')
@@ -79,23 +106,24 @@ def _parts(book, raw):
     stated = re.search(r'(?i)ebook\s*#\s*(\d+)', text[:3200])
     if stated and stated[1] != expected:
         raise ValueError('원문의 전자책 번호가 선택한 판본과 다릅니다.')
-    text = re.split(r'(?im)^\*{3}\s*END OF .*?GUTENBERG.*$', text, maxsplit=1)[0]
+    footer = (r'(?im)^[ \t]*(?:\*+[ \t]*)?(?:END[ \t]+OF[^\n]*?GUTENBERG'
+              r'|START:[ \t]*FULL[ \t]+LICENSE|THE[ \t]+FULL[ \t]+PROJECT[ \t]+GUTENBERG[ \t]+LICENSE)')
+    text = re.split(footer, text, maxsplit=1)[0]
     if book['format'] == 'bohemia':
-        # Skip the contents and discard the other eleven stories.
-        starts = list(re.finditer(r'(?im)^I\.\s+A SCANDAL IN BOHEMIA\s*$', text))
-        if starts:
-            text = text[starts[-1].end():]
-        elif 'PROJECT GUTENBERG' in text.upper()[:1600]:
-            raise ValueError('첫 단편 A Scandal in Bohemia의 시작을 찾지 못했습니다.')
-        text = re.split(r'(?im)^II\.\s+THE RED[- ]HEADED LEAGUE\s*$', text, maxsplit=1)[0]
-        headings = r'(?im)^([IV]{1,3})\.[ \t]*$'
+        text = _bohemia(text)
+        # A bare I in wrapped English prose cannot begin a new first section.
+        headings = r'(?m)^[^\S\n]*(I{2,3}|\AI|I(?=[^\S\n]*\.))(?:[^\S\n]*\.)?[^\S\n]*$'
     else:
-        headings = r'(?im)^[ \t]*chapter[ \t]+([IVXL]+|\d{1,3})\.?\]?[ \t]*$'
+        headings = r'(?im)^[^\S\n]*chapter[^\S\n]+([IVXL]+|\d{1,3})[^\S\n]*\.?\]?[^\S\n]*$'
     wanted = {n for row in book['sourceParts'].values() for view in row.values() for n in view}
     numbers = {_roman(n): n for n in wanted}
     markers = list(re.finditer(headings, text))
     if not markers or len(markers) > 256:
         raise ValueError('영문 장 제목이 포함된 원문을 선택해 주세요.')
+    if book['format'] == 'bohemia':
+        order = [len(head[1]) for head in markers]
+        if order != sorted(set(order)):
+            raise ValueError('첫 단편 I~III절의 순서와 중복을 확인해 주세요.')
     result = {}
     for j, head in enumerate(markers):
         label = head[1].upper()
