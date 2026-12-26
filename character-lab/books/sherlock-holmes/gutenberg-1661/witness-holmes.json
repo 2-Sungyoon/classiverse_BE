@@ -1,0 +1,19 @@
+{
+  "start": "n1",
+  "nodes": [
+    {"id":"n1","text":"베이커가에 돌아와 난롯가에 앉자 웃음이 터졌네. 하필 나를 골랐단 말이지.","mood":"유쾌","common":false,"facts":["W01"],"choices":[{"label":"누가 널 골랐어?","to":"n2","trust":0}]},
+    {"id":"n2","text":"오늘 아침 내 꼴은 일자리를 잃은 마부였네. 그런 내가 교회에서 무슨 일을 맡았을 것 같나?","mood":"장난","common":false,"facts":["W01","W02"],"choices":[{"label":"결혼식 증인이 됐어?","to":"n3a","trust":2},{"label":"신랑을 태워 주기라도 했어?","to":"n3b","trust":1}]},
+    {"id":"n3a","text":"용케 맞혔군. 당사자들과 인사조차 나누기 전에 혼인을 증언하게 됐네.","mood":"놀람","common":false,"facts":["W02"],"choices":[{"label":"누구 결혼식이었어?","to":"n4","trust":0}]},
+    {"id":"n3b","text":"마차를 몰기는커녕 쫓아가기 바빴지. 교회에서는 나더러 증인이 돼 달라더군.","mood":"흥미","common":false,"facts":["W02"],"choices":[{"label":"부부가 된 두 사람은?","to":"n4","trust":0}]},
+    {"id":"n4","text":"아이린 애들러와 고드프리 노턴일세. 신부가 내 손에 금화까지 쥐여 줬네.","mood":"유쾌","common":true,"facts":["W02","W03"],"choices":[{"label":"그 금화는 어디에 쓰려고?","to":"n5","trust":0}]},
+    {"id":"n5","text":"시계줄에 달아 두려고 하네. 저녁에는 몸단장을 다시 했지. 이번엔 점잖은 목사 차림일세.","mood":"기대","common":false,"facts":["W03","W04"],"choices":[{"label":"그 차림으로 집에 들어갔어?","to":"n6","trust":0}]},
+    {"id":"n6","text":"문 앞에 소동이 벌어졌고 나는 얼굴을 감싸며 쓰러졌지. 사람들은 나를 안으로 옮겨 줬네.","mood":"진지","common":false,"facts":["W04"],"choices":[{"label":"정말 다친 건 아니지?","to":"n7a","trust":2},{"label":"아이린의 호의를 이용했네.","to":"n7b","trust":1}]},
+    {"id":"n7a","text":"손에 묻힌 붉은 물감이 피 노릇을 해 줬네. 의사가 바로 밖에 있었지만 치료는 필요 없었지.","mood":"안심","common":false,"facts":["W04"],"choices":[{"label":"밖에 있던 왓슨에게 신호를 줬어?","to":"n8","trust":0}]},
+    {"id":"n7b","text":"그렇군. 그분이 내게 문을 열어 줄 거라는 데 내 계획을 걸었네. 다음 수는 왓슨에게 달렸지.","mood":"머뭇거림","common":false,"facts":["W04"],"choices":[{"label":"왓슨이 맡은 일은?","to":"n8","trust":0}]},
+    {"id":"n8","text":"내가 손을 들자 창문으로 연기가 밀려들었네. 불이 났다는 외침이 들렸지. 불길은 없었네.","mood":"긴장","common":true,"facts":["W05"],"choices":[{"label":"그때 뭘 살폈어?","to":"n9","trust":0}]},
+    {"id":"n9","text":"그분이 제일 먼저 손을 뻗는 곳. 오른쪽 호출 줄 바로 위의 가림판이 움직이더군.","mood":"집중","common":false,"facts":["W06"],"choices":[{"label":"사진이 그 안에 있었어?","to":"n10","trust":0}]},
+    {"id":"n10","text":"반쯤 꺼낸 사진이 보였네. 오보라고 알리자 다시 밀어 넣더군.","mood":"확신","common":false,"facts":["W06"],"choices":[{"label":"그럼 사진은 가져왔어?","to":"n11","trust":0}]},
+    {"id":"n11","text":"아직 그 자리에 있네. 아침에 다시 갈 생각이었지. 그런데 집으로 돌아오는 길에 묘한 일이 있었네.","mood":"여유","common":false,"facts":["W06"],"choices":[{"label":"무슨 일이야?","to":"n12","trust":0}]},
+    {"id":"n12","text":"베이커가 문 앞에서 누가 내 이름을 부르며 밤 인사를 했네. 대체 어디서 들어 본 목소리일까?","mood":"의문","common":false,"facts":["W07"],"choices":[]}
+  ]
+}

@@ -7,6 +7,7 @@ from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import repository as repo
+from production import store
 from quality import api as quality_api
 from quality.operations import mark, observe
 from agent import Turn, answer
@@ -21,7 +22,12 @@ from scene_context import PACK, WORK, EDITION, ACTORS, brief, scene_id
 HOST = '127.0.0.1'
 PORT = int(os.getenv('CLASSIVERSE_PORT', '8765'))
 DB = ROOT/('private/test.sqlite' if os.getenv('LAB_TEST') else 'private/reader.sqlite')
-FILES = {'/':'index.html','/studio.js':'studio.js','/main.js':'main.js','/style.css':'style.css'}
+STORY_DB = DB.with_name('stories-test.sqlite' if os.getenv('LAB_TEST') else 'stories.sqlite')
+FILES = {'/':'reader.html','/chat':'reader.html','/production':'production.html','/lab':'index.html','/studio.js':'studio.js','/main.js':'main.js','/style.css':'style.css'}
+FILES.update({'/'+name:name for name in (
+    'reader.js','reader.css','production.js','production.css')})
+ARTFILES = {f'/art/{path.name}':path for path in (ROOT/'web'/'art').iterdir()
+            if path.is_file() and path.suffix in ('.mp4','.png','.woff2')}
 QUALITY_DB = DB.with_name('quality-test.sqlite' if os.getenv('LAB_TEST') else 'quality.sqlite')
 FILES.update({'/quality':'quality.html', **{'/'+f:f for f in (
     'quality.css','quality.js','quality_ui.js','korean_view.js','calendar_view.js','reviews_view.js')}})
@@ -265,8 +271,42 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(buf)
 
+    def media(self,f):
+        # iOS Safari probes MP4 byte ranges before inline playback.
+        size = f.stat().st_size
+        start, end = 0, size-1
+        partial = self.headers.get('Range')
+        if partial:
+            match = re.fullmatch(r'bytes=(\d*)-(\d*)',partial)
+            if not match or not any(match.groups()) or len(partial)>52:
+                return self.send(416,{})
+            low, high = match.groups()
+            if low:
+                start = int(low)
+                end = min(end,int(high)) if high else end
+            else:
+                start = max(0,size-int(high))
+            if not 0 <= start <= end:
+                self.send_response(416)
+                self.send_header('Content-Range', f'bytes */{size}')
+                self.end_headers()
+                return
+        self.send_response(206 if partial else 200)
+        if partial:
+            self.send_header('Content-Range',f'bytes {start}-{end}/{size}')
+        self.send_header('Accept-Ranges','bytes')
+        self.send_header('Content-Type',{'.png':'image/png','.mp4':'video/mp4','.woff2':'font/woff2'}[f.suffix])
+        self.send_header('Content-Length',str(end-start+1))
+        self.send_header('Cache-Control','private, max-age=3600')
+        self.end_headers()
+        with f.open('rb') as stream:
+            stream.seek(start)
+            self.wfile.write(stream.read(end-start+1))
+
     def do_GET(self):
         path=self.path.split('?')[0]
+        if path in ARTFILES:
+            return self.media(ARTFILES[path])
         if path not in FILES:
             return self.send(404,{})
         f=ROOT/'web'/FILES[path]
@@ -277,9 +317,34 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403,{})
         try:
             n=int(self.headers.get('Content-Length',0))
-            require(0<n<16384)
+            require(0 < n <= 8*1024*1024)
             data=json.loads(self.rfile.read(n))
             require(isinstance(data,dict))
+            if data.get('op') in ('story','persona','production'):
+                require(isinstance(data.get('action'),str))
+                require(isinstance(data.get('requestId'),str)
+                        and re.fullmatch('[a-zA-Z0-9_-]{12,80}',data['requestId']))
+                if data['op']!='production' or data['action']!='ingest':
+                    require(n <= 192*1024)
+                action = {'next':'pick','ask':'chat','generate':'draft','review':'draft',
+                          'branch':'draft','regenerate':'draft','approve':'edit'}.get(data['action'])
+                try:
+                    with observe(QUALITY_DB,action,'chapter-v1'):
+                        payload=store.process(STORY_DB,data)
+                        if isinstance(payload,dict) and payload.get('notice'):
+                            mark(outcome='응답 보류')
+                        elif isinstance(payload,dict) and (payload.get('review') or {}).get('status')=='hold':
+                            mark(outcome='검토 보류')
+                        else:
+                            mark(outcome='처리 완료')
+                    return self.send(200,payload)
+                except (repo.Conflict, InFlight):
+                    raise
+                except Unavailable as exc:
+                    return self.send(503,dict(error=str(exc)))
+                except ValueError as exc:
+                    return self.send(400,dict(error=str(exc)))
+            require(n < 16384)
             if data.get('op') == 'quality':
                 return self.send(200,quality_api.process(QUALITY_DB,data))
             db=connect()

@@ -1,0 +1,43 @@
+{
+  "id": "pride-and-prejudice",
+  "edition": "gutenberg-1342",
+  "title": "오만과 편견",
+  "synopsis": "무도회에서 들은 한마디가 첫인상을 바꿉니다. 네 사람의 목소리로 같은 계절을 읽습니다.",
+  "author": "제인 오스틴",
+  "source": "https://www.gutenberg.org/ebooks/1342",
+  "language": "en",
+  "rights": "Project Gutenberg #1342. 미국 퍼블릭 도메인 영문 원작을 바탕으로 한 한국어 각색입니다.",
+  "format": "chapters",
+  "teasers": {
+    "ball":"메리턴 무도회입니다. 빙리가 친구에게 한 곡을 권합니다.",
+    "street":"길에서 마주친 두 사람이 인사를 나눕니다. 모자에 닿았던 손을 기억해 보세요.",
+    "letter":"네더필드의 불이 꺼집니다. 남은 사람에게 편지가 도착합니다.",
+    "parsonage":"런던과 헌스퍼드에서 사람들은 서로 다른 대답을 기다립니다.",
+    "walk":"오래 묵힌 말들이 산책길에 하나둘 돌아옵니다."
+  },
+  "sourceParts": {
+    "ball":{"liz":[3],"darcy":[3],"jane":[3,4,5],"bingley":[3]},
+    "street":{"liz":[15,16],"darcy":[15],"jane":[17],"bingley":[15]},
+    "letter":{"liz":[21,24],"darcy":[],"jane":[21,24],"bingley":[21]},
+    "parsonage":{"liz":[33,34],"darcy":[34],"jane":[26],"bingley":[24]},
+    "walk":{"liz":[36,52,58],"darcy":[58],"jane":[55,59],"bingley":[55,58,59]}
+  },
+  "relations": [
+    {"from":"liz","to":"jane","type":"자매","revealFrom":"ball"},
+    {"from":"darcy","to":"bingley","type":"친구","revealFrom":"ball"},
+    {"from":"bingley","to":"jane","type":"약혼","revealFrom":"walk"},
+    {"from":"darcy","to":"liz","type":"약혼","revealFrom":"walk"}
+  ],
+  "aliases": {
+    "엘리자베스":["리지","베넷 양","Elizabeth","Lizzy"],
+    "다아시":["다아씨","Darcy"],
+    "제인":["Jane"],
+    "빙리":["Bingley"],
+    "위컴":["Wickham"],
+    "무도회":["ball","assembly"],
+    "춤":["무도","dance","dancing"],
+    "청혼":["proposal","marriage","아내"],
+    "편지":["letter","write","wrote"],
+    "외모":["품평","handsome","tolerable"]
+  }
+}

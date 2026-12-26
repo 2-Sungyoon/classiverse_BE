@@ -1,4 +1,4 @@
-// Print the editable, offline design guide with the same type and screenshots.
+// Print the editable, offline design guide with local fonts and assets.
 const {chromium} = require('playwright')
 const {pathToFileURL} = require('node:url')
 const {join} = require('node:path')
@@ -13,8 +13,8 @@ async function render() {
       Math.floor(p.querySelector('footer').getBoundingClientRect().top-
         p.querySelector('footer').previousElementSibling.getBoundingClientRect().bottom)))
     console.log('Clearance before each footer',gaps)
-    for (const name of ['overview','architecture','persona','branching','studio','case','memory',
-                         'quality','evidence','lineage','reviews','korean','calendar','operations']) {
+    const ids = await page.locator('section[id]').evaluateAll(items=>items.map(el=>el.id))
+    for (const name of ids) {
       await page.locator('#'+name).screenshot({path:join(__dirname,name+'.png')})
     }
     await page.pdf({path:join(__dirname,'CLASSIVERSE.pdf'),printBackground:true,preferCSSPageSize:true,tagged:true,outline:true})

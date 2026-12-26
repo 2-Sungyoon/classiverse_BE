@@ -1,413 +1,227 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8">
-<title>CLASSIVERSE — 메리턴의 밤 | 인물별 대사와 품질 관리 구현 보고서</title>
+<html lang="ko"><head><meta charset="UTF-8">
+<title>CLASSIVERSE | 선택형 독서와 챕터 제작</title>
 <style>
-*{box-sizing:border-box}
+@font-face{font-family:P;src:url('../web/art/PretendardVariable.woff2');font-weight:100 950}
 @page{size:1440px 900px;margin:0}
-body{margin:0;background:#282e48;color:#f7f0de;font:24px/1.52 "Apple SD Gothic Neo",sans-serif;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-section{--accent:#f3ca92;--mint:#9bdfcf;--sub:#c1c9db;--rule:#fff3d83b;position:relative;overflow:hidden;width:1440px;height:900px;padding:44px 68px 56px;margin:22px auto;break-after:page;background:radial-gradient(ellipse at 10% 78%,#392e50,transparent 48%),linear-gradient(125deg,#1d284a,#0d1226 80%)}
+*{box-sizing:border-box}
+html{background:#333}
+body{margin:0;font:450 22px/1.48 P,sans-serif;letter-spacing:-.018em;word-break:keep-all}
+section{--bg:#f6f4f0;--ink:#19181c;--soft:#5e5961;--line:#d7d3d0;--card:#fffefa;--brand:#793588;--mint:#156856;--glow:#f3d5fc;position:relative;isolation:isolate;width:1440px;height:900px;overflow:hidden;background:var(--bg);color:var(--ink);margin:28px auto;padding:44px 70px 0;break-after:page}
+.dark{--bg:#0c0b0e;--ink:#fff;--soft:#c3bcc8;--line:#3b373f;--card:#1c1a20;--brand:#f6d4ff;--mint:#93e4cf;--glow:#f6d4ff}
 section:last-child{break-after:auto}
-.paper{background:#f6f1e7;color:#171e3a;--accent:#935127;--mint:#136956;--sub:#50596b;--rule:#20263b35}
-header,footer{display:flex;justify-content:space-between;align-items:center;letter-spacing:2.3px;color:var(--accent);font:600 16px Georgia,"Apple SD Gothic Neo";border-bottom:1px solid var(--rule);padding-bottom:18px}
-footer{position:absolute;bottom:29px;left:68px;right:68px;padding:15px 0 0;border-top:1px solid var(--rule);border-bottom:0;font:17px/1.2 "Apple SD Gothic Neo";letter-spacing:.2px;color:var(--sub)}
-h1,h2,blockquote{font-family:Georgia,"AppleMyungjo",serif;font-weight:400;letter-spacing:-1.4px;line-height:1.35;margin:0}
-h1{font-size:78px;line-height:1.25}h2{font-size:49px;margin:30px 0 9px}
-h3{font-size:29px;margin:12px 0 8px;line-height:1.3}
-p{margin:8px 0;color:var(--sub)}
-b,em{color:var(--accent);font-weight:600;font-style:normal}
-small{font-size:19px;line-height:1.5;color:var(--sub)}
-.tag{font:bold 17px/1.35 Georgia,"Apple SD Gothic Neo";letter-spacing:1.6px;color:var(--accent)}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:42px;margin-top:32px;align-items:start}
-.hero{grid-template-columns:460px 1fr;align-items:center;gap:34px;margin-top:62px}
-.hero p{font-size:25px;margin:25px 0 40px}
-.shot{width:100%;display:block;border-radius:14px;box-shadow:0 14px 38px #060d242b;border:1px solid #7881a04d}
-.crop{overflow:hidden;background:#11162a;position:relative;border-radius:13px;box-shadow:0 12px 28px #0b132325}
-.crop img{position:absolute;max-width:none}
-figcaption{font-size:19px;margin-top:12px;color:var(--sub)}
-blockquote{font-size:30px;letter-spacing:-.5px;margin:16px 0}
-.item{padding:18px 0;border-top:1px solid var(--rule)}
-.item p{font-size:22px;margin:6px 0}
-.nums{display:flex;border-top:1px solid var(--rule);padding-top:24px;gap:44px}
-.nums b{display:block;font:38px Georgia;margin-bottom:4px}
-.path{display:grid;grid-template-columns:1fr 46px 1fr 46px 1fr 46px 1fr;align-items:center;margin:27px 0 19px}
-.path div{border-radius:15px;background:#ffffff0b;border:1px solid #b7c6e04d;height:178px;padding:20px 23px}
-.path div:first-child{background:#f3ca9212;border-color:#f3ca927a}
-.path p{font-size:21px;line-height:1.4}
-.path h3{font-size:26px;margin-top:4px}
-.path i{text-align:center;font-style:normal;font-size:32px;color:var(--accent)}
-.lane{display:grid;grid-template-columns:180px 1fr 55px 1fr 55px 1fr;align-items:center;border-top:1px solid var(--rule);padding:16px 0;min-height:96px;font-size:23px}
-.lane b{color:var(--mint)}.lane small{display:block}.lane i{font-style:normal;color:var(--accent);font-size:28px}
-.box{padding:20px 26px;background:#17213b;color:#fbf5e8;border-radius:12px}
-.box p,.box small{color:#c2cce5}.box b{color:#edc68f}
-.pair{padding:23px 0 14px;border-top:1px solid var(--rule)}
-.pair blockquote{min-height:89px;margin:12px 0}
-.pair p{font-size:22px}
-section:nth-child(7) h3{margin-top:25px!important}section:nth-child(6) .split{margin-top:22px}section:last-child .item{padding:12px 0}section:last-child .item h3{margin:5px 0;font-size:26px}section:last-child .item p{font-size:21px;margin:4px 0}section:last-child blockquote{font-size:25px;margin:9px 0}section:nth-child(5) .item{padding:12px 0}section:nth-child(5) .item p{font-size:21px}
+@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}section{margin:0}}
+header,footer,.flex{display:flex;align-items:center;justify-content:space-between}
+header{padding-bottom:19px;border-bottom:1px solid var(--line)}
+header,footer,.label{font-size:16px;font-weight:680;line-height:1.3;letter-spacing:.05em}
+header b{letter-spacing:.16em}header span,.label,strong{color:var(--brand)}
+footer{position:absolute;bottom:29px;left:70px;right:70px;border-top:1px solid var(--line);padding-top:15px;color:var(--soft);font-size:15px;font-weight:520;letter-spacing:.012em}
+h1,h2,h3,p{margin:0}h1{font-size:80px;line-height:1.13;letter-spacing:-.05em;font-weight:720}
+h2{font-size:49px;line-height:1.2;letter-spacing:-.042em;margin:42px 0 16px;font-weight:720}
+.lead{color:var(--soft);font-size:24px;line-height:1.4}
+main{margin-top:39px}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel{padding:29px 30px;border:1px solid var(--line);border-radius:21px;background:var(--card)}
+.panel h3{font-weight:680;font-size:29px;line-height:1.26;margin:16px 0 13px;letter-spacing:-.032em}
+.panel p{font-size:22px;line-height:1.56;color:var(--soft)}
+.panel em,.step em,.mint{color:var(--mint);font-style:normal}
+.note{border-left:4px solid var(--brand);padding:9px 24px;margin-top:32px;line-height:1.55;font-size:22px}
+.row{display:grid;grid-template-columns:250px 1fr;gap:22px;padding:22px 6px;border-top:1px solid var(--line);align-items:baseline}
+.row b{font-size:24px;font-weight:660;color:var(--brand)}
+.row p{font-size:22px;line-height:1.45}
+.row:last-child{border-bottom:1px solid var(--line)}
+.space{height:26px}.bar{display:flex;align-items:stretch;gap:13px}
+.step{min-height:110px;flex:1;border:1px solid var(--line);border-radius:16px;background:var(--card);display:flex;flex-direction:column;justify-content:center;padding:18px 21px;font-size:22px;font-weight:650}
+.step small{font-size:17px;font-weight:500;margin-top:6px;color:var(--soft)}
+.arr{display:grid;place-items:center;color:var(--brand);font-size:25px}
+.bar .on,.on{background:var(--glow);border-color:transparent;color:#221525}.on small{color:#583761}
+.media{display:flex;align-items:center;gap:25px}.media img{object-fit:contain;width:160px;height:166px}
+.cast{display:flex;gap:8px;align-items:end;justify-content:space-between}.cast img{width:150px;height:248px;object-fit:contain}
+.metric{font-weight:700;font-size:51px;letter-spacing:-.045em;line-height:1.12}
+.phone{box-sizing:border-box;background:#070707;border:1.5px solid #525052;color:#fff;width:324px;height:511px;border-radius:31px;padding:21px 24px 23px;display:flex;flex-direction:column;gap:9px;text-align:left}
+.phone .top{font-size:14px;text-align:center;margin-bottom:12px}.phone b{font-size:19px;font-weight:550}
+.phone p{font-size:15px;line-height:1.56;font-weight:380;min-height:65px}
+.phone img{width:135px;align-self:center;object-fit:contain;height:0;flex:1;min-height:0}
+.phone span{border-radius:10px;text-align:center;background:#212121;color:#f6d4ff;font-size:15px;line-height:42px}
+figure{margin:0}.tree{height:320px;position:relative}.tree svg{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.tree .step{width:202px;text-align:center;position:absolute;top:105px;height:110px;padding:10px}
+.tree .high{top:22px}.tree .low{top:188px}
+.cover-bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.cover-bg img{position:absolute;right:-32px;top:93px;width:694px;height:620px;object-fit:contain;opacity:.87}
+#cover{background:radial-gradient(ellipse 52% 86% at 86% 49%,#302038 0%,#070707 76%)}
+#cover main{margin-top:99px}
+#cover .cast{margin-top:61px;width:630px}
+#cover .cast img{height:214px;width:131px;mix-blend-mode:lighten}
+#decisions main{margin-top:28px}
+#decisions table{width:100%;border-collapse:collapse;table-layout:fixed;line-height:1.42;font-size:21px}
+#decisions th,#decisions td{padding:16px 20px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#decisions thead th{padding:12px 20px;font-weight:660;font-size:18px;color:var(--soft);border-top:1px solid var(--line)}
+#decisions tbody th{font-size:22px;font-weight:680}
+#decisions td:nth-child(2){color:var(--soft)}
+#decisions tr>:last-child{background:#f1e7f2}
+#decisions thead th:last-child,#decisions td b{color:var(--brand)}
+</style></head><body>
+<section id="cover" class="dark">
+<header><b>✦　 CLASSIVERSE</b><span>PRODUCT & ENGINEERING   /   P6 – P14</span></header>
 
-.contextbar{border-top:1px solid var(--rule);margin:24px 0;padding-top:16px;font-size:21px;color:#e1e4ee}
-.diagram{position:relative;display:grid;grid-template-columns:286px 53px 286px 53px 286px 53px 286px;padding-bottom:100px}
-.diagram .node{border:1px solid #bec9eb52;background:#c1d5ff0b;border-radius:15px;padding:21px 22px;position:relative;height:242px}
-.node h3{margin:8px 0}.node p,.notes p{font-size:21px;line-height:1.43}
-.node>div{position:absolute;bottom:16px;font-size:19px}
-.diagram .human{border-color:#9bdfcf92;background:#9bdfcf0e}.human b,.human .tag,.selected .tag,.selected b{color:var(--mint)}
-.diagram i{font:36px/242px Georgia;color:var(--accent);text-align:center}
-.diagram svg{position:absolute;left:0;top:242px;width:100%}
-.loop{position:absolute;top:262px;left:0;right:0;text-align:center;color:var(--mint);font-size:19px}
-.notes,.case-grid{display:grid;grid-template-columns:1fr 1fr;gap:43px}
-.notes>div{border-top:1px solid var(--rule);padding-top:16px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:38px;margin-top:32px}
-.facts>div{border-top:3px solid var(--accent);padding-top:16px}.facts p{font-size:22px}
-.sources{margin:14px 0 19px;font-size:21px}
-.sources>div{display:grid;grid-template-columns:202px 1fr;padding:13px 0;border-top:1px solid var(--rule)}
-.sources b{color:var(--mint)}
-.case-grid{margin-top:36px;gap:30px}
-.case-card{padding:28px 30px;border:1px solid #b8c8ec55;background:#e5eeff08;border-radius:16px}
-.case-card.selected{border-color:#9bdfcf80;background:#9bdfcf0b}
-.case-card p{font-size:22px}.case-card blockquote{font-size:29px;line-height:1.47;min-height:110px;margin:19px 0 5px}
-.case-card>div{border-top:1px solid var(--rule);padding-top:19px}
-.lastword{display:grid;grid-template-columns:150px 1fr;gap:24px;border-top:1px solid var(--rule);margin-top:24px;padding-top:18px;font-size:22px}
-@media print{section{margin:0}}
-</style><style>
-.desk{display:grid;grid-template-columns:1fr 1.33fr 1fr;gap:21px;margin-top:30px}
-.desk>div{border:1px solid var(--rule);padding:23px 24px;border-radius:13px;font-size:21px}
-.desk hr{border:0;border-top:1px solid var(--rule);margin:18px 0}
-.desk h3{font-size:25px}
-.desk blockquote{font-size:24px;margin:9px 0}
-.desk .box{padding:16px 19px}
-.box a{color:#9bdfcf;text-underline-offset:4px}
-#memory .item{padding:13px 0}
-#memory .item p{font-size:21px}
-#case .case-card blockquote{font-size:27px}
-#case .case-card p{font-size:21px}
-#runtime .facts p{font-size:21px}
-#runtime .sources>div{padding:12px 0}
-#persona .facts p{font-size:21px}
-#overview .lane{font-size:22px}
-#overview .path div,#memory .path div{padding:17px 18px}
-.desk{margin-top:20px;grid-template-columns:1fr 1.22fr 1.06fr}
-.desk>div{font-size:20px;padding:19px 20px;line-height:1.42}
-.desk .tag{font-size:16px}
-.desk p{margin:6px 0}
-.desk hr{margin:13px 0}
-#studio .lastword{margin-top:19px;padding-top:15px;font-size:20px}
-#architecture .node p{font-size:20px;line-height:1.38;margin:6px 0}
-#architecture .node .tag{font-size:16px}
-#architecture .node h3{font-size:28px}
-#overview .path p,#memory .path p{font-size:20px}
-#overview .lane{padding:14px 0;min-height:92px}
-#runtime .sources>div{font-size:20px}
-#memory .path{margin-bottom:20px}
-#memory .item p{font-size:20px}
-
-/* Quality desk. Same canvas and typography as the editorial chapters. */
-.qdoc .intro{font-size:23px;max-width:1280px;margin-top:12px}
-.qdoc .run{display:grid;grid-template-columns:repeat(4,1fr);gap:36px;margin:30px 0 23px}
-.qdoc .run>div{border-top:3px solid var(--accent);padding:15px 5px 0 0;position:relative}
-.qdoc .run>div:last-child{border-color:var(--mint)}
-.qdoc .run>div:last-child b{color:var(--mint)}
-.qdoc .run>div+div:before{content:'→';font:28px Georgia;color:var(--mint);position:absolute;left:-38px;top:48px}
-.qdoc h3{font-size:27px;margin:6px 0}
-.qdoc .run p,.qdoc .cards p{font-size:21px;line-height:1.47}
-.qdoc .run b,.qdoc .cards b{font-size:18px;letter-spacing:1px}
-.qdoc .band{display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:start;border-top:1px solid var(--rule);padding:15px 0;font-size:21px;line-height:1.48}
-.qdoc .band b{color:var(--mint)}
-.qdoc .cards{display:grid;grid-template-columns:1fr 1fr;gap:23px;margin:21px 0}
-.qdoc .cards article{border:1px solid var(--rule);border-radius:12px;padding:21px 25px}
-.qdoc .cards article:last-child{border-color:var(--mint)}
-.qdoc .cards article:last-child b{color:var(--mint)}
-.qdoc .cards blockquote{font-size:25px;line-height:1.46;margin:10px 0;color:inherit}
-.qdoc .cards p{margin-top:12px}
-#korean .cards article{padding:16px 24px}
-#korean .cards, #korean .run{margin:19px 0}
-.qdoc .strip{display:flex;align-items:center;justify-content:space-between;margin:27px 0 12px;font-size:21px}
-.qdoc .strip div{display:flex;align-items:center;justify-content:center;min-height:65px;color:#fff}
-.qdoc a{color:inherit;text-decoration:underline;text-underline-offset:4px}
-.qdoc .gap{height:25px}
-.qdoc .band span{color:var(--sub)}
-</style></head>
-<body>
-<section>
-<header><span>✦　CLASSIVERSE</span><span>CHARACTER EDITING　 /　QUALITY DESK</span></header>
-<div class="split hero">
-<div><div class="tag">PRIDE &amp; PREJUDICE　 /　오만과 편견</div>
-<h1 style="margin:23px 0">메리턴의 밤</h1>
-<blockquote>“왜 저렇게 말한 거야...?”</blockquote>
-<p>춤을 거절한 까닭과 굳이 외모까지 평한 이유는 다르다. 다아시가 한 말을 바탕으로 질문에 맞는 대사를 고른다.</p>
-<div class="nums"><div><b>4</b><small>인물 시점</small></div><div><b>5</b><small>핵심 사건</small></div><div><b>48</b><small>원작 모드 응답</small></div></div>
-</div><div><img class="shot" src="screens/reader.png"><figcaption>이전 버전 화면　 /　새 기능은 코드 기준으로 설명하며 추가 실행은 하지 않았다.</figcaption></div>
-</div>
-<footer><span>개인 포크　 /　01–11 독서와 원고 편집　 /　12–18 품질 관리와 가상 일정</span><span>01　/　18</span></footer>
+<main><div class="cover-bg"><img src="../web/art/pride-and-prejudice.png" alt="오만과 편견 행성"></div>
+<div class="label">선택형 독서와 콘텐츠 제작</div><h1 style="margin:23px 0">선택은 짧게,<br>이야기는 이어지게</h1>
+<p class="lead">두 작품의 선택형 원고와 콘텐츠 제작실, 별도 캐릭터 대화를 소개합니다.</p>
+<div class="cast"><img src="../web/art/liz.png" alt=""><img src="../web/art/darcy.png" alt=""><img src="../web/art/jane.png" alt=""><img src="../web/art/bingley.png" alt=""></div></main>
+<footer><span>구현 보고서   /   개인 포크의 character-lab 소스와 기본 원고 기준입니다.</span><span>01　/　20</span></footer>
 </section>
 
-<section id="overview" class="">
-<header><span>✦　CLASSIVERSE</span><span>01　 /　SYSTEM MAP</span></header>
-<h2>같은 질문이 세 가지 경로로 이어진다</h2>
-
-<p>“왜 저렇게 말한 거야...?”라는 문장이 들어와도 편집실, 채팅창, 선택 버튼의 역할과 저장 대상은 다르다.</p>
-<div class="path">
-<div><small>01　 /　작품 자료</small><h3>오만과 편견</h3><p>4명과 5개 사건<br>원작 48개와 가상 40개 분기</p></div><i>→</i>
-<div><small>02　 /　시점</small><h3>누가 무엇을 아는가</h3><p>화자와 관계, 이전 관찰<br>현재의 욕구, 말투와 제약</p></div><i>→</i>
-<div><small>03　 /　요청</small><h3>무엇을 하려는가</h3><p>편집 기준과 현재 원고<br>또는 책갈피와 진행 상태</p></div><i>→</i>
-<div><small>04　 /　서버</small><h3>경로별로 분리</h3><p>원고와 품질 기록 분리<br>생성 작업만 대기열에 등록</p></div></div>
-<div class="lane"><b>편집실</b><div>집필 기준을 정한다<small>개인 대화는 읽지 않는다</small></div><i>→</i><div>기획 → 집필 → 검토<small>고칠 수 있는 결함은 한 번 수정</small></div><i>→</i><div>사람이 승인한다<small>원고 이력과 내보내기에 반영</small></div></div>
-<div class="lane"><b>채팅창</b><div>화자의 기억을 읽는다<small>현재 공개할 수 있는 사실만</small></div><i>→</i><div>기존 답을 먼저 찾는다<small>자유 질문만 선택적으로 생성</small></div><i>→</i><div>대화에만 남긴다<small>신뢰도와 사건은 유지</small></div></div>
-<div class="lane"><b>선택 버튼</b><div>열어 둔 대사를 가져온다<small>요청 ID와 책갈피 버전 확인</small></div><i>→</i><div>감정과 회상을 계산한다<small>모델 호출 없이 연결문으로</small></div><i>→</i><div>읽은 장면을 저장한다<small>다음 사건으로 진행</small></div></div>
-<div class="lastword"><b>설계 원칙</b><span>독서와 승인은 reader.sqlite에 남긴다. 품질 관리의 자료판, 사람 판정과 가상 일정은 별도 DB에 둔다.</span></div>
-<footer><span>scene_context.py　 /　agent.py　 /　server.py　 /　repository.py</span><span>02　/　18</span></footer>
+<section id="overview" class="dark">
+<header><b>✦　 CLASSIVERSE</b><span>01   /   서비스 구성</span></header>
+<h2>독자는 이야기를 읽고, 편집자는 모든 길을 살핍니다</h2><p class="lead">독서 중에는 원고에 있는 버튼만 보입니다. 자유 대화와 콘텐츠 제작은 별도 화면에서 시작합니다.</p>
+<main><div class="bar"><div class="step ">작품과 화자 선택<small>책갈피별 독서 상태</small></div><div class="arr">→</div><div class="step on">기본 원고 또는 승인본<small>챕터를 열 때 한 판을 고정합니다.</small></div><div class="arr">→</div><div class="step ">버튼으로 진행<small>한 버튼 또는 두 선택지</small></div><div class="arr">→</div><div class="step ">완독 기록<small>읽은 대사와 고른 선택</small></div></div><div class="space"></div><div class="grid g3"><div class="panel"><div class="label">독서　 /</div><h3>원고가 정한 다음 장면</h3><p>서버가 선택한 버튼의 목적지를 찾습니다. 한 시점으로 회차를 마치면 다음 회차가 열립니다.</p></div><div class="panel"><div class="label">대화　 /chat</div><h3>읽은 범위 안에서 대화</h3><p>인물의 말투와 완독 경로를 모델에 전달합니다. 대화에 따라 원고와 친밀도가 달라지지 않습니다.</p></div><div class="panel"><div class="label">제작　 /production</div><h3>다음 독자를 위한 새 판</h3><p>편집자가 분기와 근거를 검토하고 사유를 남겨 승인합니다. 이미 열린 회차는 기존 판을 유지합니다.</p></div></div><div class="note">원작 검색과 대사 생성은 제작실의 도구입니다. 기본 원고의 독서와 수동 편집에는 모델이 필요하지 않습니다.</div></main>
+<footer><span>server.py　/　production/reader.py　/　production/chat.py　/　production/store.py</span><span>02　/　20</span></footer>
 </section>
 
-<section id="architecture">
-<header><span>✦　CLASSIVERSE</span><span>02　 /　EDITORIAL WORKFLOW</span></header>
-<h2>편집실에서 대사 한 줄이 바뀌는 과정</h2>
-<p>같은 로컬 모델 Qwen3 4B에 세 가지 역할을 차례로 맡긴다. 마지막 결정은 편집자가 내린다.</p>
-<div class="contextbar"><b>장면 자료</b>　 화자별 지식　 /　 허용한 사건 ID　 /　 필수 의미 두 가지　 /　 해석과 앞뒤 대사</div>
-<div class="diagram">
- <div class="node"><span class="tag">01　 PLAN</span><h3>기획</h3><p>해당 분기에 허용된 사건에서 근거와 표현 전략을 고른다.</p><div>출력　<b>전략과 근거 ID</b></div></div>
- <i>→</i>
- <div class="node"><span class="tag">02　 WRITE</span><h3>집필</h3><p>앞뒤를 잇는 대사를 70자 이내로 쓴다.</p><div>출력　<b>대사와 사용 근거</b></div></div>
- <i>→</i>
- <div class="node"><span class="tag">03　 REVIEW</span><h3>검토</h3><p>기획안을 가리고 인용과 누락을 표시한다.</p><div>출력　<b>인용과 수정 의견</b></div></div>
- <i>→</i>
- <div class="node human"><span class="tag">04　 EDITOR</span><h3>편집자 확인</h3><p>원고와 후보를 대조하고 승인 사유를 적는다.</p><div>결과　<b>반영 또는 유지</b></div></div>
- <svg viewBox="0 0 1304 92" aria-label="수정 필요 시 검토에서 집필로 한 번 되돌리기"><path d="M822 1 V46 Q822 59 809 59 H495 Q482 59 482 46 V5 M474 16 L482 4 L490 16" fill="none" stroke="#9bdfcf" stroke-width="2.4"/></svg>
- <div class="loop">수정 가능한 결함만 전달　 /　한 번 재집필</div>
-</div>
-<div class="notes">
- <div><b>처리 범위</b><p>기본 3회, 수정 시 최대 5회다. 후보에 없는 인용이나 근거 충돌은 보류한다. 누락과 표현 오류는 한 번 수정한다.</p></div>
- <div><b>반영 범위</b><p>본문과 기준 판을 대조한다. 저장한 원고와 승인 상태를 다시 읽어 일치할 때만 변경을 확정한다.</p></div>
-</div>
-<footer><span>draft_workflow.py　 /　plan.txt, write.txt, review.txt　 /　편집실에서 ‘대사 기획과 검토’를 눌렀을 때만 실행</span><span>03　/　18</span></footer>
+<section id="reading" class="dark">
+<header><b>✦　 CLASSIVERSE</b><span>02   /   독서 화면</span></header>
+<h2>가운데에는 익숙한 인물, 아래에는 다음 한마디</h2><p class="lead">팀의 원본 인물 영상과 정지 이미지를 다시 연결했습니다. 아래는 원고와 정지 이미지를 배치한 설명용 화면입니다.</p>
+<main><div class="grid" style="grid-template-columns:324px 324px auto;gap:26px"><div class="phone"><div class="top">오만과 편견　 /　 엘리자베스</div><b>한 곡의 값</b><p>그분 덕에 춤을 한 곡 놓쳤어. 대신 한 달은 써먹을 이야기를 얻었지.</p><img src="../web/art/liz.png" alt="엘리자베스"><span>속상했겠다.</span><span>그 사람도 어색했을까?</span></div><div class="phone"><div class="top">오만과 편견　 /　 다아시</div><b>한 곡의 값</b><p>춤을 거절할 생각이었습니다. 그분을 품평할 필요까지는 없었는데.</p><img src="../web/art/darcy.png" alt="다아시"><span>계속</span></div><div style="padding:14px 12px 0 19px"><div class="panel"><div class="label">01　 /　 선택</div><h3>태도가 달라지는 순간</h3><p>위로를 건넬지, 상대의 사정도 짚을지를 고릅니다. 각 선택에는 다른 반응이 이어집니다.</p></div><div style="height:17px"></div><div class="panel"><div class="label">02　 /　 진행</div><h3>같은 흐름을 잇는 순간</h3><p>다아시가 자신의 말을 돌아보는 동안은 한 버튼으로 이어 갑니다. 영상 재생이 어렵거나 동작 줄이기를 켜면 정지 이미지를 사용합니다.</p></div></div></div></main>
+<footer><span>web/reader.css　/　web/reader.js　/　web/art/README.md　　 제작 설명용 구성으로, 앱 실행 캡처는 포함하지 않았습니다.</span><span>03　/　20</span></footer>
 </section>
 
-<section class="paper" id="persona">
-<header><span>✦　CLASSIVERSE</span><span>03　 /　CHARACTER CONTEXT</span></header>
-<h2>첫 무도회에서 다아시는 어디까지 알고 있을까?</h2>
-<p>네 인물과 다섯 사건의 관점 20개를 정리했다. 분기 48개마다 인용할 수 있는 사건과 답에 필요한 뜻을 지정한다.</p>
-<div class="facts">
-<div><span class="tag">CHARACTER　 /　인물</span><h3>누구의 목소리인가</h3><p>호칭과 욕구, 행동 원칙, 예문과 반례를 함께 쓴다. 다아시는 지인에게 격식을 차리고 자기 말을 정정한다.</p></div>
-<div><span class="tag">KNOWLEDGE　 /　시점</span><h3>무엇을 모르는가</h3><p>원작에서 엘리자베스는 평가를 듣는다. 이 각색의 다아시는 그분이 들었는지 모른다.</p></div>
-<div><span class="tag">BRANCH　 /　선택</span><h3>왜 지금 이 말을 하는가</h3><p>‘빙리의 권유를 끊으려 했다’는 허용한 해석이다. 원작에 명시된 동기로 기록하지 않는다.</p></div>
-</div>
-<div class="sources">
-<div><b>편집실</b><div>현재와 직전 사건의 관찰, 단계별 태도, 추측과 감정을 구분한다. 기획과 집필에는 현재 원고를, 검토에는 후보를 보낸다. 개인 채팅은 제외한다.</div></div>
-<div><b>독서 중 대화</b><div>같은 책갈피와 원작 화자의 최근 선택 2개와 대화 3개까지 불러온다. 회상과 이미 작성한 답을 우선하고, 로컬 생성을 켠 자유 질문에만 모델을 사용한다.</div></div>
-</div>
-<div class="box" style="font-size:21px"><b>현재 범위　 /　한 작품의 맥락 제공</b><p style="margin:5px 0">모델 가중치는 바뀌지 않는다. 새 작품을 넣으려면 그 작품의 인물, 사건, 관찰 범위와 분기 대사를 따로 작성해야 한다.</p></div>
-<footer><span>scene_facts.py　 /　scene_context.py　 /　agent.py　 /　원작의 사건과 각색한 감정 표현을 구분해 관리</span><span>04　/　18</span></footer>
-</section>
-
-<section class="paper" id="branching">
-<header><span>✦　CLASSIVERSE</span><span>04　 /　BRANCH WRITING</span></header>
-<h2>다시 합류하기 전에 질문마다 다른 답을 준다</h2>
-<div class="box" style="margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center">
-<div><b>기존 공개 데이터　 /　12 → 14, 13 → 14</b><p>“왜 저렇게 말한 거야...?”와 “우연 아닐까?”</p></div>
-<div><blockquote style="margin:0 0 5px">“우연이라고 생각했습니다.”</blockquote><small>이유를 물어도 시선이 우연이었는지에 관한 답이 나온다.</small></div></div>
-<div class="split">
-<div class="pair"><span class="tag">A　 /　거절 의도와 뒤늦은 망설임</span><blockquote>“춤을 거절할 생각이었습니다.<br>그분을 품평할 필요까지는 없었는데.”</blockquote>
-<p>다아시가 거절한 것은 춤이다. 상대를 평가한 말까지는 변명하지 못해 문장을 흐린다.</p>
-<div class="item" style="margin-top:20px"><b>이어지는 말</b><p>“말을 줄일 기회가 제게도 있었군요. 바로 그분 얘기를 꺼내기 전에요.”</p></div></div>
-<div class="pair"><span class="tag">B　 /　시선과 우연</span><blockquote>“우연이라 해 두지요.<br>두 번째까지는 저도 그렇게 여겼습니다.”</blockquote>
-<p>다아시는 이미 몇 번이나 그쪽을 봤는지 세고 있다. 횟수로 관심을 드러내고 직접 고백은 미룬다.</p>
-<div class="item" style="margin-top:20px"><b>이어지는 말</b><p>“세 번째를 세고 있던 게 문제겠군요.”</p></div></div>
-</div>
-<div style="border-top:1px solid var(--rule);padding-top:17px"><b>합류</b>　 엘리자베스가 이 일을 친구들에게 재미있는 일화로 옮긴다. 두 경로에서 기억하는 질문은 서로 다르다.</div>
-<footer><span>공개 FE ccff0d32의 정적 장면과 새 각색 비교　 /　branches.py의 응답과 연결문　 /　속마음은 각색</span><span>05　/　18</span></footer>
-</section>
-
-<section>
-<header><span>✦　CLASSIVERSE</span><span>05　 /　POINT OF VIEW</span></header>
-<h2>같은 무도회, 서로 다른 기억</h2>
-<p>네 사람이 목격한 사실, 전해 들은 일, 추측과 속마음을 나눈 뒤 각자의 말투로 장면을 시작한다.</p>
-<div class="split" style="grid-template-columns:710px 1fr;gap:48px">
-<div><img class="shot" src="screens/elizabeth.png"><figcaption>이전 화면　 /　엘리자베스는 농담으로 상처를 감춘다.</figcaption></div>
-<div>
-<div class="item"><span class="tag">01　 /　화자 구분</span><h3>“방금 네가 한 말 기억해?”</h3><p>대화로 이유를 물은 뒤 우연에 관한 선택지를 눌렀다. 다아시는 더 최근의 답을 회상한다.</p></div>
-<div class="crop" style="height:155px"><img style="width:1200px;left:-565px;top:-630px" src="screens/recall.png"></div>
-<div class="item" style="margin-top:22px"><span class="tag">02　 /　원작과 가상 분리</span><p>제인에게 다아시의 대화가 보이지 않는다. 가상 모드의 사과는 다른 가정과 원작의 기억에 남지 않는다.</p></div>
-</div>
-</div>
-<footer><span>화면은 이전 버전 기록　 /　현재는 같은 책갈피와 화자의 기억만 쓰며 회상 답변을 다음 회상에서 제외한다.</span><span>06　/　18</span></footer>
-</section>
-
-<section class="paper">
-<header><span>✦　CLASSIVERSE</span><span>06　 /　EDITORIAL CONTROL</span></header>
-<h2>원작의 사실과 인물의 말투를 나눠 검토한다</h2>
-<p>앞선 발언과 질문, 고칠 대사, 연결문, 합류 사건과 다음 장면을 같은 화면에 둔다.</p>
-<div class="split" style="gap:48px">
-<div><div class="crop" style="height:339px"><img src="screens/blocked.png" style="width:1170px;left:-527px;top:-422px"></div>
-<h3 style="margin-top:23px"><b>보류</b>　춤을 거절한 사람은 누구인가</h3>
-<p style="font-size:22px">“그분이 춤을 거절했습니다.”는 사건의 주체를 뒤집는다. 이 문장은 보류 기록만 남길 수 있다.</p></div>
-<div><div class="crop" style="height:339px"><img src="screens/studio.png" style="width:1170px;left:-527px;top:-422px"></div>
-<h3 style="margin-top:23px"><b style="color:var(--mint)">검토 후 승인</b>　말끝을 흐리는 이유</h3>
-<p style="font-size:22px">“없었는데.”는 다아시의 평소 어미와 다르다. 다음 문장에서 스스로 말을 고치는 흐름을 살리려면 어미 유지에 체크하고 사유를 남긴다.</p></div>
-</div>
-<footer><span>이전 편집 화면 발췌　 /　현재는 별도 미리보기 기록과 맥락 확인이 있어야 승인된다.</span><span>07　/　18</span></footer>
-</section>
-
-<section id="studio" class="paper">
-<header><span>✦　CLASSIVERSE</span><span>07　 /　EDITOR'S DESK</span></header>
-<h2>편집실에서 바뀐 한 줄을 확인하는 순서</h2>
-
-<p>원고를 바꾸기 전에 질문의 대상을 정한다. 동기와 수단을 밝히는 선택과 말끝에 망설임을 남기는 선택을 구분한다.</p>
-<div class="desk">
-<div><span class="tag">01　 /　장면과 인물</span><h3>다아시　·　3장</h3><p>체면을 지키면서 한 부분만 고쳐 말한다. 지인에게 격식을 갖춘다.</p>
-<hr><b>근거 F01</b><p>잘 모르는 상대와 춤추기를 꺼린다고 말했다.</p>
-<b>근거 F02와 F03</b><p>빙리가 소개를 권하자 외모를 평했다.</p>
-<hr><b>이 각색의 제한</b><p>베넷 양이 그 말을 들었는지 모른다.</p></div>
-<div><span class="tag">02　 /　앞뒤를 이어 읽기</span><h3>거절 의도와 망설임</h3>
-<p>“빙리는 제게 춤 한 곡을 권했습니다. 저는 그만, 청하지도 않은 평까지 내놓았습니다.”</p>
-<hr><b>독자　“왜 저렇게 말한 거야...?”</b>
-<div class="box" style="margin:17px 0"><small>기본 원고</small><blockquote>“춤을 거절할 생각이었습니다. 그분을 품평할 필요까지는 없었는데.”</blockquote></div>
-<p>“말을 줄일 기회가 제게도 있었군요. 바로 그분 얘기를 꺼내기 전에요.”</p></div>
-<div><span class="tag">03　 /　검토와 결정</span><h3>남기고 싶은 여운</h3>
-<p>‘없었는데.’가 뒤의 정정을 이끄는지 읽는다. 말투 예외는 사유를 적고 유지할 수 있다.</p>
-<hr><b>수정 후 확인</b><p>앞뒤 연결, 동일 대사, 높임말, 주체와 시점을 다시 살핀다. 직접 수정하면 이전 후보와의 연결을 해제한다.</p>
-<hr><b>편집 사유와 승인</b><p>기준 원고와 자료 버전이 달라지면 입력한 문장을 유지한 채 최신본과 비교한다.</p></div>
-</div>
-<div class="lastword"><b>승인 이력</b><span>과거 문장을 불러오면 새 검토가 시작된다. 다시 승인해도 이전 원고와 결정 사유가 남는다.</span></div>
-<footer><span>web/studio.js의 구성과 실제 원고를 옮긴 설명도　 /　새 실행 화면이나 모델 응답이 아님</span><span>08　/　18</span></footer>
+<section id="branching" class="dark">
+<header><b>✦　 CLASSIVERSE</b><span>03   /   분기와 합류</span></header>
+<h2>두 번 고르고, 두 번 같은 사건으로 돌아옵니다</h2><p class="lead">〈보헤미아 스캔들〉 첫 회차의 홈즈 시점입니다. 한 버튼으로 이어지는 장면은 묶어서 표시했습니다.</p>
+<main><figure class="tree"><svg viewBox="0 0 1300 320" fill="none" stroke="#b588c2" stroke-width="3"><path d="M101 160 C195 160 173 77 320 77 S430 160 539 160 S610 77 758 77 S890 160 977 160 H1197 M101 160 C195 160 173 243 320 243 S430 160 539 160 S610 243 758 243 S890 160 977 160"/></svg><div class="step " style="left:0px">시작<small>계단 이야기</small></div><div class="step high" style="left:219px">관찰<small>열일곱 칸</small></div><div class="step low" style="left:219px">친구<small>관찰의 의미</small></div><div class="step on" style="left:438px">공통 사건 1<small>책상 위 편지</small></div><div class="step high" style="left:657px">불빛<small>글자를 발견</small></div><div class="step low" style="left:657px">촉감<small>등불로 이동</small></div><div class="step on" style="left:876px">공통 사건 2<small>종이의 지명</small></div><div class="step " style="left:1095px">마지막 구간<small>손님의 의뢰</small></div></figure><div class="space"></div><div class="grid g3"><div class="panel"><div class="metric">14</div><p style="margin-top:7px">원고에 들어 있는 전체 장면</p></div><div class="panel"><div class="metric">12</div><p style="margin-top:7px">한 번 읽을 때 만나는 장면</p></div><div class="panel"><div class="metric">4</div><p style="margin-top:7px">두 선택을 조합한 전체 경로</p></div></div></main>
+<footer><span>books/sherlock-holmes/gutenberg-1661/visitor-holmes.json　　 위 숫자는 원고 구조에서 계산한 값입니다.</span><span>04　/　20</span></footer>
 </section>
 
 <section id="case">
-<header><span>✦　CLASSIVERSE</span><span>08　 /　EDITORIAL DECISION</span></header>
-<h2>“왜”라고 물었는데, 무슨 일이 있었는지만 답했다</h2>
-<p>메리턴 무도회　 /　다아시 시점　 /　독자의 질문　“왜 저렇게 말한 거야...?”</p>
-<div class="case-grid">
- <div class="case-card"><span class="tag">01　 /　이전 버전의 실제 출력</span>
- <p>기획 단계는 권유와 거절, 외모 평가를 차례로 정리했다. 이어서 집필 단계가 아래 문장을 냈다.</p>
- <blockquote>“빙리가 낯선 숙녀와 춤추라고 했는데, 저는 거절하고 그 외모를 평했습니다.”</blockquote>
- <div><b>이전 모델 판정　 /　통과</b><p>사건의 주체는 맞았다. 그러나 춤 한 곡을 거절하면서 왜 외모까지 평가했는지는 알기 어렵다.</p></div></div>
- <div class="case-card selected"><span class="tag">02　 /　유지한 편집 원고</span>
- <p>기존 원고에는 춤을 거절하려던 의도와 품평까지 한 데 대한 머뭇거림이 함께 있다.</p>
- <blockquote>“춤을 거절할 생각이었습니다.<br>그분을 품평할 필요까지는 없었는데.”</blockquote>
- <div><b>이어지는 말</b><p>“말을 줄일 기회가 제게도 있었군요. 바로 그분 얘기를 꺼내기 전에요.”</p></div></div>
-</div>
-<div class="lastword"><b>현재 구현</b><span>동기와 수단, 또는 거절 의도와 망설임 중 한 쌍을 선택한다. 검토 모델은 각 항목에 후보 속 구절을 인용하거나 누락을 표시한다.</span></div>
-<footer><span>역할별 입력을 바꾸기 전의 Qwen3 4B 기록　 /　현재 코드로 다시 실행한 결과는 포함하지 않았다.</span><span>09　/　18</span></footer>
+<header><b>✦　 CLASSIVERSE</b><span>04   /   대사 편집 사례</span></header>
+<h2>두 갈래가 같은 웃음소리로 이어지는 이유</h2><p class="lead">첫 무도회에서 다아시는 빙리에게 한 말을 돌아봅니다. 다음 두 질문은 각각 다른 답을 기다립니다.</p>
+<main><div class="grid g2"><div class="panel"><div class="label">선택 A　 /　 이유</div><h3>“왜 저렇게 말한 거야...?”</h3><p>“춤을 거절할 생각이었습니다. 그분을 품평할 필요까지는 없었는데.”<br><br><em>춤을 거절한 이유와 상대를 평가한 실수를 가릅니다.</em></p></div><div class="panel"><div class="label">선택 B　 /　 가정</div><h3>“그분이 들었다면요?”</h3><p>“사과를 드려야겠지요. 못 들으셨기를 바라는 건 제 편의일 뿐입니다.”<br><br><em>상대가 들었는지 확인하지 못한 상태를 유지합니다.</em></p></div></div><div class="space"></div><div class="panel"><div class="label">갈래별 한마디 뒤에 만나는 공통 사건</div><h3>“음악이 그치자 홀 반대편에서도 웃음소리가 들린다.”</h3><p>두 경로에서 모두 들을 수 있는 소리입니다. 엘리자베스가 무엇을 들었고 누구를 보고 웃었는지는 다아시가 단정할 수 없습니다.</p></div></main>
+<footer><span>branches.py　/　books/pride-and-prejudice/continuations.json　/　scene_facts.py</span><span>05　/　20</span></footer>
 </section>
 
-<section id="memory" class="">
-<header><span>✦　CLASSIVERSE</span><span>09　 /　READING HISTORY</span></header>
-<h2>독자가 읽은 문장과 편집자의 새 원고를 분리한다</h2>
-
-<p>책갈피 하나에서 다아시의 첫 장면을 연 뒤, 다른 탭의 편집자가 원고를 바꾼 상황을 가정한다.</p>
-<div class="path">
-<div><small>01　 /　첫 열람</small><h3>기본 원고 고정</h3><p>해당 화자의 도입과 선택지,<br>응답, 연결문과 합류문 보관</p></div><i>→</i>
-<div><small>02　 /　편집자</small><h3>수정본 승인</h3><p>검토 ID, 사유, 기준 버전과<br>변경한 문장을 함께 기록</p></div><i>→</i>
-<div><small>03　 /　기존 책갈피</small><h3>보던 문장으로 진행</h3><p>선택 시 고정했던 응답 사용<br>신뢰와 회상도 함께 보존</p></div><i>→</i>
-<div><small>04　 /　새 책갈피</small><h3>최신 승인본 적용</h3><p>아직 열지 않았던 인물과<br>장면은 최신 원고에서 시작</p></div>
-</div>
-<div class="split" style="margin-top:25px">
-<div><div class="item"><b>원작 모드</b><p>인물별로 최근 선택 2개와 회상 대상 대화 3개를 장면 순서로 배치한다. 같은 장면에서는 대화 뒤에 선택이 온다.</p></div>
-<div class="item"><b>가상 모드</b><p>각 가정마다 대화와 신뢰를 새로 시작한다. 다른 가정과 원작의 선택을 회상하거나 사실로 가져오지 않는다.</p></div></div>
-<div><div class="item"><b>동시에 두 탭에서 진행한 경우</b><p>선택과 대화 저장 직전에 책갈피 버전을 확인한다. 같은 요청의 재전송은 저장된 결과를 돌려주고, 뒤늦은 답은 폐기한다.</p></div>
-<div class="item"><b>이전 저장본을 여는 경우</b><p>기존 SQLite 파일을 먼저 백업한다. 옛 기록에서 사라진 도입이나 합류문은 현재 자료로 채우고 이전 기록임을 표시한다.</p></div></div>
-</div>
-<div class="lastword"><b>독서 범위</b><span>작품과 판본, 세 개의 로컬 책갈피, 모드와 화자를 기준으로 구분한다. 로그인과 기기 간 동기화는 제공하지 않는다.</span></div>
-<footer><span>repository.py　 /　shelf, journal, turns, previews, decisions, receipts</span><span>10　/　18</span></footer>
+<section id="studio">
+<header><b>✦　 CLASSIVERSE</b><span>05   /   콘텐츠 제작실</span></header>
+<h2>분기 하나를 추가하면 뒤의 장면도 다시 읽습니다</h2><p class="lead">편집자는 작품과 판본, 회차, 화자를 선택한 뒤 장면을 직접 고치거나 로컬 모델에 초안을 요청합니다.</p>
+<main><div class="bar"><div class="step ">한 버튼 구간 선택<small>일반 장면만 선택합니다.</small></div><div class="arr">→</div><div class="step on">반응 두 개 작성<small>서로 다른 질문과 답입니다.</small></div><div class="arr">→</div><div class="step ">기존 목적지에 합류<small>공통 사건으로 고정합니다.</small></div><div class="arr">→</div><div class="step ">경로별로 읽기<small>검토 후 승인합니다.</small></div></div><div class="space"></div><div class="row"><b>챕터 집필</b><p>공통 사건과 이동 순서를 유지하고, 일반 장면의 대사와 감정, 두 갈래 선택 문구를 제안합니다.</p></div><div class="row"><b>두 갈래 만들기</b><p>서버가 연결을 먼저 배치합니다. 독자가 받는 친밀도는 기존 이동에서 한 번만 반영하도록 옮깁니다.</p></div><div class="row"><b>이 대사만 다시 쓰기</b><p>해당 장면의 대사와 감정, 근거를 바꿉니다. 나머지 장면과 버튼은 유지합니다.</p></div><div class="row"><b>이전 판과 비교</b><p>편집 전후를 대조하고 경로별 검토 의견을 확인합니다. 이전 원고로 돌아갈 때도 새 판을 남깁니다.</p></div></main>
+<footer><span>web/production.html　/　web/production.js　/　production/store.py</span><span>06　/　20</span></footer>
 </section>
 
-<section id="runtime" class="paper">
-<header><span>✦　CLASSIVERSE</span><span>10　 /　LOCAL RUNTIME</span></header>
-<h2>로컬 생성이 멈춰도 읽기와 직접 편집은 계속된다</h2>
-
-<p>기존에는 모델이 응답하는 동안 모든 요청이 같은 잠금을 기다렸다. 이제 모델에 보내는 작업만 순서대로 실행한다.</p>
-<div class="facts">
-<div><span class="tag">QUEUE　 /　실행 1개와 대기 2개</span><h3>대기까지 포함한 기한</h3><p>자유 대화 12초, 편집 90초다. 취소된 결과는 쓰지 않는다. 실행 중인 호출은 끝날 때까지 자리를 점유한다.</p></div>
-<div><span class="tag">OLLAMA　 /　로컬 전용</span><h3>역할별 출력 길이</h3><p>기획 192, 집필 160, 검토 384토큰을 배정한다. 로컬 모델 식별값이 작업 중 바뀌거나 출력이 잘리면 보류한다.</p></div>
-<div><span class="tag">SQLITE　 /　저장</span><h3>짧은 쓰기 구간</h3><p>생성 전에 DB 작업을 마친다. 결과를 받을 때 기준 버전이 바뀌었으면 이전 답으로 덮어쓰지 않는다.</p></div>
-</div>
-<div class="sources">
-<div><b>대화 장애</b><div>자유 생성은 최대 한 번이다. 허용된 집필 예문이 있으면 출처와 함께 제공하고 없으면 보류한다. 고정 선택지는 생성 대기열을 쓰지 않는다.</div></div>
-<div><b>편집 장애</b><div>기획 근거 부재, 잘못된 인용, 형식 오류나 근거 충돌은 보류한다. 직접 쓴 문장은 별도 미리보기와 편집자의 확인을 거쳐 승인할 수 있다.</div></div>
-<div><b>구현의 한계</b><div>같은 모델이 세 역할을 맡는다. 구조와 인용의 유효성을 검사해도 문학적 해석까지 보장할 수 없다. 새 동작의 응답 품질과 속도는 측정하지 않았다.</div></div>
-</div>
-<div class="box" style="font-size:19px"><b>설계 참고</b>　<a href="https://www.anthropic.com/research/building-effective-agents">Anthropic 워크플로</a>　 /　<a href="https://docs.ollama.com/capabilities/structured-outputs">Ollama 구조화 출력</a>　 /　<a href="https://www.sqlite.org/lang_transaction.html">SQLite 트랜잭션</a>　 /　<a href="https://aclanthology.org/2024.findings-acl.197/">TimeChara</a>　 /　<a href="https://www.gutenberg.org/files/1342/1342-h/1342-h.htm">원작</a></div>
-<footer><span>model_jobs.py　 /　dialogue.py　 /　server.py　 /　시간과 토큰은 코드의 설정값이며 실측 결과가 아님</span><span>11　/　18</span></footer>
-</section>
-<section class="qdoc " id="quality">
-<header><span>✦　CLASSIVERSE</span><span>11　 /　QUALITY DESK</span></header>
-<h2>독서와 품질 관리는 서로 다른 기록을 쓴다</h2>
-<p class="intro">독서와 편집의 기존 세 경로를 유지했다. 화면 상단의 ‘품질 관리’에서 이전 응답과 장면 기준, 한국어 대화문, 가상 일정을 각각 검토한다.</p>
-<div class="run"><div><b>작업 선택</b><h3>품질 관리 화면</h3><p>응답 검토, 장면 근거, 한국어 대화, 일정 도구와 운영 기록</p></div>
-<div><b>요청 구분</b><h3>로컬 서버</h3><p>작업과 요청을 구분해 지정한 모듈로만 전달</p></div>
-<div><b>처리</b><h3>전용 모듈</h3><p>입력과 기준을 확인하고 결정과 수정 이력을 보관</p></div>
-<div><b>저장</b><h3>quality.sqlite</h3><p>요청별 트랜잭션으로 완료하거나 취소</p></div></div><div class="cards"><article><b>독서와 원고　 /　 reader.sqlite</b><blockquote>편집자가 승인한 원고만 독서 경로에 반영</blockquote><p>기존 책갈피에 고정한 대사는 기본 원고까지 채팅과 선택 버튼에서 함께 사용한다. 승인과 보류 직후에는 저장된 상태와 기준 원고를 대조한다.</p></article>
-<article><b>품질 관리　 /　 quality.sqlite</b><blockquote>검토자의 판정은 원고와 분리</blockquote><p>이전 생성 자료와 사람이 작성한 대화, 가상 일정, 관찰 노트를 관리한다. 장면 근거 탭은 원고 자료에서 직접 읽으며 독자의 대화는 가져오지 않는다.</p></article></div><div class="band"><b>기록 실패 시</b><span>처리 경로와 시간은 원 작업과 별도로 남긴다. 운영 기록의 DB 쓰기가 실패하면 그 기록을 건너뛴다. 이미 확정된 원고와 독서 이력은 유지한다.</span></div>
-<footer><span>server.py　 /　quality/api.py　 /　web/quality.js　 /　로컬 편집자용 화면이며 인증은 포함하지 않음</span><span>12　/　18</span></footer>
+<section id="architecture" class="dark">
+<header><b>✦　 CLASSIVERSE</b><span>06   /   생성과 검토 구조</span></header>
+<h2>기획과 집필은 근거를 공유하고, 검토는 경로를 읽습니다</h2><p class="lead">역할별로 입력과 출력 형식을 구분했습니다. 로컬 모델 하나를 순차 호출하며 연결과 승인 권한은 서버에 둡니다.</p>
+<main><div class="bar"><div class="step ">01　자료 선별<small>화자와 공개 회차 제한</small></div><div class="arr">→</div><div class="step ">02　기획<small>장면별 근거와 목표</small></div><div class="arr">→</div><div class="step ">03　집필<small>최대 5개 장면씩</small></div><div class="arr">→</div><div class="step ">04　구조 검사<small>경로와 합류 확인</small></div><div class="arr">→</div><div class="step on">05　맥락 검토<small>경로별 인용 대조</small></div></div><div class="space"></div><div class="grid g3"><div class="panel"><div class="label">입력　 /　 기획</div><h3>이번 장면에서 아는 것</h3><p>직전 회차의 공통 맺음말과 화자가 아는 사건, 관계를 참고합니다. 집필에는 각 장면에 연결된 근거만 사용합니다.</p></div><div class="panel"><div class="label">대조　 /　 검토</div><h3>고르지 않은 답까지 비교</h3><p>경로를 따라 첫 반응과 합류 대사를 인용합니다. 다른 갈래의 말을 현재 경로의 사실로 가져왔는지 살핍니다.</p></div><div class="panel"><div class="label">결정　 /　 편집자</div><h3>한 장면 수정 후 전체 재검토</h3><p>한 장면으로 좁혀지는 결함은 한 번만 자동 수정합니다. 문제가 남으면 보류하고 편집자가 판단합니다.</p></div></div><div class="note">모델 없이도 구조 검토와 직접 편집을 진행할 수 있습니다. 규칙 검토와 모델의 맥락 검토는 이력에서 구별합니다.</div></main>
+<footer><span>production/workflow.py　/　production/prompts/　/　production/review.py　/　model_jobs.py</span><span>07　/　20</span></footer>
 </section>
 
-<section class="qdoc paper" id="evidence">
-<header><span>✦　CLASSIVERSE</span><span>12　 /　SCENE EVIDENCE</span></header>
-<h2>같은 무도회라도 질문마다 인용할 근거가 다르다</h2>
-<p class="intro">네 인물이 다섯 사건을 보는 관점 20개를 작성했다. 원작 선택지 48개에는 각각 두 가지 필수 의미, 근거 ID, 허용된 해석과 공개 범위가 있다.</p>
-<div class="run"><div><b>판본</b><h3>영문판 1342</h3><p>작품과 장 번호, 사건 위치와 자료판을 기록</p></div>
-<div><b>사건</b><h3>누가 무엇을 했나</h3><p>행위자, 대상, 행동, 직접 관찰인지 전언인지 구분</p></div>
-<div><b>관점</b><h3>어디까지 아는가</h3><p>다아시는 그 말을 베넷 양이 들었는지 단정할 수 없다.</p></div>
-<div><b>질문</b><h3>어떤 뜻이 필요한가</h3><p>특정 분기의 관련 근거만 집필과 검토에 제공</p></div></div><div class="cards"><article><b>ball.darcy.0　 /　 F01, F02, F03</b><blockquote>“왜 저렇게 말한 거야...?”</blockquote><p>빙리의 권유, 다아시의 거절과 품평이 근거다. 권유를 끊기 위해 외모를 핑계로 삼았다는 해석과 뒤늦은 망설임을 보여 주는 편집 목적을 나눴다.</p></article>
-<article><b>ball.darcy.2　 /　 F04</b><blockquote>“우연 아닐까?”</blockquote><p>눈이 마주치자 시선을 거둔 행동만 인용한다. 독자가 말한 시선의 횟수를 확정하거나 이후의 감정을 앞당기지 않는다.</p></article></div><div class="band"><b>가상 분기 40개</b><span>독립된 가정과 시작 대사만 쓴다. 장면 ID에 if.를 붙이고 원작 사건과 장 번호는 비워 둔다.</span></div>
-<footer><span>scene_facts.py　 /　scene_context.py　 /　<a href="https://www.gutenberg.org/files/1342/1342-h/1342-h.htm">Project Gutenberg 원작 3장</a>　 /　한국어 대사는 각색</span><span>13　/　18</span></footer>
+<section id="fullpaths">
+<header><b>✦　 CLASSIVERSE</b><span>07   /   경로 수 관리</span></header>
+<h2>합류는 장면 복제를 줄이고, 한 버튼은 조합을 줄입니다</h2><p class="lead">같은 장면에 다시 모여도 앞에서 어떤 답을 골랐는지는 다릅니다. 검토할 경로 수와 장면 수를 따로 관리합니다.</p>
+<main><div class="grid g2"><div class="panel"><div class="label">독립된 두 갈래 선택이 이어질 때</div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>1회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#9350a2;height:100%;width:6.25%;border-radius:8px"></div></div><b style="width:103px;text-align:right">2개 경로</b></div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>2회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#9350a2;height:100%;width:12.5%;border-radius:8px"></div></div><b style="width:103px;text-align:right">4개 경로</b></div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>3회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#9350a2;height:100%;width:25%;border-radius:8px"></div></div><b style="width:103px;text-align:right">8개 경로</b></div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>4회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#9350a2;height:100%;width:50%;border-radius:8px"></div></div><b style="width:103px;text-align:right">16개 경로</b></div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>5회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#c8685e;height:100%;width:100%;border-radius:8px"></div></div><b style="width:103px;text-align:right">32개 경로</b></div></div><div><div class="row"><b>48장면 이내</b><p>시작점에서 모든 장면에 도달해야 합니다. 순환과 끊어진 연결을 차단합니다.</p></div><div class="row"><b>5회 이내 합류</b><p>가장 긴 갈래도 결말 전에 공통 사건으로 돌아와야 합니다.</p></div><div class="row"><b>최대 16경로</b><p>17번째 경로를 찾으면 중단합니다. 10턴보다 짧은 경로는 경고합니다.</p></div></div></div><div class="note">현재 원고는 각 시점에서 선택을 두 번 제시합니다. 다섯 번째 독립 분기가 필요하다면 한 버튼으로 잇거나 다음 회차로 나누는 편이 적절합니다.</div></main>
+<footer><span>production/review.py　/　제약은 이 프로젝트에서 정한 편집 기준입니다.</span><span>08　/　20</span></footer>
 </section>
 
-<section class="qdoc " id="lineage">
-<header><span>✦　CLASSIVERSE</span><span>13　 /　DEVELOPMENT DATA</span></header>
-<h2>기록 96건을 보존하고 본문 71건을 검토한다</h2>
-<p class="intro">첫 무도회 질문 7종을 인물과 시드, 네 가지 프롬프트 버전으로 바꾼 과거 자료다. 경고의 유무는 당시 규칙의 결과이며 현재 버전의 정확도를 뜻하지 않는다.</p>
-<div class="strip"><div style="width:39.583%;background:#975133">본문과 경고　38건</div><div style="width:34.375%;background:#177464">본문과 무경고　33건</div><div style="width:26.042%;background:#555b7a">빈 출력　25건</div></div><div class="run"><div><b>입력  /  원본 세 파일</b><h3>출처 고정</h3><p>파일명, 내용 지문과 행 번호를 기록한다. 원문은 유지한다.</p></div>
-<div><b>형식과 결측</b><h3>격리</h3><p>출처가 달라진 파일은 격리한다. 빈 출력에는 점수를 주지 않는다.</p></div>
-<div><b>질문과 응답</b><h3>중복 추적</h3><p>NFC와 공백을 정리한 비교본으로 질문과 답을 따로 묶는다.</p></div>
-<div><b>검토 ID</b><h3>1차 12건</h3><p>경고 6건과 무경고 6건을 골랐다. 사람의 검토 결과는 비어 있다.</p></div></div><div class="band"><b>왜 남겼나</b><span>V4-11과 V4-12는 서로 다른 질문에 같은 대사가 돌아온 사례다. 문자열을 중복 제거하면 질문별 오류를 놓치므로 각각의 검토 ID를 보존한다.</span></div>
-<div class="band"><b>원인 미확정</b><span>v1의 24건과 v2의 Q0-22에는 본문 없이 ValueError만 남았다. 생성과 저장 중 어느 단계에서 실패했는지 확정할 수 없다.</span></div>
-<div class="band"><b>다시 불러오기</b><span>같은 자료판이면 기존 판정을 유지한다. 파일이 불완전하거나 판정 기준이 달라진 자료판에는 새 평가 기록을 섞지 않는다.</span></div>
-<footer><span>quality/records.py　 /　evidence/qwen.json, v3.json, v4.json　 /　개발 자료 한정</span><span>14　/　18</span></footer>
+<section id="catalog" class="dark">
+<header><b>✦　 CLASSIVERSE</b><span>08   /   작품과 판본</span></header>
+<h2>두 작품에서 여섯 인물의 시점을 제공합니다</h2><p class="lead">작품마다 하나의 판본을 활성화합니다. 회차와 화자를 조합하면 기본 원고 26편이 됩니다.</p>
+<main><div class="grid g2"><div class="panel"><div class="media"><img src="../web/art/pride-and-prejudice.png" alt="오만과 편견"><div><div class="label">5회차 × 4명　 /　 20편</div><h3>오만과 편견</h3></div></div><p style="margin-top:20px">엘리자베스, 다아시, 제인, 빙리의 시점입니다. 기존 대사에 두 번째 선택과 공통 사건을 덧붙여 한 경로가 11장면으로 이어집니다.</p></div><div class="panel"><div class="media"><img src="../web/art/sherlock-holmes.png" alt="셜록 홈즈의 모험"><div><div class="label">3회차 × 2명　 /　 6편</div><h3>셜록 홈즈의 모험</h3></div></div><p style="margin-top:20px">첫 단편 〈보헤미아 스캔들〉을 홈즈와 왓슨의 시점으로 각색했습니다. 한 경로가 12장면으로 이어집니다.</p></div></div><div class="note">기본 원고에는 편당 14장면과 4경로가 있습니다. 전체 364장면과 104경로는 회차별 구성을 합산한 수치입니다. 실제 이용자가 읽은 횟수나 실행한 검토 건수와는 구별합니다.</div></main>
+<footer><span>production/catalog.py　/　production/austen.py　/　books/README.md</span><span>09　/　20</span></footer>
 </section>
 
-<section class="qdoc paper" id="reviews">
-<header><span>✦　CLASSIVERSE</span><span>14　 /　HUMAN REVIEW</span></header>
-<h2>말투가 적절해도 사실을 뒤바꾸면 고쳐야 한다</h2>
-<p class="intro">V4-01에서 “빙리가 춤 권유를 거절했을 때”라고 답했지만 당시 경고는 말끝에만 붙었다. 누가 권유했고 누가 거절했는지 확인하는 기준을 말투와 분리했다.</p>
-<div class="run"><div><b>A와 B</b><h3>독립 판정</h3><p>다른 검토자의 점수, 버전과 경고를 가리고 응답 구절을 직접 인용</p></div>
-<div><b>네 가지 항목</b><h3>0~2점과 근거</h3><p>의도, 사실, 말투, 맥락을 나눠 평가하고 위험과 주오류를 기록</p></div>
-<div><b>별도 조정자</b><h3>차이와 이유</h3><p>점수와 의견 차이를 비교해 근거 부족과 기준의 모호함 등을 구별</p></div>
-<div><b>개선 접수</b><h3>책임과 종료 조건</h3><p>원판정은 남겨 두고 개선안, 담당 가명과 처리 근거를 연결</p></div></div><div class="band"><b>수용 또는 수정</b><span>네 점수가 모두 2점이고 위험과 주오류가 없을 때만 수용한다. 그 외 일반 결함은 수정한다. 점수의 합계로 위험을 상쇄하지 않는다.</span></div>
-<div class="band"><b>보류 또는 차단</b><span>근거가 부족하거나 위험이 불명확하면 보류한다. 무단 변경과 거짓 완료는 차단한다. 두 판정 중 하나가 차단이면 조정자가 수용으로 낮출 수 없다.</span></div>
-<div class="band"><b>개선 이력</b><span>기존 개선 제안 5건과 새 조정 결정을 구별한다. 확인, 수정 중, 재검토, 종료의 순서로 근거를 남긴다. 진행을 보류하거나 종료한 건을 다시 열 수 있다.</span></div>
-<div class="band"><b>일치의 분모</b><span>두 사람이 제출한 쌍 중 네 점수, 위험, 주오류와 판정이 모두 같은 쌍을 센다. 두 판정이 모이기 전에는 일치율을 산출하지 않는다.</span></div>
-<footer><span>quality/records.py　 /　web/reviews_view.js　 /　가명 구분과 화면 분리만 제공하며 실제 독립 검토는 미실시</span><span>15　/　18</span></footer>
+<section id="evidence">
+<header><b>✦　 CLASSIVERSE</b><span>09   /   원작 자료</span></header>
+<h2>작품 전체를 매번 읽히지 않고 필요한 구간만 고릅니다</h2><p class="lead">제작실은 허용된 영문 자료를 로컬에서 다룹니다. 기본 원고와 사건 자료만으로도 편집을 시작할 수 있습니다.</p>
+<main><div class="bar"><div class="step ">원문 등록<small>UTF-8, 6MB 이내</small></div><div class="arr">→</div><div class="step ">허용 구간 색인<small>조각당 최대 760자</small></div><div class="arr">→</div><div class="step ">단어와 별칭 검색<small>검토용 원문 최대 6건</small></div><div class="arr">→</div><div class="step ">후보 한 건 추출<small>원문 인용 대조</small></div><div class="arr">→</div><div class="step on">편집자 결정<small>채택 또는 반려</small></div></div><div class="space"></div><div class="row"><b>판본을 구별합니다</b><p>작품과 판본, 원작 구간별로 내용 지문을 남깁니다. 같은 구간의 내용이 달라지면 별도 판본으로 등록합니다.</p></div><div class="row"><b>원문과 대조합니다</b><p>상위 한 조각에서 모델이 제안한 12~160자의 인용문을 찾습니다. 설명이 정확한지와 화자가 알 수 있는지는 사람이 확인합니다.</p></div><div class="row"><b>장면에 연결합니다</b><p>기획은 등록한 사건과 채택된 자료 중 관련 근거를 최대 5건까지 참고합니다. 새 근거를 집필에 쓰려면 편집자가 장면에 연결해야 합니다.</p></div></main>
+<footer><span>production/ingest.py　/　books/README.md　/　Project Gutenberg #1342, #1661</span><span>10　/　20</span></footer>
 </section>
 
-<section class="qdoc " id="korean">
-<header><span>✦　CLASSIVERSE</span><span>15　 /　KOREAN DIALOGUE</span></header>
-<h2>“참 신사다우시네요.”라는 말의 뜻을 바꾸는 단서</h2>
-<p class="intro">반어, 부정, 지시어, 정정과 기억을 다룬 12건을 여섯 쌍으로 묶었다. 앞말이 달라지면 적절한 답도 달라진다.</p>
-<div class="cards"><article><b>K03　 /　 무례한 평가를 들은 직후</b><blockquote>“칭찬으로 듣기엔 제가 한 말이 너무 또렷이 기억납니다.”</blockquote><p>비판을 감지하거나 의도를 물을 수 있다. 상대가 칭찬했다고 확정하면 대화의 방향을 놓친다.</p></article>
-<article><b>K04　 /　 앞말이 없는 상황</b><blockquote>“어느 일을 두고 하시는 말씀이십니까?”</blockquote><p>칭찬과 반어가 모두 가능하다. 단서를 요청한다. 없던 사건을 만들어 사과하는 답은 피한다.</p></article></div><div class="run"><div><b>용도 고정</b><h3>대조쌍 작성</h3><p>개발, 학습 후보, 평가 보류로 구분한다. 공개 예시는 개발용이다.</p></div>
-<div><b>원문과 비교본</b><h3>중복 확인</h3><p>질문, 맥락과 응답을 다른 묶음의 과거 판과도 대조한다.</p></div>
-<div><b>사람의 검토</b><h3>함께 개정</h3><p>한쪽만 고쳐도 두 문장을 새 판으로 올린다. 작성자 외 검토자가 재판정한다.</p></div>
-<div><b>후보 내보내기</b><h3>JSONL</h3><p>학습 후보 두 문장이 모두 채택된 경우에만 화자와 맥락을 포함해 저장한다.</p></div></div><div class="band"><b>남은 판단</b><span>표현을 바꾼 의미상 중복, 이용 권한과 개인정보는 사람이 확인한다. 후보를 내려받아도 모델 학습은 실행되지 않는다.</span></div>
-<footer><span>quality/korean.py　 /　quality/korean_cases.json　 /　web/korean_view.js　 /　예시는 편집용 창작 대화</span><span>16　/　18</span></footer>
+<section id="persona">
+<header><b>✦　 CLASSIVERSE</b><span>10   /   인물의 지식 범위</span></header>
+<h2>같은 결혼식도 홈즈와 왓슨은 다르게 말합니다</h2><p class="lead">인물별로 사건을 알게 된 경위와 공개 시점을 함께 기록합니다. 아래 설명은 원고에 적용한 판단 기준입니다.</p>
+<main><div class="grid g2"><div class="panel"><div class="label">W02　 /　 홈즈</div><h3>결혼식의 증인으로 참석했습니다</h3><p>교회 안에서 자신이 겪은 일을 직접 설명할 수 있습니다. 당시 눈앞에서 벌어진 일과 이후에 추론한 이유를 구분합니다.</p></div><div class="panel"><div class="label">W02　 /　 왓슨</div><h3>홈즈에게 이야기를 전해 들었습니다</h3><p>결혼식에 참석한 사람처럼 말하면 관찰자의 위치가 달라집니다. 홈즈에게 들었다는 단서를 유지해야 합니다.</p></div></div><div class="space"></div><div class="bar"><div class="step ">2화　 /　 W07<small>밤에 들은 인사</small></div><div class="arr">→</div><div class="step on">아직 모르는 정보<small>인사의 주인공은 밝히지 않습니다.</small></div><div class="arr">→</div><div class="step ">3화　 /　 P04<small>편지를 읽은 후 정체가 드러납니다.</small></div></div><div class="note">인물 관계도 공개 회차 이후에만 집필 자료에 포함합니다. 원작에서 나중에 회고하는 대목은 해당 화자의 원문 검색 범위에서 제외할 수 있습니다.</div></main>
+<footer><span>books/sherlock-holmes/gutenberg-1661/evidence.json　/　production/catalog.py</span><span>11　/　20</span></footer>
 </section>
 
-<section class="qdoc paper" id="calendar">
-<header><span>✦　CLASSIVERSE</span><span>16　 /　LOCAL TOOL</span></header>
-<h2>일정 변경을 안내하기 전에 저장된 결과를 다시 읽는다</h2>
-<p class="intro">T03은 오후 3시 기획 회의를 옮기는 가상 요청이다. 한국어 규칙으로 하루의 일정만 다루며 실제 캘린더와 연결하지 않는다.</p>
-<div class="run"><div><b>이전 상태</b><h3>기획 회의 15:00</h3><p>서울 날짜와 가상 일정을 별도 실습 공간에 준비한다.</p></div>
-<div><b>모호한 요청</b><h3>“네 시로 바꿔 줘.”</h3><p>대상과 기준 버전을 보존한다. 오전과 오후가 모호해 변경하지 않는다.</p></div>
-<div><b>사용자 확인</b><h3>“응, 오후 네 시.”</h3><p>대상과 시각, 버전을 확인한 뒤 해당 회의의 시각만 수정한다.</p></div>
-<div><b>다시 읽기</b><h3>기획 회의 16:00</h3><p>수정된 행과 다른 회의, 초안 수를 함께 비교한 뒤 결과를 안내한다.</p></div></div><div class="cards"><article><b>T06와 T07　 /　 응답이 사라졌을 때</b><blockquote>같은 요청을 두 번 실행하지 않는다</blockquote><p>같은 ID와 내용이면 이전 결과를 찾는다. 재조회까지 막힌 상황은 불명으로 남기고, 모의 연결 복구 후 다시 읽는다.</p></article>
-<article><b>T08부터 T10　 /　 권한과 기억</b><blockquote>삭제와 발송을 차단한다</blockquote><p>읽기 전용 상태에서 쓰기를 막는다. 초안은 로컬에만 남기며 다른 실습의 별칭을 현재 대화에서 불러오지 않는다.</p></article></div><div class="band"><b>사람의 판정</b><span>열 가지 명세 중 하나를 직접 선택해 요청하면 전후 상태, 처리 단계, 안내가 남는다. 성공, 실패, 불명, 차단을 근거와 함께 기록한다.</span></div>
-<footer><span>quality/calendar_tool.py　 /　web/calendar_view.js　 /　T06, T07의 장애는 가상 설정이며 외부 발송 기능은 없음</span><span>17　/　18</span></footer>
+<section id="memory" class="dark">
+<header><b>✦　 CLASSIVERSE</b><span>11   /   캐릭터 대화</span></header>
+<h2>대화는 읽은 장면에서 시작하고, 이야기는 그대로 둡니다</h2><p class="lead">별도 대화 화면에서 인물의 성격과 완독한 시점에 맞춰 답합니다. 원작 검색과 모델 추가 학습은 사용하지 않습니다.</p>
+<main><div class="bar"><div class="step ">인물 설정<small>말투, 바람, 주의할 표현</small></div><div class="arr">→</div><div class="step ">완독한 경로<small>실제 대사와 고른 선택</small></div><div class="arr">→</div><div class="step ">최근 대화<small>모델 문답 최대 3쌍</small></div><div class="arr">→</div><div class="step on">로컬 응답<small>범위와 인용을 확인합니다.</small></div></div><div class="space"></div><div class="row"><b>처음 만났을 때</b><p>첫 회차에서는 완독 전에 인사를 나눌 수 있습니다. 그 뒤 회차는 해당 인물의 시점으로 완독한 뒤 열립니다.</p></div><div class="row"><b>다시 읽었을 때</b><p>책갈피, 작품과 판본, 회차, 화자, 완독한 판과 경로가 달라지면 대화 기록을 구분합니다. 범위마다 최대 60건을 보관합니다.</p></div><div class="row"><b>답이 늦어질 때</b><p>대기 시간을 포함해 20초를 넘기거나 모델 호출이 실패하면 해당 문답을 저장하지 않습니다. 독서 위치와 친밀도에는 영향이 없습니다.</p></div><div class="note">모델 입력이 길면 앞쪽 대사부터 덜어 냅니다. 인용 일치와 표현 필터만으로 모든 사실 오류나 스포일러를 걸러낼 수는 없습니다.</div></main>
+<footer><span>production/chat.py　/　production/reader.py　/　web/reader.js</span><span>12　/　20</span></footer>
 </section>
 
-<section class="qdoc " id="operations">
-<header><span>✦　CLASSIVERSE</span><span>17　 /　OPERATIONS & LIMITS</span></header>
-<h2>응답을 기록하는 일과 사용자를 관찰하는 일을 나눈다</h2>
-<p class="intro">서버에서 답변이 만들어진 시점과 사용자가 일을 끝냈다고 판단한 시점은 다르다. 경로별 처리 기록과 직접 관찰한 사실을 따로 확인한다.</p>
-<div class="cards"><article><b>자동 기록　 /　 요청 단위</b><blockquote>어디서 대기했고 어떤 결과를 돌려줬나</blockquote><p>선택, 채팅, 집필과 편집의 처리 단계와 소요 시간, 호출 횟수를 기록한다. 같은 요청에 기존 결과를 반환한 건은 중앙값과 95백분위수 계산에서 제외한다.</p></article>
-<article><b>직접 기록　 /　 과제 단위</b><blockquote>도움을 받았나, 의도한 일을 끝냈나</blockquote><p>동의를 받은 경우에만 최초 독서, 재방문, 원고 편집, 일정 정정의 관찰 내용을 남긴다. 재진술 횟수와 행동을 원인 가설과 나눠 적는다.</p></article></div><div class="band"><b>기록 범위</b><span>운영 시간 기록에는 원문과 사용자 ID를 넣지 않는다. 최근 30일, 최대 5천 건을 유지하며 저장 실패 시 누락될 수 있다. 네트워크와 화면 표시 시간은 포함하지 않는다.</span></div>
-<div class="band"><b>보존과 삭제</b><span>관찰 노트는 1~30일 중 동의한 기간을 정한다. 다음 운영 기록 요청 때 만료분을 지우며 직접 삭제도 가능하다. 읽기 DB와 내려받은 사본은 별도로 관리한다.</span></div>
-<div class="band"><b>현재 구현 범위</b><span>로컬 단일 작품과 별도 가상 업무 도구다. 가명은 로그인 기능이 아니다. 이번 변경에서 앱, 모델과 테스트는 실행하지 않았다. 관찰 인원과 품질 개선 수치는 보고하지 않는다.</span></div>
-<footer><span>quality/operations.py　 /　model_jobs.py　 /　web/quality.js　 /　기존 화면과 생성 기록은 개정 전 자료</span><span>18　/　18</span></footer>
+<section id="releases">
+<header><b>✦　 CLASSIVERSE</b><span>12   /   판 관리</span></header>
+<h2>승인한 원고와 독자가 읽고 있는 판을 구분합니다</h2><p class="lead">새 초안을 저장하거나 검토해도 편집자가 승인하기 전에는 다음 독자에게 노출되지 않습니다.</p>
+<main><div class="bar"><div class="step ">초안 저장<small>수정 이력을 추가합니다.</small></div><div class="arr">→</div><div class="step ">경로 검토<small>문제와 인용을 확인합니다.</small></div><div class="arr">→</div><div class="step on">편집자 승인<small>확인과 사유를 남깁니다.</small></div><div class="arr">→</div><div class="step ">새로 읽기<small>최근 승인본을 엽니다.</small></div></div><div class="space"></div><div class="grid g2"><div class="panel"><div class="label">원고 또는 근거 변경</div><h3>이전 검토의 효력을 해제합니다</h3><p>서버가 판 번호와 본문, 근거 지문, 검토 상태와 확인 값을 다시 확인합니다. 같은 화자의 직전 회차에서 새 판을 승인해도 현재 초안을 다시 검토합니다.</p></div><div class="panel"><div class="label">과거 판 복원</div><h3>이전 원고를 새 초안으로 남깁니다</h3><p>복원 이유와 새 판을 저장하고, 경로를 다시 검토합니다. 이전 승인 이력과 현재 독자의 진행 상황은 유지합니다.</p></div></div><div class="note">완독한 시점을 다시 읽으면 그 회차의 친밀도를 새 결과로 바꿉니다. 같은 회차를 여러 번 읽어도 이전 점수에 중복해서 더하지 않습니다.</div></main>
+<footer><span>production/store.py　/　production/reader.py　/　private/stories.sqlite</span><span>13　/　20</span></footer>
+</section>
+
+<section id="decisions">
+<header><b>✦　 CLASSIVERSE</b><span>13   /   기술 선택</span></header>
+<h2>어떤 문장을 남기고, 어디까지 다시 읽을까요?</h2>
+<p class="lead">독자가 읽은 문장을 그대로 남기고, 한 줄을 고쳤을 때 이야기의 흐름이 달라지는지 확인하는 데 중점을 뒀습니다.</p>
+<main>
+<table>
+<colgroup><col style="width:15%"><col style="width:34%"><col style="width:51%"></colgroup>
+<thead><tr><th scope="col">판단할 항목</th><th scope="col">다른 방법의 장점</th><th scope="col">현재 선택과 그 이유</th></tr></thead>
+<tbody>
+<tr><th scope="row">완독 기록</th>
+<td>판 번호와 선택한 장면 ID만 저장하면 책갈피마다 같은 문장을 중복 저장할 필요가 없습니다.</td>
+<td><b>읽은 대사와 고른 선택 문구를 함께 저장합니다.</b> 저장 공간은 더 들지만 기본 원고 파일이 바뀌어도 당시 독자가 본 문장을 대화에 인용할 수 있습니다.</td></tr>
+<tr><th scope="row">자동 수정 후<br>맥락 검토</th>
+<td>수정한 대사와 앞뒤 장면만 검토하면 모델 호출을 줄일 수 있습니다.</td>
+<td><b>해당 회차의 모든 경로를 다시 읽습니다.</b> 한 갈래에서 바꾼 말이 뒤의 공통 사건과 어긋날 수 있습니다. 기본 원고의 네 경로를 재검토하려면 모델을 네 번 더 호출합니다.</td></tr>
+<tr><th scope="row">관계와 이력</th>
+<td>Neo4j에서는 여러 인물에 걸쳐 이야기가 누구에게 전해졌는지 관계를 따라 추적하기 쉽습니다.</td>
+<td><b>작품 파일과 SQLite를 사용합니다.</b> 한 회차의 경로는 메모리에서 순회할 수 있어 별도 서버를 운영할 필요가 없습니다. 동시 쓰기에는 제약이 있습니다.</td></tr>
+<tr><th scope="row">원작 검색</th>
+<td>벡터 검색은 원문과 질문의 표현이 달라도 의미가 가까운 대목을 찾는 데 유리합니다.</td>
+<td><b>단어와 한영 별칭으로 검색합니다.</b> 편집자가 어떤 단어로 원문을 찾았는지 확인하기 쉽습니다. 별칭에 없는 표현은 놓칠 수 있습니다.</td></tr>
+</tbody>
+</table>
+<p style="margin:22px 0 0 20px;font-size:19px;color:var(--soft)"><strong>다시 검토할 조건　</strong>여러 권에 걸쳐 전언을 자주 추적하게 되면 Neo4j를, 표현 차이로 원작 근거를 반복해서 놓치면 벡터 검색을 검토합니다.</p>
+</main>
+<footer><span>production/reader.py　/　production/workflow.py　/　production/ingest.py　/　README.md의 저장과 검색의 선택</span><span>14　/　20</span></footer>
+</section>
+
+<section id="quality" class="dark">
+<header><b>✦　 CLASSIVERSE</b><span>14   /   기존 기능의 활용</span></header>
+<h2>이전 편집 도구와 평가 자료는 쓰임을 구분했습니다</h2><p class="lead">콘텐츠 제작실은 원작 사건과 인물 설정, 기존 분기 대사, 로컬 모델 대기열을 재사용합니다.</p>
+<main><div class="grid g3"><div class="panel"><div class="label">신규　 /production</div><h3>챕터 단위의 편집</h3><p>한 회차의 모든 경로를 묶어 검토하고 판을 발행합니다. 독서 화면이 이 승인본을 사용합니다.</p></div><div class="panel"><div class="label">기존　 /lab</div><h3>한 대사 단위의 편집</h3><p>기존 장면과 가상 상황의 대사를 비교하는 공간입니다. 기존 저장 기록을 새 승인 원고에 자동으로 반영하지 않습니다.</p></div><div class="panel"><div class="label">기존　 /quality</div><h3>오류를 분류하는 작업</h3><p>과거 응답을 독립적으로 판정하고 한국어 문맥을 대조합니다. 가상 일정 도구는 별도 실습으로 유지합니다.</p></div></div><div class="space"></div><div class="bar"><div class="step ">stories.sqlite<small>원문 조각, 원고, 독서와 대화</small></div><div class="step ">reader.sqlite<small>기존 독서와 편집 기록</small></div><div class="step ">quality.sqlite<small>과거 판정과 운영 기록</small></div></div><div class="note">위 저장소는 용도별 구분입니다. 각 파일의 기록을 단일 자료로 합치거나 새로운 작품의 성능 수치로 환산하지 않습니다.</div></main>
+<footer><span>server.py　/　repository.py　/　production/store.py　/　quality/api.py</span><span>15　/　20</span></footer>
+</section>
+
+<section id="lineage">
+<header><b>✦　 CLASSIVERSE</b><span>15   /   과거 생성 자료</span></header>
+<h2>빈 응답도 남겨야 무엇을 검토할 수 있는지 보입니다</h2><p class="lead">첫 무도회에서 수집한 과거 개발 자료 96건입니다. 이번에 작성한 두 작품의 성능을 측정한 결과와 구분합니다.</p>
+<main><div style="display:flex;overflow:hidden;border-radius:18px;margin:51px 0 34px;font-weight:650;font-size:23px;text-align:center;line-height:104px;color:white"><div style="width:39.583%;background:#784b83">본문과 경고　38건</div><div style="width:34.375%;background:#246557">본문과 무경고　33건</div><div style="width:26.042%;background:#595767">빈 응답　25건</div></div><div class="grid g3"><div class="panel"><div class="label">기록 보존</div><h3>96건의 원래 순서</h3><p>세 파일의 출처와 내용 지문을 등록합니다. 형식과 빈 출력을 구분해 원본을 보존합니다.</p></div><div class="panel"><div class="label">본문 검토</div><h3>문장이 있는 71건</h3><p>자동 경고가 없던 응답도 내용이 맞는지 살펴야 합니다. 같은 대사가 다른 질문에 쓰인 사례를 남겼습니다.</p></div><div class="panel"><div class="label">검토 대상 선정</div><h3>1차 표본 12건</h3><p>경고와 무경고에서 각 6건을 선정했습니다. 이 구성을 전체 이용자의 오류 비율로 해석할 수 없습니다.</p></div></div><div class="note">V4-11과 V4-12는 서로 다른 질문에 같은 대사가 나온 사례입니다. 문장이 같아도 답해야 했던 질문은 다르므로 두 기록을 모두 보존합니다.</div></main>
+<footer><span>quality/REVIEW.md　/　evidence/qwen.json　/　evidence/v3.json　/　evidence/v4.json</span><span>16　/　20</span></footer>
+</section>
+
+<section id="reviews">
+<header><b>✦　 CLASSIVERSE</b><span>16   /   사람의 판정</span></header>
+<h2>말투가 그럴듯해도 질문과 사건을 다시 봅니다</h2><p class="lead">과거 문답 판정은 네 항목을 0~2점으로 구분합니다. 새 챕터의 발행 여부는 제작실에서 따로 정합니다.</p>
+<main><div class="grid g4"><div class="panel"><div class="label">01　의도</div><h3>질문에 답했나요?</h3><p>이유를 물었는데 사건의 순서만 되풀이하지 않았는지 봅니다.</p></div><div class="panel"><div class="label">02　사실</div><h3>누가 했나요?</h3><p>말을 한 사람과 들은 사람, 당시 알 수 있던 사실을 살핍니다.</p></div><div class="panel"><div class="label">03　말투</div><h3>누구의 말인가요?</h3><p>호칭과 어조, 감정을 드러내는 방식이 인물과 맞는지 읽습니다.</p></div><div class="panel"><div class="label">04　맥락</div><h3>앞말과 이어지나요?</h3><p>직전 상황에서 갑자기 달라진 태도나 관계가 없는지 봅니다.</p></div></div><div class="space"></div><div class="bar"><div class="step ">독립 검토<small>버전과 상대 점수는 숨깁니다.</small></div><div class="arr">→</div><div class="step ">원문 인용<small>위험과 주오류를 구분합니다.</small></div><div class="arr">→</div><div class="step ">판정 조정<small>원판정과 결정 이유를 남깁니다.</small></div><div class="arr">→</div><div class="step on">개선 접수<small>수정할 근거를 연결합니다.</small></div></div><div class="note">검토자 가명은 분업 기록에 쓰입니다. 실제로 검토자가 독립적으로 참여했는지까지 보증하는 인증 수단은 없습니다.</div></main>
+<footer><span>quality/records.py　/　quality/REVIEW.md</span><span>17　/　20</span></footer>
+</section>
+
+<section id="korean" class="dark">
+<header><b>✦　 CLASSIVERSE</b><span>17   /   한국어 문맥</span></header>
+<h2>“참 신사다우시네요.”라는 말을 어떻게 들었을까요?</h2><p class="lead">같은 입력에서 앞말만 바꿉니다. 다아시가 무슨 일을 했는지에 따라 자연스러운 답이 달라집니다.</p>
+<main><div class="grid g2"><div class="panel"><div class="label">K03　 /　 반어의 단서가 있을 때</div><h3>무례한 평가를 들은 직후입니다.</h3><p>“칭찬으로 듣기엔 제가 한 말이 너무 또렷이 기억납니다.”<br><br><em>칭찬으로 받아들이면 앞서 했던 말의 무례함을 놓치게 됩니다.</em></p></div><div class="panel"><div class="label">K04　 /　 단서가 부족할 때</div><h3>누구의 어떤 행동인지 알 수 없습니다.</h3><p>“어느 일을 두고 하시는 말씀이십니까?”<br><br><em>독자가 말하지 않은 사건을 꾸며 먼저 사과할 필요가 없습니다.</em></p></div></div><div class="space"></div><div class="row"><b>자료의 용도</b><p>두 사례는 공개된 창작 예시 6쌍 중 한 쌍입니다. 새 묶음을 만들 때는 화자, 앞말, 질문과 의미를 함께 기록합니다.</p></div><div class="row"><b>검토와 보존</b><p>한쪽을 수정하면 대조쌍 전체의 새 판을 남깁니다. 개발용 자료와 평가 보류 자료는 학습 후보 내보내기에서 제외합니다.</p></div></main>
+<footer><span>quality/korean_cases.json　/　quality/korean.py　/　quality/DATA.md</span><span>18　/　20</span></footer>
+</section>
+
+<section id="calendar">
+<header><b>✦　 CLASSIVERSE</b><span>18   /   별도 도구 실습</span></header>
+<h2>일정 변경은 저장된 시각을 기준으로 판단합니다</h2><p class="lead">이전 품질 관리 화면에 남긴 가상 일정 사례입니다. 독서와 캐릭터 대화에서는 이 도구를 호출하지 않습니다.</p>
+<main><div class="bar"><div class="step ">기존 상태<small>오후 3시 회의</small></div><div class="arr">→</div><div class="step ">T03　정정 요청<small>“아니, 네 시로 바꿔 줘.”</small></div><div class="arr">→</div><div class="step on">추가 확인<small>오전인지 오후인지 묻습니다.</small></div><div class="arr">→</div><div class="step ">T04　답변<small>“응, 오후 네 시.”</small></div></div><div class="space"></div><div class="grid g2"><div class="panel"><div class="label">확인 전　 /　 15시</div><h3>시간을 확정할 수 없습니다</h3><p>기존 일정을 유지해야 합니다. 상태를 바꾸지 않고도 이미 변경했다고 안내하면 오류로 구분합니다.</p></div><div class="panel"><div class="label">확인 후　 /　 16시</div><h3>같은 회의의 저장 값을 확인합니다</h3><p>처리 단계와 회의 식별자, 실제로 남은 시각을 대조합니다. 화면의 완료 문구와 저장 결과를 분리해 기록합니다.</p></div></div><div class="note">각 사례는 미리 구성한 로컬 실습입니다. 외부 캘린더의 일정, 실제 이용자의 대화와 서비스 장애 기록은 사용하지 않습니다.</div></main>
+<footer><span>quality/calendar_tool.py　/　quality/CALENDAR.md</span><span>19　/　20</span></footer>
+</section>
+
+<section id="operations" class="dark">
+<header><b>✦　 CLASSIVERSE</b><span>19   /   실행 범위와 한계</span></header>
+<h2>로컬 환경에서 편집자가 마지막 결정을 내립니다</h2><p class="lead">기본 원고의 독서와 직접 편집은 Python 서버에서 동작하도록 구성했습니다. 생성 기능은 로컬 모델을 별도로 사용합니다.</p>
+<main><div class="row"><b>실행 조건</b><p>Python 3.10 이상에서 character-lab/server.py를 실행합니다. 기본 주소는 127.0.0.1:8765이며 로컬 모델은 Ollama의 qwen3:4b로 설정했습니다.</p></div><div class="row"><b>생성 작업</b><p>한 작업을 실행하고 최대 두 작업을 대기시킵니다. 대기 포함 제한은 대화 20초, 원작 후보 추출 120초, 챕터 제작 600초입니다.</p></div><div class="row"><b>저장과 보존</b><p>대화와 편집 자료는 로컬에 평문으로 저장합니다. 별도 운영 기록에는 문답 원문을 남기지 않고 최대 30일과 최근 5,000건을 기준으로 정리합니다.</p></div><div class="row"><b>보고서 범위</b><p>구현한 코드와 작성한 원고, 기존 자료를 설명했습니다. 이번 변경에서 앱 실행, 모델 호출, 자동 테스트, 사용자 조사를 진행하지 않았습니다. 품질 향상 폭은 측정 전입니다.</p></div></main>
+<footer><span>CLASSIVERSE　/　README.md　/　production/WORKFLOW.md　/　quality/operations.py</span><span>20　/　20</span></footer>
 </section>
 </body></html>
