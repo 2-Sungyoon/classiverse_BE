@@ -69,6 +69,12 @@ small,.quiet{color:var(--light);font-size:13px}
 .thread{flex:1;min-height:0;overflow-y:auto;padding:20px 19px}
 .thread>img,.thread>.avatar{display:block;width:83px;height:115px;object-fit:contain;margin:0 auto 12px}
 .thread .intro{font-size:13px;color:var(--light);text-align:center;margin:0 16px 30px}
+#replay{margin:8px auto 0;padding:8px 12px;color:var(--lavender);text-decoration:underline;text-underline-offset:4px}
+#path,.evidence p{padding:14px 16px;background:var(--panel);border-radius:12px;font-size:14px}
+#path ol{padding-left:1.5em}
+#path li+li{margin-top:8px}
+.evidence summary{cursor:pointer;font-size:13px;color:var(--lavender);padding:6px 0}
+.evidence mark{background:var(--lavender);color:#211627}
 .bubble{width:fit-content;max-width:89%;background:var(--panel);border-radius:4px 16px 16px;padding:12px 15px;margin:9px 0;white-space:pre-wrap}
 .mine{margin:23px 0 9px auto;background:#eed8f7;color:#231624;border-radius:16px 4px 16px 16px}
 .composer{padding:10px 16px max(env(safe-area-inset-bottom),19px);border-top:1px solid var(--line);display:flex;align-items:center;gap:9px}
