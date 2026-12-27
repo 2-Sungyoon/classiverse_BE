@@ -120,6 +120,11 @@ def opened(db, selection):
         if row['review']:
             review = json.loads(row['review'])
         token = row['token']
+        if review and review.get('method') == 'review':
+            current_policy = review.get('policy') == workflow.review_policy()
+            review['resume_available'] = bool(review.pop('resume_key', None)) and current_policy
+            if not current_policy:
+                token = None
     history = db.execute("""SELECT rev,action,reason,created FROM manuscripts
                             WHERE scope=? ORDER BY rev DESC""", (key,))
     graph = json.loads(row['body']) if row else catalog.base_graph(book,chapter['id'],actor['id'])
@@ -132,6 +137,21 @@ def note(data, field='reason', required=False):
     if not isinstance(value,str) or len(value)>400 or (required and not value.strip()):
         raise ValueError('편집 요청이나 결정 사유는 400자 이내로 작성해 주세요.')
     return value.strip()
+
+
+def _resume(prior, key, rev, graph, stamp, ctx, policy):
+    # 이전 검토 기록은 서버에서만 읽는다. 요청에 첨부한 경로 판정은 사용하지 않는다.
+    if not (prior and prior['action'] == 'review' and not prior['token'] and prior['review']
+            and prior['body'] == dump(graph) and prior['evidence'] == stamp):
+        return None
+    try:
+        previous = json.loads(prior['review'])
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(previous, dict):
+        return None
+    expected = workflow.resume_key(key, rev, graph, stamp, ctx, policy, previous)
+    return previous if expected and previous.get('resume_key') == expected else None
 
 
 def manuscript(db, data, selection):
@@ -166,6 +186,12 @@ def manuscript(db, data, selection):
                 and not any(i['level']=='block' for i in rules['issues'])):
             raise Conflict('본문이나 근거가 바뀌었습니다. 모든 경로를 다시 검토해 주세요.')
         review = json.loads(prior['review'])
+        if review.get('method') == 'review':
+            rows = review.get('assessments', [])
+            if (review.get('policy') != workflow.review_policy() or review.get('paths') != rules['paths']
+                    or [r['path'] for r in rows] != list(range(1, len(rules['paths']) + 1))
+                    or any(r['issues'] for r in rows)):
+                raise Conflict('모든 경로를 현재 기준으로 다시 검토해 주세요.')
     elif action == 'inspect':
         blocked = any(i['level']=='block' for i in rules['issues'])
         review = dict(rules,status='hold' if blocked else 'ready',method='rules')
@@ -177,12 +203,19 @@ def manuscript(db, data, selection):
         ctx = dict(book=book['title'], chapter=chapter, actor=actor, facts=facts, evidence=hits,
                    instruction=instruction, previous=previous,
                    limit=catalog.limit(book,c,a), relations=catalog.relations(book,c,a))
+        policy = workflow.review_policy() if action == 'review' else None
+        resume = _resume(prior, key, rev, graph, stamp, ctx, policy) if policy else None
         output, job = execute(data['requestId'], 600,
-                              lambda: workflow.run(action, graph, ctx, data.get('node','')))
+                              lambda: workflow.run(action, graph, ctx, data.get('node',''), resume=resume))
         graph = output.pop('graph')
         inspect_graph(graph,facts)
         review = dict(output, method=action, calls=job.calls, digest=job.digest,
                       retrieval=[hit['id'] for hit in hits], instruction=instruction)
+        if policy:
+            review['policy'] = policy
+            resume_key = workflow.resume_key(key, rev + 1, graph, stamp, ctx, policy, review)
+            if resume_key:
+                review['resume_key'] = resume_key
     if action != 'approve' and review and review['status']=='ready':
         token = uuid4().hex
     # Never hold the writer lock during local generation. Re-check both sources of staleness.
@@ -190,6 +223,8 @@ def manuscript(db, data, selection):
         db.execute('BEGIN IMMEDIATE')
         if version(current(db,key)) != rev or snapshot(db,*selection)[1] != stamp:
             raise Conflict('생성 중 판 또는 근거가 바뀌었습니다. 새 판에서 검토해 주세요.')
+        if action == 'review' and workflow.review_policy() != policy:
+            raise Conflict('검토 중 기준이 바뀌었습니다. 다시 검토해 주세요.')
         db.execute("""INSERT INTO manuscripts(scope,rev,action,reason,body,evidence,review,token)
                       VALUES (?,?,?,?,?,?,?,?)""",
                    (key,rev+1,action,reason,dump(graph),stamp,dump(review) if review else None,token))

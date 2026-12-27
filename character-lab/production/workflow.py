@@ -3,10 +3,13 @@ import json
 import http.client
 from copy import deepcopy
 from functools import lru_cache
+from hashlib import sha256
 from pathlib import Path
 
-from dialogue import MODEL, generate
+from dialogue import MODEL, OPTIONS, current_digest, generate
 from draft_workflow import ids, obj, validate
+from model_jobs import Unavailable
+from repository import dump
 from .review import MAX_NODES, inspect_graph, issue
 
 CONTEXT_SIZE = 8192
@@ -27,9 +30,39 @@ def _references(candidates, size):
     return dict(ids(candidates), minItems=1, maxItems=min(len(candidates), size))
 
 
-@lru_cache(maxsize=3)
 def _prompt(role):
     return (Path(__file__).parent / 'prompts' / f'{role}.txt').read_text(encoding='utf-8')
+
+
+@lru_cache(maxsize=1)
+def _rules_version():
+    # 검토 형식과 인용, 모델 호출 규칙이 바뀐 배포에서는 이전 판정을 재사용하지 않는다.
+    root = Path(__file__).resolve().parent.parent
+    sources = ('production/workflow.py', 'production/review.py', 'draft_workflow.py',
+               'dialogue.py', 'editor.py')
+    return sha256(b'\0'.join((root / name).read_bytes() for name in sources)).hexdigest()
+
+
+def review_policy():
+    settings = [MODEL, OPTIONS, CONTEXT_SIZE, sorted(CRITICAL), sorted(REPAIRABLE),
+                _rules_version(), _prompt('review')]
+    return sha256(dump(settings).encode()).hexdigest()
+
+
+def resume_key(scope, revision, graph, stamp, context, policy, review):
+    """Only a clean, incomplete prefix of a failed review can cross the request boundary."""
+    if not (review.get('method') == 'review' and review.get('status') == 'hold'
+            and review.get('interrupted') and review.get('digest') and review.get('model') == MODEL):
+        return None
+    rows = review.get('assessments')
+    paths = review.get('paths')
+    if not (isinstance(rows, list) and isinstance(paths, list) and 0 < len(rows) < len(paths)):
+        return None
+    if any(not isinstance(row, dict) or row.get('path') != i or row.get('issues') != []
+           or not isinstance(row.get('checks'), dict) for i, row in enumerate(rows, 1)):
+        return None
+    values = [scope, revision, graph, stamp, context, policy, review['digest'], paths, rows]
+    return sha256(dump(values).encode()).hexdigest()
 
 
 def _json(value):
@@ -185,7 +218,7 @@ def _proof(quote, sources):
         raise EditorialHold('검토 인용이 해당 경로의 실제 문장과 일치하지 않습니다. 대사와 근거를 직접 확인해 주세요.')
 
 
-def _review_path(nodes, path, number, forks, context, material):
+def _review_path(nodes, path, number, forks, context, material, saved=None):
     selected = {}
     turns = []
     contrasts = {}
@@ -211,7 +244,12 @@ def _review_path(nodes, path, number, forks, context, material):
                    columns=['장면', '화자 대사', '감정', '근거', '독자 선택'],
                    path=turns, reply_and_join=selected, unchosen=contrasts,
                    editorial_focus=context.get('instruction', ''))
-    result = _ask('review', schema, payload, 960)
+    if saved is None:
+        result = _ask('review', schema, payload, 960)
+    else:
+        # 인용한 답변과 합류 대사를 지금 읽는 경로에서 다시 확인한다.
+        validate(saved['checks'], checks)
+        result = dict(checks=saved['checks'], problems=[], overflow=False)
     findings = []
     for key, (reply, join) in selected.items():
         citation = result['checks'][key]
@@ -231,7 +269,12 @@ def _review_path(nodes, path, number, forks, context, material):
     return dict(path=number, checks=result['checks'], issues=findings)
 
 
-def _assess(graph, context, material, report):
+def _pending(total, verified, evaluate):
+    for index in range(len(verified), total):
+        yield evaluate(index)
+
+
+def _assess(graph, context, material, report, resume=None):
     scan = inspect_graph(graph, context['facts'])
     scan['assessments'] = []
     # A complete, structurally valid manuscript remains editable if a later
@@ -239,8 +282,22 @@ def _assess(graph, context, material, report):
     report.update(**scan, graph=graph)
     if not any(x['level'] == 'block' for x in scan['issues']):
         nodes = {n['id']: n for n in graph['nodes']}
-        for number, path in enumerate(scan['paths'], 1):
-            row = _review_path(nodes, path, number, scan['forks'], context, material)
+
+        def evaluate(index, saved=None):
+            return _review_path(nodes, scan['paths'][index], index + 1, scan['forks'],
+                                context, material, saved)
+
+        if resume and resume['paths'] == scan['paths']:
+            try:
+                digest = current_digest()
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, http.client.HTTPException):
+                # 모델 확인을 못 한 재시도 때문에 기존 보류본을 덮지 않는다.
+                raise Unavailable('검토에 사용한 로컬 모델을 확인할 수 없습니다.') from None
+            if digest == resume['digest']:
+                verified = [evaluate(i, saved) for i, saved in enumerate(resume['assessments'])]
+                scan['assessments'].extend(verified)
+                report['reused_paths'] = [row['path'] for row in verified]
+        for row in _pending(len(scan['paths']), tuple(scan['assessments']), evaluate):
             scan['assessments'].append(row)
             scan['issues'].extend(row['issues'])
     return scan
@@ -254,12 +311,12 @@ def _repair_target(issues, targets):
         return next(iter(keys))
 
 
-def run(action, graph, context, node=''):
+def run(action, graph, context, node='', *, resume=None):
     """Run in the caller's model_jobs slot. Never opens a DB or publishes a draft."""
     if action not in ('generate', 'regenerate', 'branch', 'review'):
         raise ValueError('지원하지 않는 편집 작업입니다.')
     report = dict(graph=graph, **inspect_graph(graph, context['facts']), model=MODEL,
-                  status='hold', attempts=[], assessments=[], plan=None)
+                  status='hold', attempts=[], assessments=[], plan=None, reused_paths=[])
     candidate = deepcopy(graph)
     nodes = {n['id']: n for n in candidate['nodes']}
     targets = [k for k in _order(report['paths']) if not nodes[k]['common']]
@@ -289,7 +346,7 @@ def run(action, graph, context, node=''):
                 return report
         for attempt in range(2):
             stage = '경로 검토'
-            scan = _assess(candidate, context, material, report)
+            scan = _assess(candidate, context, material, report, resume if action == 'review' else None)
             report['attempts'].append(dict(issues=scan['issues'][:], assessments=scan['assessments']))
             blocks = [x for x in scan['issues'] if x['level'] == 'block']
             if not blocks and len(scan['assessments']) == len(scan['paths']):
@@ -308,5 +365,7 @@ def run(action, graph, context, node=''):
     except EditorialHold as exc:
         report['issues'].append(issue('block', node, str(exc)))
     except (OSError, ValueError, KeyError, TypeError, AttributeError, http.client.HTTPException):
+        if action == 'review' and stage == '경로 검토':
+            report['interrupted'] = True
         report['issues'].append(issue('block', node, stage + '에서 모델 연결, 입력 길이, 출력 형식 또는 원문 인용을 확인하지 못했습니다. 수동 편집이 가능합니다.'))
     return report
