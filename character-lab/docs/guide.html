@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<title>CLASSIVERSE | 선택형 독서와 챕터 제작</title>
+<title>CLASSIVERSE | 독서 경로와 캐릭터 대화, 콘텐츠 제작과 회차 접근</title>
 <style>
 @font-face{font-family:P;src:url('../web/art/PretendardVariable.woff2');font-weight:100 950}
 @page{size:1440px 900px;margin:0}
@@ -60,105 +60,337 @@ figure{margin:0}.tree{height:320px;position:relative}.tree svg{position:absolute
 #decisions td:nth-child(2){color:var(--soft)}
 #decisions tr>:last-child{background:#f1e7f2}
 #decisions thead th:last-child,#decisions td b{color:var(--brand)}
+
+/* Report diagrams are text, CSS and inline SVG. Only the original artwork is linked. */
+a{color:inherit;text-decoration:none}
+a:hover,a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+footer a{font-weight:560}
+header b a{text-decoration:none}
+.rows .row{padding:19px 6px}
+.compact .step{min-height:94px;padding:16px 20px}
+.compact .panel,.panel.trim{padding:23px 26px}
+.compact .panel h3,.panel.trim h3{font-size:26px;margin:12px 0 10px}
+.compact .panel p,.panel.trim p{font-size:21px;line-height:1.47}
+.compact .note{margin-top:24px;font-size:21px}
+.linebox{border-top:1px solid var(--line);padding-top:18px}
+.stripline{border-top:1px solid var(--line);display:grid;grid-template-columns:232px 1fr;gap:20px;padding:17px 6px;align-items:baseline;font-size:21px}
+.stripline b{color:var(--brand)}
+.rail{display:grid;grid-template-columns:236px 1fr;gap:24px;align-items:center;padding:25px 0;border-top:1px solid var(--line)}
+.rail .key{font-weight:690;font-size:28px;letter-spacing:-.035em}
+.rail .key small{display:block;color:var(--soft);font-size:18px;font-weight:470;margin-top:6px}
+.rail .step{padding:16px 18px;min-height:111px}
+.rail .step small{font-size:18px}
+.pair{display:flex;align-items:baseline;gap:20px}
+.pair b{font-weight:700;font-size:44px;line-height:1.1;letter-spacing:-.042em}
+.pair span{font-size:20px;color:var(--soft)}
+.dashed{border:1px dashed var(--line);border-radius:14px;padding:18px 22px}
+.dashed b{display:inline-block;color:var(--brand);margin-right:16px}
+#case .branch{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:25px 29px}
+#case h3{font-size:29px;margin:10px 0 12px}
+#case .branch p{font-size:21px;color:var(--soft);line-height:1.52}
+#case .outcome{padding-top:19px;margin-top:18px;border-top:1px solid var(--line);font-size:22px}
+#case .outcome small{display:block;font-size:18px;margin-bottom:7px;color:var(--mint);font-weight:630}
+#case .branch:last-child .outcome small{color:var(--brand)}
+#case .branch>p{min-height:65px}
+#case .fork{height:54px;display:block;width:100%}
+#case .asked{display:flex;gap:24px;align-items:center;padding:0 20px 0 0}
+#case .asked img{width:65px;height:73px;object-fit:contain;mix-blend-mode:lighten}
+#case .asked .question{margin-left:auto;border-radius:23px 23px 4px 23px;background:var(--glow);font-weight:640;color:#24172a;padding:16px 27px;font-size:25px}
+#case .asked small{color:var(--soft);font-size:18px}
+#architecture .callflow{display:flex;align-items:center;justify-content:space-between;gap:24px;border-top:1px solid var(--line);padding:22px 4px 0}
+#architecture .callflow b{font-size:27px;color:var(--brand);font-weight:680}
+#architecture .callflow p{font-size:19px;color:var(--soft);margin-top:5px}
+#architecture .callflow .arrow{color:var(--mint);font-size:26px}
+#access .cross{display:grid;grid-template-columns:1fr 100px 1fr;gap:12px;align-items:center}
+#access .cross .label{text-align:center;letter-spacing:0;font-size:17px;color:var(--soft)}
+#access .cross .panel{height:100%}
+#tokens .tickets{display:flex;gap:9px;align-items:center;margin:18px 0}
+#tokens .tickets span{font-size:19px;width:44px;height:43px;border-radius:10px;line-height:43px;text-align:center;background:#3b3741;color:#ded8e5;font-weight:650}
+#tokens .tickets span:first-child{background:var(--mint);color:#0c3024}
+#queries .tally{margin:18px 0 6px;font-size:24px;display:flex;align-items:center;gap:22px}
+#queries .tally b{font-size:45px;letter-spacing:-.045em}
+#queries .tally b:first-child{color:var(--soft);font-weight:530}
+#queries .tally b:last-child{color:var(--brand)}
+#queries .tally span{color:var(--soft)}
+#operations .count{font-size:49px;letter-spacing:-.05em;line-height:1.15;font-weight:700;margin:10px 0}
+#operations .count small{font-size:23px;margin-left:9px;color:var(--mint);font-weight:620;letter-spacing:-.02em}
+#operations .panel p{font-size:20px}
+#operations .stripline{grid-template-columns:220px 1fr}
+#operations .panel .label{letter-spacing:.01em}
+#overview .note{margin-top:11px}
+
+#tokens .rotation{display:grid;align-items:center;grid-template-columns:285px 60px 410px 84px 1fr}
+#tokens .rotation .step{padding:18px 21px;min-height:118px}
+#tokens .results{display:grid;gap:10px}
+#tokens .results>div{background:var(--card);padding:16px 21px;border-radius:15px;font-size:21px;border:1px solid var(--line)}
+#tokens .results b,#tokens .results strong{display:inline-block;width:119px}
+#tokens .tickets{margin:12px 0}
+#tokens .tickets span{width:36px;height:36px;line-height:36px}
+#memory .row,#evidence .row,#boundaries .row{padding:16px 6px}
+#boundaries .panel{min-height:187px}
+#case main,#tokens main,#operations main{margin-top:31px}
+#case .note{margin-top:23px}
+#case .fork{color:var(--brand)}
+#tokens .panel h3{font-size:25px}
+#quality .note{margin-top:20px}
+
 </style></head><body>
 <section id="cover" class="dark">
-<header><b>✦　 CLASSIVERSE</b><span>PRODUCT & ENGINEERING   /   P6 – P14</span></header>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>PRODUCT & ENGINEERING   /   920fcfc</span></header>
 
 <main><div class="cover-bg"><img src="../web/art/pride-and-prejudice.png" alt="오만과 편견 행성"></div>
-<div class="label">선택형 독서와 콘텐츠 제작</div><h1 style="margin:23px 0">선택은 짧게,<br>이야기는 이어지게</h1>
-<p class="lead">두 작품의 선택형 원고와 콘텐츠 제작실, 별도 캐릭터 대화를 소개합니다.</p>
+<div class="label">선택형 독서와 캐릭터 대화</div><h1 style="margin:23px 0">선택은 짧게,<br>이야기는 이어지게</h1>
+<p class="lead">분기 원고를 만들고, 읽은 경로를 기억하며, 회차 접근권을 관리하는 방법</p>
 <div class="cast"><img src="../web/art/liz.png" alt=""><img src="../web/art/darcy.png" alt=""><img src="../web/art/jane.png" alt=""><img src="../web/art/bingley.png" alt=""></div></main>
-<footer><span>구현 보고서   /   개인 포크의 character-lab 소스와 기본 원고 기준입니다.</span><span>01　/　20</span></footer>
+<footer><span>개인 포크 구현 보고서　 /　 <a href="#overview">02 서비스 구성</a>　　　 <a href="#architecture">07 원고 제작</a>　　　 <a href="#memory">12 답변 근거</a>　　　 <a href="#access">16 회차 접근</a>　　　 <a href="#operations">20 검증 결과</a></span><span>01　/　20</span></footer>
 </section>
 
 <section id="overview" class="dark">
-<header><b>✦　 CLASSIVERSE</b><span>01   /   서비스 구성</span></header>
-<h2>독자는 이야기를 읽고, 편집자는 모든 길을 살핍니다</h2><p class="lead">독서 중에는 원고에 있는 버튼만 보입니다. 자유 대화와 콘텐츠 제작은 별도 화면에서 시작합니다.</p>
-<main><div class="bar"><div class="step ">작품과 화자 선택<small>책갈피별 독서 상태</small></div><div class="arr">→</div><div class="step on">기본 원고 또는 승인본<small>챕터를 열 때 한 판을 고정합니다.</small></div><div class="arr">→</div><div class="step ">버튼으로 진행<small>한 버튼 또는 두 선택지</small></div><div class="arr">→</div><div class="step ">완독 기록<small>읽은 대사와 고른 선택</small></div></div><div class="space"></div><div class="grid g3"><div class="panel"><div class="label">독서　 /</div><h3>원고가 정한 다음 장면</h3><p>서버가 선택한 버튼의 목적지를 찾습니다. 한 시점으로 회차를 마치면 다음 회차가 열립니다.</p></div><div class="panel"><div class="label">대화　 /chat</div><h3>읽은 범위 안에서 대화</h3><p>인물의 말투와 완독 경로를 모델에 전달합니다. 대화에 따라 원고와 친밀도가 달라지지 않습니다.</p></div><div class="panel"><div class="label">제작　 /production</div><h3>다음 독자를 위한 새 판</h3><p>편집자가 분기와 근거를 검토하고 사유를 남겨 승인합니다. 이미 열린 회차는 기존 판을 유지합니다.</p></div></div><div class="note">원작 검색과 대사 생성은 제작실의 도구입니다. 기본 원고의 독서와 수동 편집에는 모델이 필요하지 않습니다.</div></main>
-<footer><span>server.py　/　production/reader.py　/　production/chat.py　/　production/store.py</span><span>02　/　20</span></footer>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>01   /   서비스 구성과 개발 범위</span></header>
+<h2>Python은 책갈피로, Spring은 계정으로 진도를 구분합니다</h2>
+<p class="lead">개인 포크에서 팀이 만든 Spring 백엔드의 조회와 인증을 보강했습니다. 선택형 독서와 원고 제작은 별도 Python 모듈로 구현했습니다.</p>
+<main>
+<div class="rail"><div class="key">Python 독서 모듈<small>개인 확장　 /　 SQLite</small></div>
+<div class="bar">
+<div class="step">제작실에서 승인<small>기본 원고도 제공합니다.</small></div>
+<div class="arr">→</div>
+<div class="step">독자가 시점 선택<small>책갈피별로 판을 고정합니다.</small></div>
+<div class="arr">→</div>
+<div class="step on">버튼을 눌러 완독<small>한 인물로 마치면 다음 회차가 열립니다.</small></div>
+<div class="arr">→</div>
+<div class="step">별도 캐릭터 대화<small>완독한 경로를 참고합니다.</small></div>
+</div></div><div class="rail"><div class="key">Spring 백엔드<small>팀 서비스 기반　 /　 JPA</small></div>
+<div class="bar">
+<div class="step">로그인한 계정<small>액세스 토큰을 확인합니다.</small></div>
+<div class="arr">→</div>
+<div class="step on">회차 접근 확인<small>1~3화는 기본 공개입니다.</small></div>
+<div class="arr">→</div>
+<div class="step">소개와 본문 조회<small>열린 회차에서 인물을 고릅니다.</small></div>
+<div class="arr">→</div>
+<div class="step">완독 기록과 해금<small>작품별 조건을 적용합니다.</small></div>
+</div></div>
+<div class="note">Python의 세 책갈피는 한 기기에서 기록을 구분합니다. Spring은 사용자별 기록을 별도 DB에 저장합니다. 두 서버는 계정과 진도를 공유하지 않으며 제작실 승인본을 Spring에 자동 전송하지 않습니다.</div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/server.py">server.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/reader.py">production/reader.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/main/java/com/classiverse/backend/domain/story/service/StoryAccessPolicy.java">StoryAccessPolicy.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/main/java/com/classiverse/backend/domain/reading/service/ReadingService.java">ReadingService.java</a></span><span>02　/　20</span></footer>
 </section>
 
 <section id="reading" class="dark">
-<header><b>✦　 CLASSIVERSE</b><span>02   /   독서 화면</span></header>
-<h2>가운데에는 익숙한 인물, 아래에는 다음 한마디</h2><p class="lead">팀의 원본 인물 영상과 정지 이미지를 다시 연결했습니다. 아래는 원고와 정지 이미지를 배치한 설명용 화면입니다.</p>
-<main><div class="grid" style="grid-template-columns:324px 324px auto;gap:26px"><div class="phone"><div class="top">오만과 편견　 /　 엘리자베스</div><b>한 곡의 값</b><p>그분 덕에 춤을 한 곡 놓쳤어. 대신 한 달은 써먹을 이야기를 얻었지.</p><img src="../web/art/liz.png" alt="엘리자베스"><span>속상했겠다.</span><span>그 사람도 어색했을까?</span></div><div class="phone"><div class="top">오만과 편견　 /　 다아시</div><b>한 곡의 값</b><p>춤을 거절할 생각이었습니다. 그분을 품평할 필요까지는 없었는데.</p><img src="../web/art/darcy.png" alt="다아시"><span>계속</span></div><div style="padding:14px 12px 0 19px"><div class="panel"><div class="label">01　 /　 선택</div><h3>태도가 달라지는 순간</h3><p>위로를 건넬지, 상대의 사정도 짚을지를 고릅니다. 각 선택에는 다른 반응이 이어집니다.</p></div><div style="height:17px"></div><div class="panel"><div class="label">02　 /　 진행</div><h3>같은 흐름을 잇는 순간</h3><p>다아시가 자신의 말을 돌아보는 동안은 한 버튼으로 이어 갑니다. 영상 재생이 어렵거나 동작 줄이기를 켜면 정지 이미지를 사용합니다.</p></div></div></div></main>
-<footer><span>web/reader.css　/　web/reader.js　/　web/art/README.md　　 제작 설명용 구성으로, 앱 실행 캡처는 포함하지 않았습니다.</span><span>03　/　20</span></footer>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>02   /   독서 화면</span></header>
+<h2>가운데에는 익숙한 인물, 아래에는 다음 한마디</h2><p class="lead">팀의 기존 영상과 정지 이미지를 연결했습니다. 독서 중에는 화면에 있는 버튼만 누르면 되고, 자유 대화는 따로 엽니다.</p>
+<main><div class="grid" style="grid-template-columns:324px 324px auto;gap:26px"><div class="phone"><div class="top">오만과 편견　 /　 엘리자베스</div><b>한 곡의 값</b><p>그분 덕에 춤을 한 곡 놓쳤어. 대신 한 달은 써먹을 이야기를 얻었지.</p><img src="../web/art/liz.png" alt="엘리자베스"><span>속상했겠다.</span><span>그 사람도 어색했을까?</span></div><div class="phone"><div class="top">오만과 편견　 /　 다아시</div><b>한 곡의 값</b><p>춤을 거절할 생각이었습니다. 그분을 품평할 필요까지는 없었는데.</p><img src="../web/art/darcy.png" alt="다아시"><span>계속</span></div><div style="padding:14px 12px 0 19px"><div class="panel"><div class="label">01　 /　 선택</div><h3>태도가 달라지는 순간</h3><p>위로를 건넬지, 상대의 사정도 짚을지를 고릅니다. 각 선택에는 다른 반응이 이어집니다.</p></div><div style="height:17px"></div>
+<div class="panel"><div class="label">02　 /　 진행</div><h3>같은 흐름을 잇는 순간</h3><p>다아시가 자신의 말을 돌아보는 동안은 한 버튼으로 이어 갑니다. 다음 장면은 서버가 원고에서 찾으므로 모델을 기다리지 않습니다.</p></div></div></div></main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/web/reader.css">web/reader.css</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/web/reader.js">web/reader.js</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/web/art/README.md">web/art/README.md</a>　　 팀 정지 이미지와 기본 원고로 구성한 화면 예시입니다.</span><span>03　/　20</span></footer>
 </section>
 
 <section id="branching" class="dark">
-<header><b>✦　 CLASSIVERSE</b><span>03   /   분기와 합류</span></header>
-<h2>두 번 고르고, 두 번 같은 사건으로 돌아옵니다</h2><p class="lead">〈보헤미아 스캔들〉 첫 회차의 홈즈 시점입니다. 한 버튼으로 이어지는 장면은 묶어서 표시했습니다.</p>
-<main><figure class="tree"><svg viewBox="0 0 1300 320" fill="none" stroke="#b588c2" stroke-width="3"><path d="M101 160 C195 160 173 77 320 77 S430 160 539 160 S610 77 758 77 S890 160 977 160 H1197 M101 160 C195 160 173 243 320 243 S430 160 539 160 S610 243 758 243 S890 160 977 160"/></svg><div class="step " style="left:0px">시작<small>계단 이야기</small></div><div class="step high" style="left:219px">관찰<small>열일곱 칸</small></div><div class="step low" style="left:219px">친구<small>관찰의 의미</small></div><div class="step on" style="left:438px">공통 사건 1<small>책상 위 편지</small></div><div class="step high" style="left:657px">불빛<small>글자를 발견</small></div><div class="step low" style="left:657px">촉감<small>등불로 이동</small></div><div class="step on" style="left:876px">공통 사건 2<small>종이의 지명</small></div><div class="step " style="left:1095px">마지막 구간<small>손님의 의뢰</small></div></figure><div class="space"></div><div class="grid g3"><div class="panel"><div class="metric">14</div><p style="margin-top:7px">원고에 들어 있는 전체 장면</p></div><div class="panel"><div class="metric">12</div><p style="margin-top:7px">한 번 읽을 때 만나는 장면</p></div><div class="panel"><div class="metric">4</div><p style="margin-top:7px">두 선택을 조합한 전체 경로</p></div></div></main>
-<footer><span>books/sherlock-holmes/gutenberg-1661/visitor-holmes.json　　 위 숫자는 원고 구조에서 계산한 값입니다.</span><span>04　/　20</span></footer>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>03   /   분기와 합류</span></header>
+<h2>두 번 고르고, 두 번 같은 사건으로 돌아옵니다</h2><p class="lead">〈보헤미아 스캔들〉에서 편지를 만져 본 독자에게는 등불로 옮기는 행동이 필요합니다. 그래야 두 경로 모두 글자를 읽을 수 있습니다.</p>
+<main><figure class="tree"><svg viewBox="0 0 1300 320" fill="none" stroke="#b588c2" stroke-width="3"><path d="M101 160 C195 160 173 77 320 77 S430 160 539 160 S610 77 758 77 S890 160 977 160 H1197 M101 160 C195 160 173 243 320 243 S430 160 539 160 S610 243 758 243 S890 160 977 160"/></svg><div class="step " style="left:0px">시작<small>계단 이야기</small></div>
+<div class="step high" style="left:219px">관찰<small>열일곱 칸</small></div>
+<div class="step low" style="left:219px">친구<small>관찰의 의미</small></div>
+<div class="step on" style="left:438px">공통 사건 1<small>책상 위 편지</small></div>
+<div class="step high" style="left:657px">불빛<small>글자를 발견</small></div>
+<div class="step low" style="left:657px">촉감<small>등불로 이동</small></div>
+<div class="step on" style="left:876px">공통 사건 2<small>종이의 지명</small></div>
+<div class="step " style="left:1095px">마지막 구간<small>손님의 의뢰</small></div></figure><div class="space"></div>
+<div class="grid g3"><div class="panel"><div class="metric">14</div><p style="margin-top:7px">원고에 들어 있는 전체 장면</p></div>
+<div class="panel"><div class="metric">12</div><p style="margin-top:7px">한 번 읽을 때 만나는 장면</p></div>
+<div class="panel"><div class="metric">4</div><p style="margin-top:7px">두 선택을 조합한 전체 경로</p></div></div></main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/books/sherlock-holmes/gutenberg-1661/visitor-holmes.json">books/sherlock-holmes/gutenberg-1661/visitor-holmes.json</a>　　 한 버튼으로 이어지는 장면을 묶어 표시했습니다.</span><span>04　/　20</span></footer>
 </section>
 
-<section id="case">
-<header><b>✦　 CLASSIVERSE</b><span>04   /   대사 편집 사례</span></header>
-<h2>두 갈래가 같은 웃음소리로 이어지는 이유</h2><p class="lead">첫 무도회에서 다아시는 빙리에게 한 말을 돌아봅니다. 다음 두 질문은 각각 다른 답을 기다립니다.</p>
-<main><div class="grid g2"><div class="panel"><div class="label">선택 A　 /　 이유</div><h3>“왜 저렇게 말한 거야...?”</h3><p>“춤을 거절할 생각이었습니다. 그분을 품평할 필요까지는 없었는데.”<br><br><em>춤을 거절한 이유와 상대를 평가한 실수를 가릅니다.</em></p></div><div class="panel"><div class="label">선택 B　 /　 가정</div><h3>“그분이 들었다면요?”</h3><p>“사과를 드려야겠지요. 못 들으셨기를 바라는 건 제 편의일 뿐입니다.”<br><br><em>상대가 들었는지 확인하지 못한 상태를 유지합니다.</em></p></div></div><div class="space"></div><div class="panel"><div class="label">갈래별 한마디 뒤에 만나는 공통 사건</div><h3>“음악이 그치자 홀 반대편에서도 웃음소리가 들린다.”</h3><p>두 경로에서 모두 들을 수 있는 소리입니다. 엘리자베스가 무엇을 들었고 누구를 보고 웃었는지는 다아시가 단정할 수 없습니다.</p></div></main>
-<footer><span>branches.py　/　books/pride-and-prejudice/continuations.json　/　scene_facts.py</span><span>05　/　20</span></footer>
+<section id="case" class="dark">
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>04   /   선택에 따른 대화의 차이</span></header>
+<h2>같은 질문에도 완독한 경로에 따라 답이 달라집니다</h2>
+<p class="lead">《오만과 편견》 5화 다아시 시점입니다. 두 번째 선택만 바꿔 완독한 뒤 같은 질문을 보냈습니다. 모델의 답은 미리 정해 두었습니다.</p>
+<main>
+<div class="asked"><img src="../web/art/darcy.png" alt="다아시"><div><small>독서 중　 /　 장면 7</small><p>“남의 대답을 대신 정하는 버릇이 제게 있었군요.”</p></div>
+<div class="question">완독 후 질문　 “첫 청혼도 그랬나요?”</div></div>
+<svg class="fork" viewBox="0 0 1300 54" fill="none" stroke="#ae8cbd" stroke-width="2" aria-hidden="true"><path d="M650 3v10q0 10-10 10H333q-12 0-12 12v15M650 13q0 10 10 10h307q12 0 12 12v15"/><path d="m314 43 7 7 7-7m644 0 7 7 7-7"/></svg>
+<div class="grid g2">
+<div class="branch"><div class="label">경로 A　 /　 독자가 고른 두 번째 말</div><h3>“첫 청혼도 그랬나요?”</h3><p>다아시의 대사에 없는 ‘청혼’이 독자가 직접 누른 문구에 남았습니다. 이 선택을 인용할 수 있습니다.</p><div class="outcome"><small>기본 원고　 /　 내가 고른 선택 2</small>“첫 청혼 때의 제 태도가 떠오르네요.”</div></div>
+<div class="branch"><div class="label">경로 B　 /　 독자가 고른 두 번째 말</div><h3>“이번에는 달랐나요?”</h3><p>이 경로의 대사와 선택에는 ‘청혼’이 없습니다. 서버가 모델 호출을 생략하고 질문과 범위 안내를 기록합니다.</p><div class="outcome"><small>읽은 범위 안내　 /　 모델 호출 생략</small>“이 인물이 지금 공개할 수 있는 내용만 물어봐 주세요.”</div></div>
+</div>
+<div class="note">두 경로는 “베넷 양이 직접 대답해 주셨습니다.”에서 합류해도 서로 다른 선택을 기억합니다.</div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/test_production.py">test_production.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/books/pride-and-prejudice/continuations.json">books/pride-and-prejudice/continuations.json</a>　/　경로 A는 검증용 고정 응답입니다.</span><span>05　/　20</span></footer>
 </section>
 
 <section id="studio">
-<header><b>✦　 CLASSIVERSE</b><span>05   /   콘텐츠 제작실</span></header>
-<h2>분기 하나를 추가하면 뒤의 장면도 다시 읽습니다</h2><p class="lead">편집자는 작품과 판본, 회차, 화자를 선택한 뒤 장면을 직접 고치거나 로컬 모델에 초안을 요청합니다.</p>
-<main><div class="bar"><div class="step ">한 버튼 구간 선택<small>일반 장면만 선택합니다.</small></div><div class="arr">→</div><div class="step on">반응 두 개 작성<small>서로 다른 질문과 답입니다.</small></div><div class="arr">→</div><div class="step ">기존 목적지에 합류<small>공통 사건으로 고정합니다.</small></div><div class="arr">→</div><div class="step ">경로별로 읽기<small>검토 후 승인합니다.</small></div></div><div class="space"></div><div class="row"><b>챕터 집필</b><p>공통 사건과 이동 순서를 유지하고, 일반 장면의 대사와 감정, 두 갈래 선택 문구를 제안합니다.</p></div><div class="row"><b>두 갈래 만들기</b><p>서버가 연결을 먼저 배치합니다. 독자가 받는 친밀도는 기존 이동에서 한 번만 반영하도록 옮깁니다.</p></div><div class="row"><b>이 대사만 다시 쓰기</b><p>해당 장면의 대사와 감정, 근거를 바꿉니다. 나머지 장면과 버튼은 유지합니다.</p></div><div class="row"><b>이전 판과 비교</b><p>편집 전후를 대조하고 경로별 검토 의견을 확인합니다. 이전 원고로 돌아갈 때도 새 판을 남깁니다.</p></div></main>
-<footer><span>web/production.html　/　web/production.js　/　production/store.py</span><span>06　/　20</span></footer>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>05   /   콘텐츠 제작실</span></header>
+<h2>서로 다른 두 대답을 하나의 사건으로 잇습니다</h2>
+<p class="lead">《오만과 편견》 1화에서 다아시가 춤을 거절한 이유를 묻는 독자와 그 말을 상대가 들었을까 걱정하는 독자를 구분했습니다.</p>
+<main>
+<div class="compact"><div class="bar">
+<div class="step">시점 선택<small>작품, 회차, 화자를 고릅니다.</small></div>
+<div class="arr">→</div>
+<div class="step">분기 편집<small>선택에 맞는 반응을 씁니다.</small></div>
+<div class="arr">→</div>
+<div class="step on">공통 사건 고정<small>같은 장면으로 모읍니다.</small></div>
+<div class="arr">→</div>
+<div class="step">경로별로 읽기<small>앞뒤 대사를 대조합니다.</small></div>
+</div>
+<div class="space"></div>
+<div class="grid g2">
+<div class="panel"><div class="label">선택 A　 /　 말한 이유</div><h3>“왜 저렇게 말한 거야...?”</h3><p>“춤을 거절할 생각이었습니다. 그분을 품평할 필요까지는 없었는데.”</p></div>
+<div class="panel"><div class="label">선택 B　 /　 상대의 입장</div><h3>“그분이 들었다면요?”</h3><p>“사과를 드려야겠지요. 못 들으셨기를 바라는 건 제 편의일 뿐입니다.”</p></div>
+</div>
+<div class="space"></div>
+<div class="stripline"><b>공통 사건</b>“음악이 그치자 홀 반대편에서도 웃음소리가 들린다.” 두 갈래에서 모두 들을 수 있는 소리입니다.</div><div class="stripline"><b>편집자의 판단</b>상대가 들었다고 단정하지 않습니다. 한 버튼 구간에 새 갈래를 추가할 때도 기존 목적지로 모이게 하고, 합류 대사는 직접 다듬습니다.</div></div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/web/production.js">web/production.js</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/branches.py">branches.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/books/pride-and-prejudice/continuations.json">books/pride-and-prejudice/continuations.json</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/workflow.py">production/workflow.py</a></span><span>06　/　20</span></footer>
 </section>
 
 <section id="architecture" class="dark">
-<header><b>✦　 CLASSIVERSE</b><span>06   /   생성과 검토 구조</span></header>
-<h2>기획과 집필은 근거를 공유하고, 검토는 경로를 읽습니다</h2><p class="lead">역할별로 입력과 출력 형식을 구분했습니다. 로컬 모델 하나를 순차 호출하며 연결과 승인 권한은 서버에 둡니다.</p>
-<main><div class="bar"><div class="step ">01　자료 선별<small>화자와 공개 회차 제한</small></div><div class="arr">→</div><div class="step ">02　기획<small>장면별 근거와 목표</small></div><div class="arr">→</div><div class="step ">03　집필<small>최대 5개 장면씩</small></div><div class="arr">→</div><div class="step ">04　구조 검사<small>경로와 합류 확인</small></div><div class="arr">→</div><div class="step on">05　맥락 검토<small>경로별 인용 대조</small></div></div><div class="space"></div><div class="grid g3"><div class="panel"><div class="label">입력　 /　 기획</div><h3>이번 장면에서 아는 것</h3><p>직전 회차의 공통 맺음말과 화자가 아는 사건, 관계를 참고합니다. 집필에는 각 장면에 연결된 근거만 사용합니다.</p></div><div class="panel"><div class="label">대조　 /　 검토</div><h3>고르지 않은 답까지 비교</h3><p>경로를 따라 첫 반응과 합류 대사를 인용합니다. 다른 갈래의 말을 현재 경로의 사실로 가져왔는지 살핍니다.</p></div><div class="panel"><div class="label">결정　 /　 편집자</div><h3>한 장면 수정 후 전체 재검토</h3><p>한 장면으로 좁혀지는 결함은 한 번만 자동 수정합니다. 문제가 남으면 보류하고 편집자가 판단합니다.</p></div></div><div class="note">모델 없이도 구조 검토와 직접 편집을 진행할 수 있습니다. 규칙 검토와 모델의 맥락 검토는 이력에서 구별합니다.</div></main>
-<footer><span>production/workflow.py　/　production/prompts/　/　production/review.py　/　model_jobs.py</span><span>07　/　20</span></footer>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>06   /   원고 생성과 전체 경로 검토</span></header>
+<h2>모델은 대사를 제안하고 편집자가 발행을 결정합니다</h2>
+<p class="lead">기본 설정은 로컬 Ollama의 qwen3:4b입니다. 기획, 집필, 검토마다 같은 모델에 서로 다른 지시와 출력 형식을 전달합니다.</p>
+<main>
+<div class="compact"><div class="bar">
+<div class="step">01　기획<small>장면별 근거를 고릅니다.</small></div>
+<div class="arr">→</div>
+<div class="step">02　집필<small>최대 5장면씩 씁니다.</small></div>
+<div class="arr">→</div>
+<div class="step on">03　서버 검사<small>연결과 근거를 대조합니다.</small></div>
+<div class="arr">→</div>
+<div class="step">04　맥락 검토<small>각 경로의 대사를 읽습니다.</small></div>
+<div class="arr">→</div>
+<div class="step">05　편집자<small>승인하거나 보류합니다.</small></div>
+</div>
+<div class="space"></div>
+<div class="grid g3">
+<div class="panel"><div class="label">집필에 쓰는 정보</div><h3>직전 회차의 공통 맺음말</h3><p>같은 화자가 아는 사건과 직전 회차의 마지막 한마디를 참고합니다. 독자의 이전 선택을 미리 가정하지 않습니다.</p></div>
+<div class="panel"><div class="label">분기마다 대조할 두 구절</div><h3>첫 반응과 공통 사건</h3><p>모델은 반대 갈래와 비교해 말투와 흐름을 살핍니다. 서버는 인용한 두 구절이 지정된 장면에 있는지 확인합니다.</p></div>
+<div class="panel"><div class="label">수정할 수 있는 범위</div><h3>한 장면에 한 차례</h3><p>집필한 한 장면에 교정 가능한 문제만 있으면 한 번 고쳐 모든 경로를 다시 읽습니다. 검토만 요청하면 수정하지 않습니다.</p></div>
+</div>
+<div class="space"></div>
+<div class="callflow"><div><b>집필과 검토　7회</b><p>기획 1회 + 10장면 집필 2회 + 경로 검토 4회</p></div><div class="arrow">↻</div><div><b>자동 수정 시　5회 추가</b><p>한 장면 재집필 1회 + 경로 재검토 4회</p></div><div><b>추가 역할을 두지 않은 이유</b><p>순차 호출이 늘고 같은 모델의 오판이 반복될 수 있습니다.</p></div></div></div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/workflow.py">production/workflow.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/austen.py">production/austen.py</a>　/　《오만과 편견》 기본 원고 한 편에서 중단 없이 진행할 때의 설계상 호출 수입니다.</span><span>07　/　20</span></footer>
 </section>
 
 <section id="fullpaths">
-<header><b>✦　 CLASSIVERSE</b><span>07   /   경로 수 관리</span></header>
-<h2>합류는 장면 복제를 줄이고, 한 버튼은 조합을 줄입니다</h2><p class="lead">같은 장면에 다시 모여도 앞에서 어떤 답을 골랐는지는 다릅니다. 검토할 경로 수와 장면 수를 따로 관리합니다.</p>
-<main><div class="grid g2"><div class="panel"><div class="label">독립된 두 갈래 선택이 이어질 때</div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>1회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#9350a2;height:100%;width:6.25%;border-radius:8px"></div></div><b style="width:103px;text-align:right">2개 경로</b></div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>2회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#9350a2;height:100%;width:12.5%;border-radius:8px"></div></div><b style="width:103px;text-align:right">4개 경로</b></div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>3회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#9350a2;height:100%;width:25%;border-radius:8px"></div></div><b style="width:103px;text-align:right">8개 경로</b></div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>4회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#9350a2;height:100%;width:50%;border-radius:8px"></div></div><b style="width:103px;text-align:right">16개 경로</b></div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>5회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#c8685e;height:100%;width:100%;border-radius:8px"></div></div><b style="width:103px;text-align:right">32개 경로</b></div></div><div><div class="row"><b>48장면 이내</b><p>시작점에서 모든 장면에 도달해야 합니다. 순환과 끊어진 연결을 차단합니다.</p></div><div class="row"><b>5회 이내 합류</b><p>가장 긴 갈래도 결말 전에 공통 사건으로 돌아와야 합니다.</p></div><div class="row"><b>최대 16경로</b><p>17번째 경로를 찾으면 중단합니다. 10턴보다 짧은 경로는 경고합니다.</p></div></div></div><div class="note">현재 원고는 각 시점에서 선택을 두 번 제시합니다. 다섯 번째 독립 분기가 필요하다면 한 버튼으로 잇거나 다음 회차로 나누는 편이 적절합니다.</div></main>
-<footer><span>production/review.py　/　제약은 이 프로젝트에서 정한 편집 기준입니다.</span><span>08　/　20</span></footer>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>07   /   경로 수 관리</span></header>
+<h2>장면이 합쳐져도 앞서 고른 길은 남습니다</h2><p class="lead">공통 사건 이후의 대사는 한 번만 씁니다. 그래도 앞선 선택의 조합은 남습니다. 같은 반응으로 이어지는 곳에는 버튼을 하나만 둡니다.</p>
+<main><div class="grid g2"><div class="panel"><div class="label">독립된 두 갈래 선택이 이어질 때</div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>1회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#9350a2;height:100%;width:6.25%;border-radius:8px"></div></div><b style="width:103px;text-align:right">2개 경로</b></div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>2회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#9350a2;height:100%;width:12.5%;border-radius:8px"></div></div><b style="width:103px;text-align:right">4개 경로</b></div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>3회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#9350a2;height:100%;width:25%;border-radius:8px"></div></div><b style="width:103px;text-align:right">8개 경로</b></div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>4회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#9350a2;height:100%;width:50%;border-radius:8px"></div></div><b style="width:103px;text-align:right">16개 경로</b></div><div style="display:flex;align-items:center;gap:19px;margin-top:29px;font-size:20px"><b>5회</b><div style="flex:1;background:var(--line);height:16px;border-radius:8px"><div style="background:#c8685e;height:100%;width:100%;border-radius:8px"></div></div><b style="width:103px;text-align:right">32개 경로</b></div></div><div><div class="row"><b>48장면 이내</b><p>시작점에서 모든 장면에 도달해야 합니다. 순환과 끊어진 연결을 차단합니다.</p></div>
+<div class="row"><b>5회 이내 합류</b><p>가장 긴 갈래도 결말 전에 공통 사건으로 돌아와야 합니다.</p></div>
+<div class="row"><b>최대 16경로</b><p>17번째 경로를 찾으면 중단합니다. 10턴보다 짧은 경로는 경고합니다.</p></div></div></div>
+<div class="note">한 갈래에서 홈즈가 손님의 정체를 너무 일찍 밝히면 뒤의 “폐하”라는 대사가 힘을 잃습니다. 그래서 대사를 한 줄만 자동 수정해도 모든 경로를 다시 검토하고, 한 원고의 경로 수를 제한합니다.</div></main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/review.py">production/review.py</a>　/　제약은 이 프로젝트에서 정한 편집 기준입니다.</span><span>08　/　20</span></footer>
 </section>
 
 <section id="catalog" class="dark">
-<header><b>✦　 CLASSIVERSE</b><span>08   /   작품과 판본</span></header>
-<h2>두 작품에서 여섯 인물의 시점을 제공합니다</h2><p class="lead">작품마다 하나의 판본을 활성화합니다. 회차와 화자를 조합하면 기본 원고 26편이 됩니다.</p>
-<main><div class="grid g2"><div class="panel"><div class="media"><img src="../web/art/pride-and-prejudice.png" alt="오만과 편견"><div><div class="label">5회차 × 4명　 /　 20편</div><h3>오만과 편견</h3></div></div><p style="margin-top:20px">엘리자베스, 다아시, 제인, 빙리의 시점입니다. 기존 대사에 두 번째 선택과 공통 사건을 덧붙여 한 경로가 11장면으로 이어집니다.</p></div><div class="panel"><div class="media"><img src="../web/art/sherlock-holmes.png" alt="셜록 홈즈의 모험"><div><div class="label">3회차 × 2명　 /　 6편</div><h3>셜록 홈즈의 모험</h3></div></div><p style="margin-top:20px">첫 단편 〈보헤미아 스캔들〉을 홈즈와 왓슨의 시점으로 각색했습니다. 한 경로가 12장면으로 이어집니다.</p></div></div><div class="note">기본 원고에는 편당 14장면과 4경로가 있습니다. 전체 364장면과 104경로는 회차별 구성을 합산한 수치입니다. 실제 이용자가 읽은 횟수나 실행한 검토 건수와는 구별합니다.</div></main>
-<footer><span>production/catalog.py　/　production/austen.py　/　books/README.md</span><span>09　/　20</span></footer>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>08   /   작품과 판본</span></header>
+<h2>두 작품을 여섯 인물의 시점으로 풀어냈습니다</h2><p class="lead">제작실에서 작품을 고르면 활성 판본이 정해집니다. 같은 회차도 화자가 다르면 별도 원고로 저장하고 승인합니다.</p>
+<main><div class="grid g2"><div class="panel"><div class="media"><img src="../web/art/pride-and-prejudice.png" alt="오만과 편견"><div><div class="label">5회차 × 4명　 /　 20편</div><h3>오만과 편견</h3></div></div><p style="margin-top:20px">엘리자베스, 다아시, 제인, 빙리의 시점입니다. 기존 대사에 두 번째 선택과 공통 사건을 덧붙여 한 경로가 11장면으로 이어집니다.</p></div>
+<div class="panel"><div class="media"><img src="../web/art/sherlock-holmes.png" alt="셜록 홈즈의 모험"><div><div class="label">3회차 × 2명　 /　 6편</div><h3>셜록 홈즈의 모험</h3></div></div><p style="margin-top:20px">첫 단편 〈보헤미아 스캔들〉을 홈즈와 왓슨의 시점으로 각색했습니다. 한 경로가 12장면으로 이어집니다.</p></div></div>
+<div class="note">편당 14장면을 합하면 364장면입니다. 원고마다 네 경로씩 총 104개 경로를 로컬에서 재생했습니다. 각 경로의 대사와 선택, 친밀도, 마지막에 남은 완독 기록을 기본 원고와 대조했습니다.</div></main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/catalog.py">production/catalog.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/austen.py">production/austen.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/evaluate.py">production/evaluate.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/books/README.md">books/README.md</a></span><span>09　/　20</span></footer>
 </section>
 
 <section id="evidence">
-<header><b>✦　 CLASSIVERSE</b><span>09   /   원작 자료</span></header>
-<h2>작품 전체를 매번 읽히지 않고 필요한 구간만 고릅니다</h2><p class="lead">제작실은 허용된 영문 자료를 로컬에서 다룹니다. 기본 원고와 사건 자료만으로도 편집을 시작할 수 있습니다.</p>
-<main><div class="bar"><div class="step ">원문 등록<small>UTF-8, 6MB 이내</small></div><div class="arr">→</div><div class="step ">허용 구간 색인<small>조각당 최대 760자</small></div><div class="arr">→</div><div class="step ">단어와 별칭 검색<small>검토용 원문 최대 6건</small></div><div class="arr">→</div><div class="step ">후보 한 건 추출<small>원문 인용 대조</small></div><div class="arr">→</div><div class="step on">편집자 결정<small>채택 또는 반려</small></div></div><div class="space"></div><div class="row"><b>판본을 구별합니다</b><p>작품과 판본, 원작 구간별로 내용 지문을 남깁니다. 같은 구간의 내용이 달라지면 별도 판본으로 등록합니다.</p></div><div class="row"><b>원문과 대조합니다</b><p>상위 한 조각에서 모델이 제안한 12~160자의 인용문을 찾습니다. 설명이 정확한지와 화자가 알 수 있는지는 사람이 확인합니다.</p></div><div class="row"><b>장면에 연결합니다</b><p>기획은 등록한 사건과 채택된 자료 중 관련 근거를 최대 5건까지 참고합니다. 새 근거를 집필에 쓰려면 편집자가 장면에 연결해야 합니다.</p></div></main>
-<footer><span>production/ingest.py　/　books/README.md　/　Project Gutenberg #1342, #1661</span><span>10　/　20</span></footer>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>09   /   원작 검색과 편집자의 채택</span></header>
+<h2>원작에서 찾은 대목을 집필에 쓰기까지</h2>
+<p class="lead">〈보헤미아 스캔들〉에서 ‘금화’를 검색하면 등록된 영문 별칭도 함께 찾습니다. 화자에게 허용된 원문 구간에서만 후보를 고릅니다.</p>
+<main>
+<div class="compact"><div class="bar">
+<div class="step">판본 등록<small>UTF-8 파일 6 MiB 이내</small></div>
+<div class="arr">→</div>
+<div class="step">허용 구간 색인<small>조각당 최대 760자</small></div>
+<div class="arr">→</div>
+<div class="step">금화 → sovereign<small>원문 최대 6조각</small></div>
+<div class="arr">→</div>
+<div class="step">사건 후보 추출<small>상위 한 조각에서 1건</small></div>
+<div class="arr">→</div>
+<div class="step on">사람의 결정<small>채택 또는 반려</small></div>
+</div>
+<div class="space"></div>
+<div class="rows">
+<div class="row"><b>저장 전에 범위 지정</b><p>편집자가 이용 권한을 확인합니다. 서버는 등록한 판본에서 허용한 장만 남기고, 같은 장의 내용이 달라지면 새 판본으로 구분하도록 합니다.</p></div>
+<div class="row"><b>채택 전에 인용 대조</b><p>모델이 제안한 12~160자 인용을 공백 정리 후 원문과 대조합니다. 실제 목격인지 전언인지 확인하고 채택 또는 반려 사유를 남깁니다.</p></div>
+<div class="row"><b>집필 전에 장면에 연결</b><p>기획 단계에서는 기본 사건과 채택한 사건 중 최대 5건을 찾아 기존 인용 자료와 함께 읽습니다. 집필에 쓸 수 있는 근거는 편집자가 그 장면에 연결한 항목으로 한정합니다.</p></div>
+</div>
+<div class="note">원작 전체를 검색하면 뒤의 사건까지 섞일 수 있어 대화에서는 답할 범위가 줄어도 마지막 완독 경로만 씁니다.</div></div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/ingest.py">production/ingest.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/catalog.py">production/catalog.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/books/README.md">books/README.md</a>　/　Project Gutenberg #1342, #1661</span><span>10　/　20</span></footer>
 </section>
 
 <section id="persona">
-<header><b>✦　 CLASSIVERSE</b><span>10   /   인물의 지식 범위</span></header>
-<h2>같은 결혼식도 홈즈와 왓슨은 다르게 말합니다</h2><p class="lead">인물별로 사건을 알게 된 경위와 공개 시점을 함께 기록합니다. 아래 설명은 원고에 적용한 판단 기준입니다.</p>
-<main><div class="grid g2"><div class="panel"><div class="label">W02　 /　 홈즈</div><h3>결혼식의 증인으로 참석했습니다</h3><p>교회 안에서 자신이 겪은 일을 직접 설명할 수 있습니다. 당시 눈앞에서 벌어진 일과 이후에 추론한 이유를 구분합니다.</p></div><div class="panel"><div class="label">W02　 /　 왓슨</div><h3>홈즈에게 이야기를 전해 들었습니다</h3><p>결혼식에 참석한 사람처럼 말하면 관찰자의 위치가 달라집니다. 홈즈에게 들었다는 단서를 유지해야 합니다.</p></div></div><div class="space"></div><div class="bar"><div class="step ">2화　 /　 W07<small>밤에 들은 인사</small></div><div class="arr">→</div><div class="step on">아직 모르는 정보<small>인사의 주인공은 밝히지 않습니다.</small></div><div class="arr">→</div><div class="step ">3화　 /　 P04<small>편지를 읽은 후 정체가 드러납니다.</small></div></div><div class="note">인물 관계도 공개 회차 이후에만 집필 자료에 포함합니다. 원작에서 나중에 회고하는 대목은 해당 화자의 원문 검색 범위에서 제외할 수 있습니다.</div></main>
-<footer><span>books/sherlock-holmes/gutenberg-1661/evidence.json　/　production/catalog.py</span><span>11　/　20</span></footer>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>10   /   화자의 지식과 독자의 기억 범위</span></header>
+<h2>인물이 아는 일과 독자가 읽은 일을 따로 확인합니다</h2>
+<p class="lead">제작실은 누가 어떤 경위로 사건을 알게 됐는지 살피고, 대화창은 독자가 해당 인물의 시점에서 어디까지 읽었는지 확인합니다.</p>
+<main>
+<div class="compact"><div class="grid g2">
+<div class="panel"><div class="label">원고　 /　 홈즈의 직접 경험</div><h3>결혼식의 증인이 된 사람</h3><p>홈즈는 교회에서 자신이 겪은 일을 말할 수 있습니다. 2화에서 밤에 들은 인사의 주인공은 3화의 편지를 읽기 전까지 밝히지 않습니다.</p></div>
+<div class="panel"><div class="label">원고　 /　 왓슨이 들은 이야기</div><h3>친구에게 전해 들은 사람</h3><p>왓슨이 현장에 있었다고 말하면 사건의 관찰자가 바뀝니다. 같은 사건에도 화자별로 인지 경로를 기록해 집필 근거를 구분합니다.</p></div>
+</div>
+<div class="space"></div>
+<div class="dashed"><b>제인 5화　 /　 읽은 장면 6</b>“제가 빙리 씨와 약혼한 뒤로 동생이 저보다 더 기뻐해 줬어요.”</div>
+<div class="space"></div>
+<div class="grid g2">
+<div class="panel"><div class="label">회상 허용</div><h3>“약혼했을 때 어땠나요?”</h3><p>완독한 문장을 인용할 수 있습니다. ‘약혼’이라는 단어 하나만으로 미래 질문이라 판단하지 않습니다.</p></div>
+<div class="panel"><div class="label">범위 안내</div><h3>“앞으로 약혼할까요?”</h3><p>질문이 앞으로 일어날 사건을 묻고 있습니다. 이미 읽은 단어가 있어도 모델을 부르기 전에 안내합니다.</p></div>
+</div></div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/books/sherlock-holmes/gutenberg-1661/evidence.json">books/sherlock-holmes/gutenberg-1661/evidence.json</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/chat.py">production/chat.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/test_production.py">test_production.py</a></span><span>11　/　20</span></footer>
 </section>
 
 <section id="memory" class="dark">
-<header><b>✦　 CLASSIVERSE</b><span>11   /   캐릭터 대화</span></header>
-<h2>대화는 읽은 장면에서 시작하고, 이야기는 그대로 둡니다</h2><p class="lead">별도 대화 화면에서 인물의 성격과 완독한 시점에 맞춰 답합니다. 원작 검색과 모델 추가 학습은 사용하지 않습니다.</p>
-<main><div class="bar"><div class="step ">인물 설정<small>말투, 바람, 주의할 표현</small></div><div class="arr">→</div><div class="step ">완독한 경로<small>실제 대사와 고른 선택</small></div><div class="arr">→</div><div class="step ">최근 대화<small>모델 문답 최대 3쌍</small></div><div class="arr">→</div><div class="step on">로컬 응답<small>범위와 인용을 확인합니다.</small></div></div><div class="space"></div><div class="row"><b>처음 만났을 때</b><p>첫 회차에서는 완독 전에 인사를 나눌 수 있습니다. 그 뒤 회차는 해당 인물의 시점으로 완독한 뒤 열립니다.</p></div><div class="row"><b>다시 읽었을 때</b><p>책갈피, 작품과 판본, 회차, 화자, 완독한 판과 경로가 달라지면 대화 기록을 구분합니다. 범위마다 최대 60건을 보관합니다.</p></div><div class="row"><b>답이 늦어질 때</b><p>대기 시간을 포함해 20초를 넘기거나 모델 호출이 실패하면 해당 문답을 저장하지 않습니다. 독서 위치와 친밀도에는 영향이 없습니다.</p></div><div class="note">모델 입력이 길면 앞쪽 대사부터 덜어 냅니다. 인용 일치와 표현 필터만으로 모든 사실 오류나 스포일러를 걸러낼 수는 없습니다.</div></main>
-<footer><span>production/chat.py　/　production/reader.py　/　web/reader.js</span><span>12　/　20</span></footer>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>11   /   캐릭터 기억과 답변 검증</span></header>
+<h2>인용 번호는 독자가 실제로 읽은 순서로 표시합니다</h2>
+<p class="lead">‘읽은 경로 다시 보기’는 모델을 호출하지 않고 마지막 완독 당시의 판과 대사, 직접 선택한 문구를 보여 줍니다.</p>
+<main>
+<div class="compact"><div class="bar">
+<div class="step">기록 선택<small>책갈피와 화자를 확인합니다.</small></div>
+<div class="arr">→</div>
+<div class="step">공개 범위 확인<small>미래 질문은 안내합니다.</small></div>
+<div class="arr">→</div>
+<div class="step">응답 생성<small>모델은 구절을 인용합니다.</small></div>
+<div class="arr">→</div>
+<div class="step on">서버가 위치 확인<small>원래 경로에서 찾습니다.</small></div>
+<div class="arr">→</div>
+<div class="step">저장 직전<small>경로와 버전을 대조합니다.</small></div>
+</div>
+<div class="space"></div>
+<div class="rows">
+<div class="row"><b>모델 입력을 고릅니다</b><p>인물 설정, 해당 회차의 대사와 선택, 최근 모델 문답 세 쌍까지 사용합니다. 길면 질문과 겹치는 두 글자 조각이 적은 대사부터 덜어 내고, 마지막 장면과 남은 순서는 유지합니다.</p></div>
+<div class="row"><b>인용 위치를 찾습니다</b><p>모델이 축약된 순서로 번호를 매기면 실제 위치와 다를 수 있습니다. 서버가 전달한 문장인지 확인한 뒤 원래 대사 또는 선택 목록에서 한 항목에만 있는 구절에 번호를 붙입니다.</p></div>
+<div class="row"><b>저장을 보류합니다</b><p>고르지 않은 선택이나 모호한 구절을 인용했다면 질문과 답을 저장하지 않습니다. 답변에 ‘청혼’처럼 미리 지정한 단어가 나오면 인용한 항목에도 그 말이 있어야 합니다.</p></div>
+</div>
+<div class="note">구절의 위치를 확인해도 감정 해석은 틀릴 수 있습니다. 인사와 직전 대화 회상에는 장면 번호가 없습니다.</div></div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/chat.py">production/chat.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/grounding.py">production/grounding.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/web/reader.js">web/reader.js</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/test_reader_http.py">test_reader_http.py</a></span><span>12　/　20</span></footer>
 </section>
 
 <section id="releases">
-<header><b>✦　 CLASSIVERSE</b><span>12   /   판 관리</span></header>
-<h2>승인한 원고와 독자가 읽고 있는 판을 구분합니다</h2><p class="lead">새 초안을 저장하거나 검토해도 편집자가 승인하기 전에는 다음 독자에게 노출되지 않습니다.</p>
-<main><div class="bar"><div class="step ">초안 저장<small>수정 이력을 추가합니다.</small></div><div class="arr">→</div><div class="step ">경로 검토<small>문제와 인용을 확인합니다.</small></div><div class="arr">→</div><div class="step on">편집자 승인<small>확인과 사유를 남깁니다.</small></div><div class="arr">→</div><div class="step ">새로 읽기<small>최근 승인본을 엽니다.</small></div></div><div class="space"></div><div class="grid g2"><div class="panel"><div class="label">원고 또는 근거 변경</div><h3>이전 검토의 효력을 해제합니다</h3><p>서버가 판 번호와 본문, 근거 지문, 검토 상태와 확인 값을 다시 확인합니다. 같은 화자의 직전 회차에서 새 판을 승인해도 현재 초안을 다시 검토합니다.</p></div><div class="panel"><div class="label">과거 판 복원</div><h3>이전 원고를 새 초안으로 남깁니다</h3><p>복원 이유와 새 판을 저장하고, 경로를 다시 검토합니다. 이전 승인 이력과 현재 독자의 진행 상황은 유지합니다.</p></div></div><div class="note">완독한 시점을 다시 읽으면 그 회차의 친밀도를 새 결과로 바꿉니다. 같은 회차를 여러 번 읽어도 이전 점수에 중복해서 더하지 않습니다.</div></main>
-<footer><span>production/store.py　/　production/reader.py　/　private/stories.sqlite</span><span>13　/　20</span></footer>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>12   /   승인 원고와 독서 기록</span></header>
+<h2>새 판을 승인해도 읽던 장면은 그대로 이어집니다</h2>
+<p class="lead">직접 편집한 원고는 규칙 검토와 편집자 확인을 거쳐 승인할 수 있습니다. 모델을 이용한 맥락 검토는 선택 사항입니다.</p>
+<main>
+<div class="compact"><div class="bar">
+<div class="step">편집자가 초안 저장<small>직전 판과 변경 내용을 비교합니다.</small></div>
+<div class="arr">→</div>
+<div class="step">모든 경로 확인<small>규칙 검토와 AI 검토를 구분합니다.</small></div>
+<div class="arr">→</div>
+<div class="step on">사유를 남겨 승인<small>본문과 근거를 다시 대조합니다.</small></div>
+<div class="arr">→</div>
+<div class="step">새 독서 시작<small>가장 최근 승인본을 엽니다.</small></div>
+</div>
+<div class="space"></div>
+<div class="rows">
+<div class="row"><b>원고를 고치면</b><p>이전 검토로 승인할 수 없습니다. 같은 화자의 직전 회차에 새 승인본이 생겨도 다시 검토합니다. 과거 원고를 복원하면 검토 전 초안으로 저장합니다.</p></div>
+<div class="row"><b>다시 읽는 동안</b><p>새 판으로 다시 시작해도 완독 전까지 대화에는 이전 완독 기록이 남습니다. 새로 완독하면 해당 화자의 회차별 대사와 선택, 친밀도를 교체합니다.</p></div>
+<div class="row"><b>답을 기다리는 동안</b><p>다른 창에서 대화를 지우면 대화 버전이 바뀝니다. 새로 완독한 판이나 경로가 달라져도 기존 응답을 저장하지 않고 최신 대화를 다시 열도록 안내합니다.</p></div>
+</div>
+<div class="note">대화는 책갈피, 작품, 판본, 회차, 인물, 완독한 판과 경로에 따라 구분합니다. 경로별로 최대 60건을 보관합니다. 대화 삭제는 해당 범위에만 적용합니다.</div></div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/store.py">production/store.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/reader.py">production/reader.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/chat.py">production/chat.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/test_production.py">test_production.py</a></span><span>13　/　20</span></footer>
 </section>
 
 <section id="decisions">
-<header><b>✦　 CLASSIVERSE</b><span>13   /   기술 선택</span></header>
-<h2>어떤 문장을 남기고, 어디까지 다시 읽을까요?</h2>
-<p class="lead">독자가 읽은 문장을 그대로 남기고, 한 줄을 고쳤을 때 이야기의 흐름이 달라지는지 확인하는 데 중점을 뒀습니다.</p>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>13   /   기술 선택</span></header>
+<h2>독서 기록과 원고 검토에서 내린 네 가지 선택</h2>
+<p class="lead">원고 한 편은 14장면, 네 경로입니다. 이 단위에서 필요한 조회와 검토를 기준으로 저장 공간, 모델 호출, 운영 부담을 비교했습니다.</p>
 <main>
 <table>
 <colgroup><col style="width:15%"><col style="width:34%"><col style="width:51%"></colgroup>
@@ -174,54 +406,133 @@ figure{margin:0}.tree{height:320px;position:relative}.tree svg{position:absolute
 <td>Neo4j에서는 여러 인물에 걸쳐 이야기가 누구에게 전해졌는지 관계를 따라 추적하기 쉽습니다.</td>
 <td><b>작품 파일과 SQLite를 사용합니다.</b> 한 회차의 경로는 메모리에서 순회할 수 있어 별도 서버를 운영할 필요가 없습니다. 동시 쓰기에는 제약이 있습니다.</td></tr>
 <tr><th scope="row">원작 검색</th>
-<td>벡터 검색은 원문과 질문의 표현이 달라도 의미가 가까운 대목을 찾는 데 유리합니다.</td>
-<td><b>단어와 한영 별칭으로 검색합니다.</b> 편집자가 어떤 단어로 원문을 찾았는지 확인하기 쉽습니다. 별칭에 없는 표현은 놓칠 수 있습니다.</td></tr>
+<td>벡터 DB에 임베딩을 저장하면 단어가 달라도 의미가 가까운 대목을 찾을 수 있습니다.</td>
+<td><b>단어와 한영 별칭으로 검색합니다.</b> 별도 색인 서버 없이 검색어를 추적할 수 있지만 등록하지 않은 표현은 놓칠 수 있습니다.</td></tr>
 </tbody>
 </table>
-<p style="margin:22px 0 0 20px;font-size:19px;color:var(--soft)"><strong>다시 검토할 조건　</strong>여러 권에 걸쳐 전언을 자주 추적하게 되면 Neo4j를, 표현 차이로 원작 근거를 반복해서 놓치면 벡터 검색을 검토합니다.</p>
+<p style="margin:22px 0 0 20px;font-size:19px;color:var(--soft)"><strong>다시 검토할 조건　 </strong>여러 권에 걸쳐 전언을 자주 추적하게 되면 Neo4j를, 표현 차이로 원작 근거를 반복해서 놓치면 벡터 검색을 검토합니다.</p>
 </main>
-<footer><span>production/reader.py　/　production/workflow.py　/　production/ingest.py　/　README.md의 저장과 검색의 선택</span><span>14　/　20</span></footer>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/reader.py">production/reader.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/workflow.py">production/workflow.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/ingest.py">production/ingest.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/README.md">README.md</a>의 저장과 검색의 선택</span><span>14　/　20</span></footer>
 </section>
 
-<section id="quality" class="dark">
-<header><b>✦　 CLASSIVERSE</b><span>14   /   기존 기능의 활용</span></header>
-<h2>이전 편집 도구와 평가 자료는 쓰임을 구분했습니다</h2><p class="lead">콘텐츠 제작실은 원작 사건과 인물 설정, 기존 분기 대사, 로컬 모델 대기열을 재사용합니다.</p>
-<main><div class="grid g3"><div class="panel"><div class="label">신규　 /production</div><h3>챕터 단위의 편집</h3><p>한 회차의 모든 경로를 묶어 검토하고 판을 발행합니다. 독서 화면이 이 승인본을 사용합니다.</p></div><div class="panel"><div class="label">기존　 /lab</div><h3>한 대사 단위의 편집</h3><p>기존 장면과 가상 상황의 대사를 비교하는 공간입니다. 기존 저장 기록을 새 승인 원고에 자동으로 반영하지 않습니다.</p></div><div class="panel"><div class="label">기존　 /quality</div><h3>오류를 분류하는 작업</h3><p>과거 응답을 독립적으로 판정하고 한국어 문맥을 대조합니다. 가상 일정 도구는 별도 실습으로 유지합니다.</p></div></div><div class="space"></div><div class="bar"><div class="step ">stories.sqlite<small>원문 조각, 원고, 독서와 대화</small></div><div class="step ">reader.sqlite<small>기존 독서와 편집 기록</small></div><div class="step ">quality.sqlite<small>과거 판정과 운영 기록</small></div></div><div class="note">위 저장소는 용도별 구분입니다. 각 파일의 기록을 단일 자료로 합치거나 새로운 작품의 성능 수치로 환산하지 않습니다.</div></main>
-<footer><span>server.py　/　repository.py　/　production/store.py　/　quality/api.py</span><span>15　/　20</span></footer>
+<section id="quality">
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>14   /   편집자가 확인할 품질</span></header>
+<h2>인용이 맞아도 질문에 답하지 못할 수 있습니다</h2>
+<p class="lead">첫 무도회 기록에서 서로 다른 질문에 같은 답이 돌아왔습니다. 질문별로 적절성을 판단할 수 있도록 두 기록을 모두 보존했습니다.</p>
+<main>
+<div class="compact"><div class="bar">
+<div class="step">처음 남긴 기록 96건<small>본문 71건과 빈 응답 25건</small></div>
+<div class="arr">→</div>
+<div class="step">검토할 문답 12건<small>경고 유무에 따라 6건씩 선정</small></div>
+<div class="arr">→</div>
+<div class="step">각자 판정<small>질문 의도, 사실, 말투, 맥락</small></div>
+<div class="arr">→</div>
+<div class="step on">의견 조정과 개선<small>인용과 수정 이유를 함께 보존</small></div>
+</div>
+<div class="space"></div>
+<div class="dashed"><b>한국어 대조 사례　 /　 같은 질문</b>“참 신사다우시네요.”</div>
+<div class="space"></div>
+<div class="grid g2">
+<div class="panel"><div class="label">앞말이 있는 경우　 /　 K03</div><h3>무례한 평가를 들은 직후</h3><p>“칭찬으로 듣기엔 제가 한 말이 너무 또렷이 기억납니다.”<br>앞서 한 말을 돌아보는 반응이 자연스럽습니다.</p></div>
+<div class="panel"><div class="label">단서가 부족한 경우　 /　 K04</div><h3>어떤 행동을 가리키는지 불분명할 때</h3><p>“어느 일을 두고 하시는 말씀이십니까?”<br>독자가 말하지 않은 사건을 지어내기 전에 뜻을 묻습니다.</p></div>
+</div>
+<div class="note">96건은 과거 개발 기록입니다. 위 흐름은 검토 절차이며 두 답변은 편집 예시입니다. 현재 원고의 104개 경로를 재생한 결과는 20쪽에 있습니다.</div></div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/quality/REVIEW.md">quality/REVIEW.md</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/quality/korean_cases.json">quality/korean_cases.json</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/quality/DATA.md">quality/DATA.md</a>　/　동일 응답 사례 V4-11, V4-12</span><span>15　/　20</span></footer>
 </section>
 
-<section id="lineage">
-<header><b>✦　 CLASSIVERSE</b><span>15   /   과거 생성 자료</span></header>
-<h2>빈 응답도 남겨야 무엇을 검토할 수 있는지 보입니다</h2><p class="lead">첫 무도회에서 수집한 과거 개발 자료 96건입니다. 이번에 작성한 두 작품의 성능을 측정한 결과와 구분합니다.</p>
-<main><div style="display:flex;overflow:hidden;border-radius:18px;margin:51px 0 34px;font-weight:650;font-size:23px;text-align:center;line-height:104px;color:white"><div style="width:39.583%;background:#784b83">본문과 경고　38건</div><div style="width:34.375%;background:#246557">본문과 무경고　33건</div><div style="width:26.042%;background:#595767">빈 응답　25건</div></div><div class="grid g3"><div class="panel"><div class="label">기록 보존</div><h3>96건의 원래 순서</h3><p>세 파일의 출처와 내용 지문을 등록합니다. 형식과 빈 출력을 구분해 원본을 보존합니다.</p></div><div class="panel"><div class="label">본문 검토</div><h3>문장이 있는 71건</h3><p>자동 경고가 없던 응답도 내용이 맞는지 살펴야 합니다. 같은 대사가 다른 질문에 쓰인 사례를 남겼습니다.</p></div><div class="panel"><div class="label">검토 대상 선정</div><h3>1차 표본 12건</h3><p>경고와 무경고에서 각 6건을 선정했습니다. 이 구성을 전체 이용자의 오류 비율로 해석할 수 없습니다.</p></div></div><div class="note">V4-11과 V4-12는 서로 다른 질문에 같은 대사가 나온 사례입니다. 문장이 같아도 답해야 했던 질문은 다르므로 두 기록을 모두 보존합니다.</div></main>
-<footer><span>quality/REVIEW.md　/　evidence/qwen.json　/　evidence/v3.json　/　evidence/v4.json</span><span>16　/　20</span></footer>
+<section id="access" class="dark">
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>15   /   Spring　 /　 회차 접근권</span></header>
+<h2>1화를 세 인물로 읽어도 4화는 열리지 않습니다</h2>
+<p class="lead">Spring은 로그인한 독자가 같은 책에서 마친 회차를 한 번씩 셉니다. Python 서재는 한 시점으로 회차를 마치면 바로 다음 회차가 열립니다.</p>
+<main>
+<div class="compact"><div class="bar">
+<div class="step">로그인한 독자<small>1~3화는 기본으로 열립니다.</small></div>
+<div class="arr">→</div>
+<div class="step">1~3화 모두 완독<small>같은 회차의 중복을 뺍니다.</small></div>
+<div class="arr">→</div>
+<div class="step on">4화 해금<small>본인 기록을 Y로 바꿉니다.</small></div>
+<div class="arr">→</div>
+<div class="step">4화 완독<small>같은 책의 5화를 엽니다.</small></div>
+</div>
+<div class="space"></div>
+<div class="cross"><div class="panel"><div class="label">4화 요청　 /　 독자 A</div><h3>본인의 해금 기록이 없거나 N</h3><p>목록에 잠금이 표시됩니다. 소개, 본문, 완독 요청에는 403을 반환하며 진도는 기록하지 않습니다.</p></div><div class="label">같은 회차<br>다른 독자</div>
+<div class="panel"><div class="label">4화 요청　 /　 독자 B</div><h3>본인의 해금 기록이 Y</h3><p>소개와 본문을 읽을 수 있습니다. 완독을 기록할 때는 해당 작품의 인물이고 이 회차에 소개가 있는지도 확인합니다.</p></div></div>
+<div class="space"></div>
+<div class="stripline"><b>공통 정책을 둔 이유</b>API마다 따로 판단하면 목록에서 잠근 회차가 본문에서는 열릴 수 있습니다. 공통 정책은 목록에선 미리 읽은 해금 값을 쓰고, 4화 이상 단건 요청에선 DB를 한 번 더 조회합니다.</div><div class="stripline"><b>다시 완독한 경우</b>조건을 채우면 기존 N을 Y로 바꿉니다. 이미 Y라면 처음 열린 시각을 유지합니다. 이 정책은 회차 접근권을 확인하며 모든 문장을 읽었는지까지 추적하지는 않습니다.</div></div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/main/java/com/classiverse/backend/domain/story/service/StoryAccessPolicy.java">StoryAccessPolicy.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/main/java/com/classiverse/backend/domain/story/service/StoryService.java">StoryService.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/main/java/com/classiverse/backend/domain/reading/service/ReadingService.java">ReadingService.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/test/java/com/classiverse/backend/domain/story/StoryQueryTest.java">StoryQueryTest.java</a></span><span>16　/　20</span></footer>
 </section>
 
-<section id="reviews">
-<header><b>✦　 CLASSIVERSE</b><span>16   /   사람의 판정</span></header>
-<h2>말투가 그럴듯해도 질문과 사건을 다시 봅니다</h2><p class="lead">과거 문답 판정은 네 항목을 0~2점으로 구분합니다. 새 챕터의 발행 여부는 제작실에서 따로 정합니다.</p>
-<main><div class="grid g4"><div class="panel"><div class="label">01　의도</div><h3>질문에 답했나요?</h3><p>이유를 물었는데 사건의 순서만 되풀이하지 않았는지 봅니다.</p></div><div class="panel"><div class="label">02　사실</div><h3>누가 했나요?</h3><p>말을 한 사람과 들은 사람, 당시 알 수 있던 사실을 살핍니다.</p></div><div class="panel"><div class="label">03　말투</div><h3>누구의 말인가요?</h3><p>호칭과 어조, 감정을 드러내는 방식이 인물과 맞는지 읽습니다.</p></div><div class="panel"><div class="label">04　맥락</div><h3>앞말과 이어지나요?</h3><p>직전 상황에서 갑자기 달라진 태도나 관계가 없는지 봅니다.</p></div></div><div class="space"></div><div class="bar"><div class="step ">독립 검토<small>버전과 상대 점수는 숨깁니다.</small></div><div class="arr">→</div><div class="step ">원문 인용<small>위험과 주오류를 구분합니다.</small></div><div class="arr">→</div><div class="step ">판정 조정<small>원판정과 결정 이유를 남깁니다.</small></div><div class="arr">→</div><div class="step on">개선 접수<small>수정할 근거를 연결합니다.</small></div></div><div class="note">검토자 가명은 분업 기록에 쓰입니다. 실제로 검토자가 독립적으로 참여했는지까지 보증하는 인증 수단은 없습니다.</div></main>
-<footer><span>quality/records.py　/　quality/REVIEW.md</span><span>17　/　20</span></footer>
+<section id="queries">
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>16   /   조회와 복사 비용</span></header>
+<h2>등장인물이나 선택이 늘 때 반복하던 일을 줄였습니다</h2>
+<p class="lead">Spring에서는 회차 소개에 필요한 SQL 준비 횟수를, Python에서는 전체 서재를 복사하는 함수의 호출 횟수를 비교했습니다.</p>
+<main>
+<div class="compact"><div class="grid g2">
+<div class="panel"><div class="label">Spring　 /　 인물 6명의 1화 소개, H2</div><div class="tally"><b>14회</b><span>→</span><b>3회</b></div><h3>인물별로 찾던 첫 장면을 한 번에 조회</h3><p>인물마다 요청하면 쿼리는 짧지만 인물 수만큼 조회가 반복됩니다. 회차, 인물을 포함한 소개, 인물별 첫 장면 ID를 각각 한 번씩 읽도록 묶었습니다.</p></div>
+<div class="panel"><div class="label">Python　 /　 기본 원고 104경로 재생</div><div class="tally"><b>1,871회</b><span>→</span><b>1회</b></div><h3>읽을 때는 선택한 작품만 참조</h3><p>매번 전체 서재를 복사하면 변경이 섞일 위험은 작지만 읽기에도 같은 비용이 듭니다. 목록은 처음에 한 번만 복사하고, 편집할 때는 해당 작품만 따로 복사합니다.</p></div>
+</div>
+<div class="space"></div>
+<div class="stripline"><b>첫 장면을 고르는 기준</b>묶음 조회는 쿼리가 길어집니다. 가장 이른 장면 순번을 먼저 찾고 동률일 때만 작은 ID를 씁니다. 첫 장면이 없는 인물도 소개에 남깁니다.</div><div class="stripline"><b>수치 해석</b>4화부터는 권한 조회가 추가됩니다. 두 결과는 로컬에서 센 호출 횟수이며 응답 시간은 측정하지 않았습니다.</div></div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/main/java/com/classiverse/backend/domain/story/repository/StoryContentRepository.java">StoryContentRepository.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/test/java/com/classiverse/backend/domain/story/StoryQueryTest.java">StoryQueryTest.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/catalog.py">production/catalog.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/store.py">production/store.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/README.md">README.md</a></span><span>17　/　20</span></footer>
 </section>
 
-<section id="korean" class="dark">
-<header><b>✦　 CLASSIVERSE</b><span>17   /   한국어 문맥</span></header>
-<h2>“참 신사다우시네요.”라는 말을 어떻게 들었을까요?</h2><p class="lead">같은 입력에서 앞말만 바꿉니다. 다아시가 무슨 일을 했는지에 따라 자연스러운 답이 달라집니다.</p>
-<main><div class="grid g2"><div class="panel"><div class="label">K03　 /　 반어의 단서가 있을 때</div><h3>무례한 평가를 들은 직후입니다.</h3><p>“칭찬으로 듣기엔 제가 한 말이 너무 또렷이 기억납니다.”<br><br><em>칭찬으로 받아들이면 앞서 했던 말의 무례함을 놓치게 됩니다.</em></p></div><div class="panel"><div class="label">K04　 /　 단서가 부족할 때</div><h3>누구의 어떤 행동인지 알 수 없습니다.</h3><p>“어느 일을 두고 하시는 말씀이십니까?”<br><br><em>독자가 말하지 않은 사건을 꾸며 먼저 사과할 필요가 없습니다.</em></p></div></div><div class="space"></div><div class="row"><b>자료의 용도</b><p>두 사례는 공개된 창작 예시 6쌍 중 한 쌍입니다. 새 묶음을 만들 때는 화자, 앞말, 질문과 의미를 함께 기록합니다.</p></div><div class="row"><b>검토와 보존</b><p>한쪽을 수정하면 대조쌍 전체의 새 판을 남깁니다. 개발용 자료와 평가 보류 자료는 학습 후보 내보내기에서 제외합니다.</p></div></main>
-<footer><span>quality/korean_cases.json　/　quality/korean.py　/　quality/DATA.md</span><span>18　/　20</span></footer>
+<section id="tokens" class="dark">
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>17   /   Spring　 /　 인증과 갱신</span></header>
+<h2>같은 토큰으로 보낸 동시 요청 8건 중 1건만 갱신됐습니다</h2>
+<p class="lead">일반 요청은 인증 필터가 액세스 토큰을 한 번만 검증한 뒤 계정을 조회합니다. 갱신 요청은 토큰 종류와 서명, 만료 여부를 별도로 검사합니다.</p>
+<main>
+<div class="compact"><div class="rotation">
+<div class="step">동시 요청 8건<small>같은 갱신 토큰을 사용합니다.</small></div>
+<div class="arr">→</div>
+<div class="step on">조건을 걸어 한 번에 교체<small>사용자와 토큰이 DB 기록과 일치하고 만료 전이어야 합니다.</small></div>
+<svg viewBox="0 0 84 144" width="84" height="144" aria-hidden="true"><path d="M0 72 H24 Q42 72 42 54 V48 Q42 34 58 34 H80 M24 72 Q42 72 42 90 V96 Q42 110 58 110 H80 M72 27 L80 34 L72 41 M72 103 L80 110 L72 117" fill="none" stroke="#bc9bcc" stroke-width="2"/></svg>
+<div class="results"><div><b class="mint">1행 변경</b>새 토큰 쌍을 반환합니다.</div><div><strong>변경 없음</strong>갱신 요청을 거절합니다.</div></div></div>
+<div class="space"></div>
+<div class="grid g2">
+<div class="panel"><div class="label">동시 요청 8건　 /　 H2 로컬 결과</div><div class="tickets" aria-label="성공 1건과 거절 7건"><span>✓</span><span>×</span><span>×</span><span>×</span><span>×</span><span>×</span><span>×</span><span>×</span></div><h3>조건 확인과 교체를 한 번에 처리합니다</h3><p>조회 후 따로 저장하면 두 요청이 같은 값을 읽을 수 있습니다. DB에서 값을 바꿀 때도 기존 토큰을 대조해 뒤늦은 요청이 새 값을 덮어쓰지 못하게 했습니다.</p></div>
+<div class="panel"><div class="label">교체가 끝난 뒤　 /　 늦게 도착한 로그아웃</div><h3>이전 토큰으로 새 기록을 지우지 않습니다</h3><p>사용자와 현재 저장된 토큰이 모두 맞을 때만 삭제합니다. 아직 유효하지만 이미 교체된 값으로 로그아웃하면 새 기록을 유지하고 204를 반환합니다.</p></div>
+</div>
+<div class="note">로그아웃으로 갱신 기록을 지운 뒤에도 이미 발급한 액세스 토큰은 만료 전까지 유효할 수 있습니다.</div></div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/main/java/com/classiverse/backend/domain/user/jwt/JwtAuthenticationFilter.java">JwtAuthenticationFilter.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/main/java/com/classiverse/backend/domain/user/service/AuthService.java">AuthService.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/main/java/com/classiverse/backend/domain/user/repository/UserRefreshTokenRepository.java">UserRefreshTokenRepository.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/test/java/com/classiverse/backend/domain/user/service/RefreshSessionTest.java">RefreshSessionTest.java</a></span><span>18　/　20</span></footer>
 </section>
 
-<section id="calendar">
-<header><b>✦　 CLASSIVERSE</b><span>18   /   별도 도구 실습</span></header>
-<h2>일정 변경은 저장된 시각을 기준으로 판단합니다</h2><p class="lead">이전 품질 관리 화면에 남긴 가상 일정 사례입니다. 독서와 캐릭터 대화에서는 이 도구를 호출하지 않습니다.</p>
-<main><div class="bar"><div class="step ">기존 상태<small>오후 3시 회의</small></div><div class="arr">→</div><div class="step ">T03　정정 요청<small>“아니, 네 시로 바꿔 줘.”</small></div><div class="arr">→</div><div class="step on">추가 확인<small>오전인지 오후인지 묻습니다.</small></div><div class="arr">→</div><div class="step ">T04　답변<small>“응, 오후 네 시.”</small></div></div><div class="space"></div><div class="grid g2"><div class="panel"><div class="label">확인 전　 /　 15시</div><h3>시간을 확정할 수 없습니다</h3><p>기존 일정을 유지해야 합니다. 상태를 바꾸지 않고도 이미 변경했다고 안내하면 오류로 구분합니다.</p></div><div class="panel"><div class="label">확인 후　 /　 16시</div><h3>같은 회의의 저장 값을 확인합니다</h3><p>처리 단계와 회의 식별자, 실제로 남은 시각을 대조합니다. 화면의 완료 문구와 저장 결과를 분리해 기록합니다.</p></div></div><div class="note">각 사례는 미리 구성한 로컬 실습입니다. 외부 캘린더의 일정, 실제 이용자의 대화와 서비스 장애 기록은 사용하지 않습니다.</div></main>
-<footer><span>quality/calendar_tool.py　/　quality/CALENDAR.md</span><span>19　/　20</span></footer>
+<section id="boundaries">
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>18   /   입력과 실행 환경</span></header>
+<h2>브라우저 출처와 사용자 권한은 따로 확인합니다</h2>
+<p class="lead">브라우저가 요청을 보낸 주소를 확인해도 어느 독자인지는 알 수 없습니다. 두 서버는 입력과 인증 범위를 각각 정했습니다.</p>
+<main>
+<div class="compact"><div class="grid g2">
+<div class="panel"><div class="label">Python　 /　 기기 안의 독서 기록</div><h3>로컬 주소와 요청 크기 확인</h3><p>Host와 전달된 Origin을 확인합니다. 전체 요청은 8 MiB, 일반 독서와 대화 요청은 192 KiB, 질문은 200자까지 허용합니다.</p></div>
+<div class="panel"><div class="label">Spring　 /　 로그인한 독자</div><h3>허용 출처와 인증 입력 확인</h3><p>설정한 출처에만 브라우저의 교차 출처 요청을 허용합니다. 카카오 인가 코드는 2,048자, 갱신 토큰은 4,096자로 제한하고 빈 값은 거절합니다.</p></div>
+</div>
+<div class="space"></div>
+<div class="rows">
+<div class="row"><b>오류가 났을 때</b><p>DB 주소를 출력하던 코드를 제거했습니다. 잘못된 인증 입력 등에는 제출값과 내부 예외 메시지 대신 정해진 안내를 반환합니다.</p></div>
+<div class="row"><b>실행 파일을 만들 때</b><p>Gradle 배포 ZIP의 SHA-256 검증값을 고정했습니다. Docker 빌드에는 실행 JAR만 포함하도록 제한하고 컨테이너는 일반 사용자 UID 10001로 실행합니다.</p></div>
+<div class="row"><b>별도 확인이 필요한 범위</b><p>Python은 Origin이 없는 요청도 허용하고 대화를 평문으로 저장합니다. 배포 전에는 HTTPS, 요청 크기, 비밀 설정을 별도로 확인해야 합니다.</p></div>
+</div></div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/server.py">server.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/main/java/com/classiverse/backend/config/SecurityConfig.java">SecurityConfig.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/main/java/com/classiverse/backend/domain/common/GlobalExceptionHandler.java">GlobalExceptionHandler.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/Dockerfile">Dockerfile</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/gradle/wrapper/gradle-wrapper.properties">gradle-wrapper.properties</a></span><span>19　/　20</span></footer>
 </section>
 
 <section id="operations" class="dark">
-<header><b>✦　 CLASSIVERSE</b><span>19   /   실행 범위와 한계</span></header>
-<h2>로컬 환경에서 편집자가 마지막 결정을 내립니다</h2><p class="lead">기본 원고의 독서와 직접 편집은 Python 서버에서 동작하도록 구성했습니다. 생성 기능은 로컬 모델을 별도로 사용합니다.</p>
-<main><div class="row"><b>실행 조건</b><p>Python 3.10 이상에서 character-lab/server.py를 실행합니다. 기본 주소는 127.0.0.1:8765이며 로컬 모델은 Ollama의 qwen3:4b로 설정했습니다.</p></div><div class="row"><b>생성 작업</b><p>한 작업을 실행하고 최대 두 작업을 대기시킵니다. 대기 포함 제한은 대화 20초, 원작 후보 추출 120초, 챕터 제작 600초입니다.</p></div><div class="row"><b>저장과 보존</b><p>대화와 편집 자료는 로컬에 평문으로 저장합니다. 별도 운영 기록에는 문답 원문을 남기지 않고 최대 30일과 최근 5,000건을 기준으로 정리합니다.</p></div><div class="row"><b>보고서 범위</b><p>구현한 코드와 작성한 원고, 기존 자료를 설명했습니다. 이번 변경에서 앱 실행, 모델 호출, 자동 테스트, 사용자 조사를 진행하지 않았습니다. 품질 향상 폭은 측정 전입니다.</p></div></main>
-<footer><span>CLASSIVERSE　/　README.md　/　production/WORKFLOW.md　/　quality/operations.py</span><span>20　/　20</span></footer>
+<header><b><a href="#cover">✦　 CLASSIVERSE</a></b><span>19   /   로컬 검증과 남은 한계</span></header>
+<h2>104개 경로에서 선택과 인용 위치를 대조했습니다</h2>
+<p class="lead">기본 원고 26편, 364개 장면의 모든 경로를 재생했습니다. 모델 응답을 고정해 독서 진행과 인용 판정을 확인했습니다.</p>
+<main>
+<div class="compact"><div class="grid g3">
+<div class="panel"><div class="label">마지막 대사 인용</div><div class="count">104<small>건 확인</small></div><p>완독한 마지막 장면의 번호와 문장을 대조했습니다.</p></div>
+<div class="panel"><div class="label">처음 고른 선택 인용</div><div class="count">104<small>건 확인</small></div><p>첫 갈림길에서 고른 문구가 선택 1번과 일치했습니다.</p></div>
+<div class="panel"><div class="label">고르지 않은 선택 인용</div><div class="count">104<small>건 보류</small></div><p>질문과 답이 추가되지 않고 대화 버전도 유지됐습니다.</p></div>
+</div>
+<div class="space"></div>
+<div class="stripline"><b>Python　52건 통과</b>임시 SQLite와 로컬 HTTP에서 분기 이동, 완독 기록, 이미 읽은 사건의 회상과 미래 질문 구분, 대화 삭제 중 도착한 응답 처리를 확인했습니다.</div><div class="stripline"><b>Spring　17건 통과</b>JDK 21과 H2에서 회차 접근, 조회 수, 인증 입력과 동시 갱신 등을 확인했습니다. 실행 JAR과 Docker 이미지 빌드도 성공했습니다.</div>
+<div class="note">104건은 경로별 확인 횟수입니다. 실제 모델의 한국어 대화 정확도와 사용자 효과는 측정하지 않았습니다. 기기별 화면, 카카오 로그인 연동, 운영 MySQL과 배포 환경도 추가 확인이 필요합니다.</div></div>
+</main>
+<footer><span><a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/production/evaluate.py">production/evaluate.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/character-lab/test_production.py">test_production.py</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/test/java/com/classiverse/backend/domain/story/StoryQueryTest.java">StoryQueryTest.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/blob/920fcfcde47fbf8e3ae9d402515c0bf034a1a106/src/test/java/com/classiverse/backend/domain/user/service/RefreshSessionTest.java">RefreshSessionTest.java</a>　/　<a href="https://github.com/2-Sungyoon/classiverse_BE/pull/3">PR #3 검증 기록</a></span><span>20　/　20</span></footer>
 </section>
 </body></html>
