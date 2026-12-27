@@ -41,3 +41,10 @@ application-local.yaml
 application-secret.yml
 application-secret.yaml
 src/main/resources/application-prod.yaml
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks

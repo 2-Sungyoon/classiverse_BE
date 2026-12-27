@@ -133,19 +133,46 @@ function play(state) {
   }))
   window.scrollTo(0,0)
 }
+function editionLabel(revision) {
+  return revision ? '승인 원고 '+revision+'판' : '기본 원고'
+}
+function evidence(turn) {
+  const e=turn.evidence
+  if(!e) return ''
+  const index=e.text.indexOf(turn.quote)
+  if(index<0 || !turn.quote) return ''
+  return '<details class="evidence"><summary>'+esc(editionLabel(e.revision))+' · '+
+    (e.kind==='대사'?'읽은 장면 ':'내가 고른 선택 ')+esc(e.position)+'</summary><p>'+
+    esc(e.text.slice(0,index))+'<mark>'+esc(turn.quote)+'</mark>'+
+    esc(e.text.slice(index+turn.quote.length))+'</p></details>'
+}
 function room(state, draft='') {
   main.innerHTML='<div class="room">'+nav(route('/chat',chapter.id),esc(actor.name)+'<br><small>'+
     (state.completed?esc(chapter.title):'첫 만남')+'</small>','<button class="tiny" id="clear">지우기</button>')+
     '<div class="thread" role="log">'+head(actor)+'<div class="intro">'+
     (state.completed?'내가 읽은 장면과 선택을 기억해요.':'첫 인사를 건네 보세요.')+
-    '<br>대화는 독서 진행과 친밀도에 영향을 주지 않아요.</div>'+
+    '<br>대화는 독서 진행과 친밀도에 영향을 주지 않아요.'+
+    (state.completed?'<button type="button" id="replay" aria-expanded="false" aria-controls="path">읽은 경로 다시 보기</button>':'')+
+    '</div><div id="path" hidden></div>'+
     state.turns.map(t=>'<div class="bubble mine">'+esc(t.q)+'</div><div class="bubble">'+esc(t.answer)+'</div><small>'+
-      esc(t.source)+'</small>').join('')+'</div><div class="feedback" role="status">'+esc(state.notice)+'</div>'+
+      esc(t.source)+'</small>'+evidence(t)).join('')+'</div><div class="feedback" role="status">'+esc(state.notice)+'</div>'+
     '<form class="composer"><input required autocomplete="off" maxlength="200" aria-label="캐릭터에게 보내는 말" placeholder="한마디 건네기"><button>보내기</button></form></div>'
   const input=main.querySelector('input'),thread=main.querySelector('.thread')
   input.value=draft
   thread.scrollTop=thread.scrollHeight
   const base={version:state.version,anchor:state.anchor}
+  const replay=main.querySelector('#replay'),path=main.querySelector('#path')
+  if(replay) replay.onclick=()=>act(async()=>{
+    if(path.hidden) {
+      const result=await api('persona','route',base)
+      const list=items=>'<ol>'+items.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ol>'
+      path.innerHTML='<strong>'+esc(editionLabel(result.revision))+' · 읽은 장면</strong>'+list(result.lines)+
+        (result.choices.length?'<strong>내가 고른 선택</strong>'+list(result.choices):'')
+    }
+    path.hidden=!path.hidden
+    replay.textContent=path.hidden?'읽은 경로 다시 보기':'경로 접기'
+    replay.setAttribute('aria-expanded',String(!path.hidden))
+  })
   main.querySelector('#clear').onclick=()=>{
     if(confirm('이 책갈피의 현재 대화 기록을 지울까요?'))act(async()=>room(await api('persona','clear',base)))
   }

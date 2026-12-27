@@ -111,7 +111,8 @@ async function open(scope) {
   nodeId = null
   sources = null
   proposalEdits.clear()
-  query = instruction = ''
+  query = ''
+  instruction = value.review?.resume_available ? value.review.instruction || '' : ''
   renderScope()
   accept(value)
   history.replaceState(null,'','?' + new URLSearchParams(scope))
@@ -449,7 +450,9 @@ function renderChecks() {
     ${report ? `<div class="group"><strong>${paths().length}개 경로　/　${issues().length}개 확인 사항</strong>
       <span class="${report.status==='hold'?'warn':'ok'}">${report.status==='hold'?'보류 상태':draft.published===draft.rev?'승인 완료':'편집자 판단 대기'}</span>
       <small>${esc(report.model || '규칙 검토')}　${esc(report.source || '')}</small>
-      ${report.model ? `<small>모델 요청 ${esc(report.calls)}회　/　근거 검색 ${report.retrieval?.length || 0}건</small>
+      ${report.model ? `<small>이번 모델 요청 ${esc(report.calls)}회　/　근거 검색 ${report.retrieval?.length || 0}건</small>
+        ${report.reused_paths?.length ? `<small>이전 검토의 ${esc(report.reused_paths.join(', '))}번 경로는 인용을 다시 확인했습니다.</small>` : ''}
+        ${report.resume_available ? '<small>같은 원고와 지시로 AI 맥락 검토를 다시 누르면 근거와 모델을 확인한 뒤 이어갑니다.</small>' : ''}
         ${report.instruction?`<blockquote>${esc(report.instruction)}</blockquote>`:''}
         ${report.retrieval?.length ? `<details><summary>검색한 근거</summary>${factList(draft.facts.filter(f=>report.retrieval.includes(f.id)))}</details>` : ''}` : ''}
       <div class="row">${paths().map((p,i)=>`<button data-path="${i}" class="tiny">${i+1}번 · ${p.length}장면</button>`).join('')}</div></div>

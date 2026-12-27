@@ -261,6 +261,15 @@ def process(db,data):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def log_message(self, format, *args):
+        # 요청 주소, 쿼리, 사용자 입력을 기본 HTTP 로그에 쓰지 않는다.
+        pass
+
+    def end_headers(self):
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Referrer-Policy', 'no-referrer')
+        super().end_headers()
+
     def send(self,status,content,mime='application/json'):
         buf=content if isinstance(content,bytes) else json.dumps(content,ensure_ascii=False).encode()
         self.send_response(status)
@@ -317,7 +326,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403,{})
         try:
             n=int(self.headers.get('Content-Length',0))
-            require(0 < n <= 8*1024*1024)
+            if n > 8*1024*1024:
+                return self.send(413,dict(error='업로드 크기를 확인해 주세요.'))
+            require(n > 0)
             data=json.loads(self.rfile.read(n))
             require(isinstance(data,dict))
             if data.get('op') in ('story','persona','production'):
@@ -325,7 +336,8 @@ class Handler(BaseHTTPRequestHandler):
                 require(isinstance(data.get('requestId'),str)
                         and re.fullmatch('[a-zA-Z0-9_-]{12,80}',data['requestId']))
                 if data['op']!='production' or data['action']!='ingest':
-                    require(n <= 192*1024)
+                    if n > 192*1024:
+                        return self.send(413,dict(error='요청 크기를 확인해 주세요.'))
                 action = {'next':'pick','ask':'chat','generate':'draft','review':'draft',
                           'branch':'draft','regenerate':'draft','approve':'edit'}.get(data['action'])
                 try:
@@ -360,7 +372,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(409,dict(error=str(exc),conflict=True))
         except sqlite3.Error:
             self.send(503,dict(error='저장소를 열 수 없습니다. 입력을 유지하고 다시 시도해 주세요.'))
-        except (KeyError,ValueError,TypeError,AttributeError,IndexError):
+        except (KeyError,ValueError,TypeError,AttributeError,IndexError,RecursionError):
             self.send(400,dict(error='경로 또는 입력값을 확인해 주세요.'))
 
 

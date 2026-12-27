@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.classiverse.backend.domain.story.repository.StoryContentRepository.FirstContent;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -28,9 +29,9 @@ public class StoryService {
     private final StoryIntroRepository storyIntroRepository;
     private final StoryContentRepository storyContentRepository;
     private final UserStoryUnlockRepository userStoryUnlockRepository;
+    private final StoryAccessPolicy access;
 
     @Transactional(readOnly = true)
-    // userId 파라미터 추가 필요!
     public List<StoryResponseDto> getStoriesByBookId(Long bookId, Long userId) {
 
         // 1. 해당 책의 모든 스토리 가져오기
@@ -47,19 +48,8 @@ public class StoryService {
 
         // 3. DTO 변환 (잠금 여부 판단)
         return stories.stream()
-                .map(story -> {
-                    boolean isLocked;
-
-                    // 로직: 1~3화는 무조건 오픈, 4~5화는 해금 기록 확인
-                    if (story.getEpisodeNum() <= 3) {
-                        isLocked = false; // 기본 해금
-                    } else {
-                        // 해금 기록에 ID가 없으면 잠김(true)
-                        isLocked = !unlockedStoryIds.contains(story.getStoryId());
-                    }
-
-                    return new StoryResponseDto(story, isLocked);
-                })
+                .map(story -> new StoryResponseDto(story,
+                        !access.canRead(story, () -> unlockedStoryIds.contains(story.getStoryId()))))
                 .collect(Collectors.toList());
     }
 
@@ -69,33 +59,25 @@ public class StoryService {
         Story story = storyRepository.findById(storyId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 스토리를 찾을 수 없습니다. id=" + storyId));
 
-        if (story.getEpisodeNum() > 3) {
-            if (!userStoryUnlockRepository.existsByUser_UserIdAndStory_StoryId(userId, storyId)) {
-                throw new IllegalArgumentException("이 스토리는 잠겨있습니다. 이전 에피소드를 먼저 완료해주세요.");
-            }
+        access.requireOpen(story, userId);
+
+        // 인물 수와 관계없이 소개와 첫 페이지 ID를 각각 한 번만 읽는다.
+        var entries = storyIntroRepository.findAllByStory_StoryIdOrderByCharacter_CharIdAsc(storyId);
+        if (entries.isEmpty()) {
+            return new StoryIntroResponseDto(story.getTitle(), List.of());
         }
-
-        // 2. 캐릭터 소개 리스트 조회 및 DTO 변환 (여기가 핵심!)
-        List<CharacterIntroDto> intros = storyIntroRepository.findAllByStory_StoryIdOrderByCharacter_CharIdAsc(storyId)
-                .stream()
-                .map(intro -> {
-                    // ★ 각 캐릭터(intro)에 맞는 첫 번째 콘텐츠 ID를 찾습니다.
-                    Long firstContentId = storyContentRepository
-                            .findFirstByStory_StoryIdAndCharacter_CharIdOrderBySeqAsc(storyId, intro.getCharacter().getCharId())
-                            .map(StoryContent::getContentId)
-                            .orElse(null); // 콘텐츠가 없으면 null
-
-                    // ID를 포함하여 DTO 생성
-                    return new CharacterIntroDto(intro, firstContentId);
-                })
-                .collect(Collectors.toList());
+        var firstIds = storyContentRepository.findFirstContentIds(storyId).stream()
+                .collect(Collectors.toMap(FirstContent::getCharacterId, FirstContent::getFirstId));
+        List<CharacterIntroDto> intros = entries.stream()
+                .map(intro -> new CharacterIntroDto(intro, firstIds.get(intro.getCharacter().getCharId())))
+                .toList();
 
         // 3. 반환
         return new StoryIntroResponseDto(story.getTitle(), intros);
     }
 
     @Transactional(readOnly = true)
-    public StoryContentResponseDto getStoryContent(Long storyId, Long characterId, Long contentId) {
+    public StoryContentResponseDto getStoryContent(Long storyId, Long characterId, Long contentId, Long userId) {
         // 1. 현재 콘텐츠 조회
         StoryContent content = storyContentRepository.findById(contentId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 내용을 찾을 수 없습니다. id=" + contentId));
@@ -108,7 +90,7 @@ public class StoryService {
             throw new IllegalArgumentException("이 캐릭터의 시점이 아닙니다.");
         }
 
-        // 3. DTO 반환
+        access.requireOpen(content.getStory(), userId);
         return new StoryContentResponseDto(content);
     }
 }

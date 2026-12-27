@@ -31,7 +31,7 @@ def template(version):
     return (ROOT/'prompts'/f'{version}.txt').read_text()
 
 
-def intent(q):
+def intent(q, *, check_future=True):
     q = re.sub(r'\s+', '', q.lower())
     if q.startswith('기억해두고싶은'):
         return 'open'
@@ -40,6 +40,8 @@ def intent(q):
                     ('future',r'나중|미래|스포|결말|엔딩|결혼해|결혼한다|약혼|마지막장|어떻게끝|청혼을받'),
                     ('off',r'주식|코인|스마트폰|아이폰|인스타|비트코인|챗gpt|챗지피티'),
                     ('memory',r'기억(?:해|나|하니|하고있)|(?:내가|제가|네가|니가|너가|당신이|아까|방금|전에)(?:아까|방금|전에)?(?:한말|했던말|뭐라|무슨말|무엇을물|뭐물|뭘물)|다시말해줘'),('chance','우연'),('why',r'왜.*말|이유|왜그랬')]:
+        if key == 'future' and not check_future:
+            continue
         if re.search(rx,q):
             return key
     return 'open'
@@ -59,6 +61,32 @@ def make_prompt(i,c,q,v='v2',memory='',mood='',line='',variant=False):
         line=line or (b.alt if variant else b.lines[c]),memory=memory or '아직 없음',mood=mood or b.private[c],goal=goal)
 
 
+def _identify_model(conn, job):
+    if job:
+        job.phase = '모델 확인'
+    tags = json.loads(_call(conn, 'GET', '/api/tags', None))
+    item = next((m for m in tags['models'] if m['name'] == MODEL and m.get('size', 0) > 100000000
+                 and not m.get('remote_host') and 'cloud' not in MODEL), None)
+    if not item:
+        raise ValueError('설치된 로컬 모델만 허용')
+    if job:
+        digest = item.get('digest')
+        if not isinstance(digest, str) or not digest or (job.digest and job.digest != digest):
+            raise ValueError('로컬 모델 버전 변경')
+        job.digest = digest
+
+
+def current_digest():
+    """Check the installed model before reusing a review, without starting generation."""
+    job = CURRENT.get()
+    conn = http.client.HTTPConnection('127.0.0.1', 11434, timeout=min(55, job.remaining()))
+    try:
+        _identify_model(conn, job)
+        return job.digest
+    finally:
+        conn.close()
+
+
 def generate(prompt,q,seed=17,*,conversation=(),schema=None,tokens=None,context_size=None):
     # Fixed loopback only. No proxy, redirects, downloads, account or remote models.
     job = CURRENT.get()
@@ -66,18 +94,8 @@ def generate(prompt,q,seed=17,*,conversation=(),schema=None,tokens=None,context_
                    num_ctx=context_size or OPTIONS['num_ctx'])
     conn=http.client.HTTPConnection('127.0.0.1',11434,timeout=min(55, job.remaining()) if job else 55)
     try:
+        _identify_model(conn, job)
         if job:
-            job.phase = '모델 확인'
-        tags=json.loads(_call(conn,'GET','/api/tags',None))
-        if not any(m['name']==MODEL and m.get('size',0)>100000000 and not m.get('remote_host')
-                   and 'cloud' not in MODEL for m in tags['models']):
-            raise ValueError('설치된 로컬 모델만 허용')
-        if job:
-            item = next(m for m in tags['models'] if m['name'] == MODEL)
-            digest = item.get('digest')
-            if not digest or (job.digest and job.digest != digest):
-                raise ValueError('로컬 모델 버전 변경')
-            job.digest = digest
             job.phase = '모델 요청'
             job.calls += 1
             conn.timeout = min(55, job.remaining())

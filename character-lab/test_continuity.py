@@ -1,29 +1,87 @@
-"""Regression tests for the reader. Each test uses an empty in-memory book."""
-import sqlite3
+"""Regression tests for the reader. Each case owns a new SQLite journal."""
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
+from uuid import uuid4
 
 from book import BEATS, WHY, CHANCE
-from branches import OPENING, options
+from branches import options
 from dialogue import OFF
 import server
 
 
 class ReaderCase(unittest.TestCase):
     def setUp(self):
-        with patch("server.sqlite3.connect", return_value=sqlite3.connect(":memory:")):
-            self.db = server.connect()
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / "reader.sqlite"
+        self.addCleanup(server.repo.READY.discard, path)
+        self.db = server.repo.connect(path)
         self.addCleanup(self.db.close)
+        # Only explicit per-test stubs may produce dialogue.
+        for target in ("agent.generate", "server.generate"):
+            stub = patch(target, side_effect=AssertionError("unexpected generation"))
+            stub.start()
+            self.addCleanup(stub.stop)
 
-    def call(self, op, **data):
-        return server.process(self.db, dict(op=op, **data))
+    def call(self, op, *, db=None, **data):
+        """Mirror the /lab client while preserving explicitly stale inputs."""
+        db = self.db if db is None else db
+        if op in ("pick", "chat", "reset", "edit"):
+            data.setdefault("requestId", uuid4().hex)
+        if op in ("pick", "chat", "reset"):
+            scope = {key: data[key] for key in ("reader", "alt", "c") if key in data}
+            state = server.process(db, dict(op="state", **scope))
+            data.setdefault("version", state["version"])
+            if op != "reset":
+                data.setdefault("i", state["episode"])
+                data.setdefault("path", state["path"])
+        if op in ("studio", "preview", "edit"):
+            data.setdefault("i", 0)
+        if op in ("preview", "edit"):
+            position = {key: data[key] for key in ("i", "c", "k") if key in data}
+            studio = server.process(db, dict(op="studio", **position))
+            data.setdefault("baseRev", studio["baseRev"])
+            data.setdefault("pack", studio["pack"])
+        if op == "edit":
+            if "previewId" not in data:
+                preview = server.process(db, dict(op="preview", **data))
+                data["previewId"] = preview["previewId"]
+            data.setdefault("confirmed", True)
+        return server.process(db, dict(op=op, **data))
 
     def ask(self, q, **data):
-        path = self.call("state", alt=data.get("alt", False))["path"]
-        return self.call("chat", path=path, q=q, **data)
+        return self.call("chat", q=q, **data)
 
 
 class ContinuityTests(ReaderCase):
+    def test_repeated_pick_returns_receipt_without_replaying_the_scene(self):
+        state = self.call("state")
+        request = dict(op="pick", requestId=uuid4().hex, i=state["episode"],
+                       version=state["version"], path=state["path"], k=0)
+        first = server.process(self.db, request)
+        self.assertEqual(server.process(self.db, request), first)
+        with self.assertRaises(server.repo.Conflict):
+            server.process(self.db, dict(request, k=1))
+        with self.assertRaises(server.repo.Conflict):
+            server.process(self.db, dict(request, requestId=uuid4().hex))
+        current = self.call("state")
+        self.assertEqual(current["path"], [[1, 0]])
+        self.assertEqual(current["version"], state["version"] + 1)
+
+    def test_reader_and_open_scene_are_isolated_from_later_edits(self):
+        self.call("state", reader="first", c=2)
+        revised = "네, 두 번째 곡이 더 좋았어요."
+        self.call("edit", c=2, i=0, k=0, status="승인", note="여운", body=revised)
+        old = self.call("pick", reader="first", c=2, k=0)["last"]
+        new = self.call("pick", reader="second", c=2, k=0)["last"]
+        self.assertEqual(old["reply"], options(0, 2)[0].reply)
+        self.assertEqual(old["rev"], 0)
+        self.assertEqual(new["reply"], revised)
+        self.assertGreater(new["rev"], old["rev"])
+        self.assertFalse(self.call("state")["path"])
+
     def test_why_with_time_adverb(self):
         self.ask(CHANCE)
         self.assertIn("춤을 거절", self.ask("아까 왜 그렇게 말했어?")["text"])

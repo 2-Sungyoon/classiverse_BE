@@ -1,13 +1,16 @@
 import itertools
 import json
-import tempfile
-import unittest
-from unittest.mock import patch
-import server
-from server import *
+from book import BEATS, CHANCE, END, FUTURE, WHY
+from branches import OPENING, WHATIF, export, graph, options, resolve, validate
+from dialogue import BOUNDARY, FALLBACK, OFF, REFUSE, ROOT, check, make_prompt, propose
+from editor import guard, korean, scripted
+from repository import approved
+from routing import korean_route
+from server import ART, asset_ok
+from test_continuity import ReaderCase
 
 
-class StoryTests(unittest.TestCase):
+class StoryTests(ReaderCase):
     def test_routing(self):
         from routing import CASES
         for q,label in CASES:
@@ -118,22 +121,12 @@ class StoryTests(unittest.TestCase):
             self.assertFalse(asset_ok(ART[c],c,0,'화남'))
 
     def test_evidence(self):
-        rows=process(self.db,dict(op='results'))['rows']
+        rows=self.call('results')['rows']
         self.assertEqual(len(rows),96)
         sets=[[(r['char'],r['q'],r['seed']) for r in rows if r['v']==v] for v in ['v1','v2','v3','v4']]
         self.assertEqual(sets[0],sets[1])
         self.assertEqual(sets[1],sets[2])
         self.assertEqual(sets[2],sets[3])
-
-    def setUp(self):
-        folder=tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        with patch.object(server,'DB',Path(folder.name)/'test.sqlite'):
-            self.db=connect()
-            self.addCleanup(self.db.close)
-
-    def call(self,op,**kw):
-        return process(self.db,dict(op=op,**kw))
 
     def test_lifecycle(self):
         self.call('chat',q=WHY,path=[])
@@ -149,7 +142,8 @@ class StoryTests(unittest.TestCase):
             path=self.call('state')['path']
             self.call('pick',path=path,k=0)
         self.assertEqual(self.call('state')['ending'],END)
-        self.assertFalse(self.call('reset')['path'])
+        self.assertTrue(self.call('reset')['saved'])
+        self.assertEqual(self.call('state')['path'],[])
         self.assertEqual(self.call('state',alt=True)['path'],[[1,1]])
 
     def test_revision_scope(self):
@@ -158,10 +152,13 @@ class StoryTests(unittest.TestCase):
         self.assertFalse(approved(self.db))
         self.call('edit',status='승인',**entry)
         self.assertEqual(approved(self.db),{'0-2-0':entry['body']})
-        self.assertIn('error',self.call('edit',status='승인',**{**entry,'body':'우린 결혼했어요.'}))
+        with self.assertRaisesRegex(ValueError,'장면 확인 필요'):
+            self.call('edit',status='승인',**{**entry,'body':'우린 결혼했어요.'})
+        self.assertEqual(approved(self.db),{'0-2-0':entry['body']})
         self.assertEqual(self.call('pick',path=[],c=2,k=0)['last']['reply'],entry['body'])
         self.assertNotEqual(self.call('pick',path=[],c=2,k=0,alt=True)['last']['reply'],entry['body'])
 
 
 if __name__=='__main__':
+    import unittest
     unittest.main()

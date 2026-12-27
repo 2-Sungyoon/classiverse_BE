@@ -72,6 +72,14 @@ def list_books():
     return deepcopy(list(_library().values()))
 
 
+def lookup(work, *, editable=False):
+    """Reader internals borrow a manifest. Editors get an isolated copy of one book."""
+    book = _library().get(work) if isinstance(work, str) else None
+    if book is None:
+        raise ValueError('작품과 시점 정보를 다시 선택해 주세요.')
+    return deepcopy(book) if editable else book
+
+
 def _scope(book, chapter, actor):
     key, edition = book['id'], book['edition']
     entry = _library().get(key)
